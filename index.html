@@ -485,7 +485,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 21 · 21nov26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 22 · 27nov26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -505,7 +505,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 21 \u00b7 21nov26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 22 \u00b7 27nov26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -3051,18 +3051,18 @@ async function renderAdminInsieme(){
     // Se l'operatore esiste ancora in users, uso il nome AGGIORNATO da lì; altrimenti resta workerName
     if(nameByUid[d.workerUid]!==undefined)g.name=nameByUid[d.workerUid];
     if(d.mansione){g.mans=d.mansione;g.sede=d.sede||"";g.dett=d.dettagli||"";g.com=d.comune||"";g.alun=d.alunno||""}
-    const nd=daysIn(d.month,d.year);let mO=0,mI=0,mSp=0,mPause=0,mNI=0;
+    const nd=daysIn(d.month,d.year);let mO=0,mI=0,mSp=0,mPause=0,mNI=0,mP=0;const mGgSet={};   /* rev 22: anche permessi e giorni lavorati del mese */
     if(d.days)for(let dd=1;dd<=nd;dd++){
       const e=d.days[dd];if(!e)continue;
       if(e.spole){const _sp=parseInt(e.spole)||0;g.Sp+=_sp;mSp+=_sp;}
       if(e.pausa){const _pz=parseInt(e.pausa)||0;g.Pause+=_pz;mPause+=_pz;}
       if(e.nonImp&&!e.absence){mNI++;g.NI++;}
-      if(e.perm){const p=parseFloat(String(e.perm).replace(",","."));if(!Number.isNaN(p))g.P+=p}
+      if(e.perm){const p=parseFloat(String(e.perm).replace(",","."));if(!Number.isNaN(p)){g.P+=p;mP+=p}}
       if(e.absence){
         const dk=d.workerUid,gk=d.year+"_"+d.month+"_"+dd;
         if(!absOp[dk])absOp[dk]={};
         if(!absOp[dk][gk])absOp[dk][gk]=e.absence; // 1 giorno = 1 (primo tipo trovato)
-      } else {mO+=calcOrd(e);mI+=calcInd(e)}
+      } else {const _o=calcOrd(e),_i=calcInd(e);mO+=_o;mI+=_i;if(_o+_i>0)mGgSet[dd]=1}
     }
     g.O+=mO;g.I+=mI;
     const mk=d.year+"_"+d.month;
@@ -3075,8 +3075,11 @@ async function renderAdminInsieme(){
       else if(!od.svcMeta[d.serviceIdx])od.svcMeta[d.serviceIdx]={mans:"",sede:"",dett:"",com:"",alun:""};
       if(!od.months[mk])od.months[mk]={svc:{}};
       const mm=od.months[mk];
-      if(!mm.svc[d.serviceIdx])mm.svc[d.serviceIdx]={ore:0,sp:0,pause:0,ni:0};
+      if(!mm.svc[d.serviceIdx])mm.svc[d.serviceIdx]={ore:0,sp:0,pause:0,ni:0,o:0,i:0,gg:0,perm:0};
       mm.svc[d.serviceIdx].ore+=mO+mI;mm.svc[d.serviceIdx].sp+=mSp;mm.svc[d.serviceIdx].pause+=mPause;mm.svc[d.serviceIdx].ni+=mNI;
+      /* rev 22: dettaglio servizio per servizio (Christian, 27/11/2026: «servizio per servizio dettagliato», «a video») */
+      const _sv=mm.svc[d.serviceIdx];_sv.o+=mO;_sv.i+=mI;_sv.perm+=mP;_sv.gg+=Object.keys(mGgSet).length;
+      if(!mm.gg)mm.gg={};for(const _dd in mGgSet)mm.gg[_dd]=1;
     }
   }
   // Attribuisco i giorni-assenza dell'operatore alla sua PRIMA riga-servizio (per non contarli piu' volte)
@@ -3114,8 +3117,8 @@ async function renderAdminInsieme(){
     h+=`<div style="background:#fff;border:1px solid #D8C7A8;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.08);margin-bottom:18px;overflow:hidden">`;
     h+=`<div style="background:#B87333;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;cursor:pointer" onclick="as.view='worker';as.uid='${uid}';as.name='${escJ(od.name)}';as.subTab='servizio';renderAdmin()"><span style="font-size:18px;font-weight:800">${esc((od.name||"").toUpperCase())}</span><span style="font-size:12px;opacity:.92">${svcList.length} serviz${svcList.length===1?"io":"i"} · ${esc(svcNames)}</span></div>`;
     h+=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:15px">`;
-    h+=`<thead><tr style="background:#EADFC7;color:#6B4A1F"><th style="text-align:left;padding:9px 12px;min-width:190px">Mese / Servizio</th><th style="padding:9px 10px">Ore lavorate<br><span style="font-size:11px;font-weight:400">dir. + indir.</span></th><th style="padding:9px 10px">Spole</th><th style="padding:9px 10px">Pause pranzo</th><th style="padding:9px 10px">Non imp.<br><span style="font-size:11px;font-weight:400">(gg)</span></th><th style="padding:9px 10px;min-width:150px">Giorni assenza</th></tr></thead><tbody>`;
-    let yO=0,ySp=0,yPause=0,yNI=0;
+    h+=`<thead><tr style="background:#EADFC7;color:#6B4A1F"><th style="text-align:left;padding:9px 12px;min-width:190px">Mese / Servizio</th><th style="padding:9px 10px">Ordinarie</th><th style="padding:9px 10px">Indirette</th><th style="padding:9px 10px">Ore lavorate<br><span style="font-size:11px;font-weight:400">dir. + indir.</span></th><th style="padding:9px 10px">Giorni<br><span style="font-size:11px;font-weight:400">lavorati</span></th><th style="padding:9px 10px">Permessi<br><span style="font-size:11px;font-weight:400">(h)</span></th><th style="padding:9px 10px">Spole</th><th style="padding:9px 10px">Pause pranzo</th><th style="padding:9px 10px">Non imp.<br><span style="font-size:11px;font-weight:400">(gg)</span></th><th style="padding:9px 10px;min-width:150px">Giorni assenza</th></tr></thead><tbody>`;
+    let yO=0,ySp=0,yPause=0,yNI=0,yOr=0,yIn=0,yGg=0,yP=0;
     for(const p of periods){
       const mk=p[0]+"_"+p[1];const mm=od.months[mk];
       const monthAbs=(absMonthType[uid]&&absMonthType[uid][mk])||null;
@@ -3124,20 +3127,21 @@ async function renderAdminInsieme(){
       if(mm)for(const si of svcList){const sv=mm.svc[si];if(sv&&(sv.ore||sv.sp||sv.pause))svcRows.push([si,sv]);}
       if(!svcRows.length&&!monthAbs)continue;
       const mLabel=MONTHS[p[1]-1]+" "+p[0];
-      h+=`<tr><td colspan="6" style="background:#F3E9D6;color:#6B4A1F;font-weight:800;font-size:15px;text-align:left;padding:9px 12px">${mLabel}</td></tr>`;
-      let tO=0,tSp=0,tPause=0,tNI=0;
+      h+=`<tr><td colspan="10" style="background:#F3E9D6;color:#6B4A1F;font-weight:800;font-size:15px;text-align:left;padding:9px 12px">${mLabel}</td></tr>`;
+      let tO=0,tSp=0,tPause=0,tNI=0,tOr=0,tIn=0,tP=0;const tGg=(mm&&mm.gg)?Object.keys(mm.gg).length:0;
       for(const row of svcRows){
-        const si=row[0],sv=row[1];tO+=sv.ore;tSp+=sv.sp;tPause+=sv.pause;tNI+=sv.ni||0;
+        const si=row[0],sv=row[1];tO+=sv.ore;tSp+=sv.sp;tPause+=sv.pause;tNI+=sv.ni||0;tOr+=sv.o||0;tIn+=sv.i||0;tP+=sv.perm||0;
         const meta=od.svcMeta[si]||{};
         const lab=SVC_LABELS[si]+(meta.mans?" "+esc(meta.mans.toUpperCase()):"");
-        h+=`<tr style="border-bottom:1px solid #eef2ee"><td style="text-align:left;padding:9px 12px 9px 30px;border-left:5px solid ${SVC_BORD[si]};background:${SVC_COLORS[si]}">${lab}</td><td style="text-align:center;font-weight:700;color:#6B4A1F">${fmtDec(sv.ore)||"—"}</td><td style="text-align:center">${sv.sp||"—"}</td><td style="text-align:center">${sv.pause||"—"}</td><td style="text-align:center;color:#C0392B;font-weight:700">${sv.ni||"—"}</td><td style="text-align:center;color:#bbb">·</td></tr>`;
+        const _dov=[meta.sede,meta.dett,meta.com,meta.alun].filter(x=>x&&String(x).trim()).map(x=>esc(String(x).toUpperCase())).join(" · ");   /* rev 22: dove si svolge il servizio */
+        h+=`<tr style="border-bottom:1px solid #eef2ee"><td style="text-align:left;padding:9px 12px 9px 30px;border-left:5px solid ${SVC_BORD[si]};background:${SVC_COLORS[si]}">${lab}${_dov?`<div style="font-size:12.5px;font-weight:400;color:#4b5563;margin-top:2px">${_dov}</div>`:""}</td><td style="text-align:center">${fmtDec(sv.o)||"—"}</td><td style="text-align:center">${fmtDec(sv.i)||"—"}</td><td style="text-align:center;font-weight:700;color:#6B4A1F">${fmtDec(sv.ore)||"—"}</td><td style="text-align:center">${sv.gg||"—"}</td><td style="text-align:center">${fmtDec(sv.perm)||"—"}</td><td style="text-align:center">${sv.sp||"—"}</td><td style="text-align:center">${sv.pause||"—"}</td><td style="text-align:center;color:#C0392B;font-weight:700">${sv.ni||"—"}</td><td style="text-align:center;color:#bbb">·</td></tr>`;
       }
-      yO+=tO;ySp+=tSp;yPause+=tPause;yNI+=tNI;
+      yO+=tO;ySp+=tSp;yPause+=tPause;yNI+=tNI;yOr+=tOr;yIn+=tIn;yGg+=tGg;yP+=tP;
       const mAbsTxt=fmtAbs(monthAbs);
-      h+=`<tr style="background:#F3F6F3;border-top:1px solid #D8C7A8;font-weight:800"><td style="text-align:left;padding:9px 12px 9px 18px;color:#6B4A1F">▸ Totale ${MONTHS[p[1]-1].toLowerCase()}</td><td style="text-align:center;color:#6B4A1F;font-size:16px">${fmtDec(tO)||"0,00"}</td><td style="text-align:center">${tSp||"—"}</td><td style="text-align:center">${tPause||"—"}</td><td style="text-align:center;color:#C0392B;font-weight:800">${tNI||"—"}</td><td style="text-align:center;color:#A32D2D;font-weight:700;font-size:13px">${mAbsTxt||"—"}</td></tr>`;
+      h+=`<tr style="background:#F3F6F3;border-top:1px solid #D8C7A8;font-weight:800"><td style="text-align:left;padding:9px 12px 9px 18px;color:#6B4A1F">▸ Totale ${MONTHS[p[1]-1].toLowerCase()}</td><td style="text-align:center">${fmtDec(tOr)||"—"}</td><td style="text-align:center">${fmtDec(tIn)||"—"}</td><td style="text-align:center;color:#6B4A1F;font-size:16px">${fmtDec(tO)||"0,00"}</td><td style="text-align:center">${tGg||"—"}</td><td style="text-align:center">${fmtDec(tP)||"—"}</td><td style="text-align:center">${tSp||"—"}</td><td style="text-align:center">${tPause||"—"}</td><td style="text-align:center;color:#C0392B;font-weight:800">${tNI||"—"}</td><td style="text-align:center;color:#A32D2D;font-weight:700;font-size:13px">${mAbsTxt||"—"}</td></tr>`;
     }
     const yAbsTxt=fmtAbs(absTypeByUid[uid]);
-    h+=`<tr style="background:#E5BE01;color:#3A2E00;font-weight:800;border-top:3px solid #b99a00"><td style="text-align:left;padding:10px 12px 10px 16px">▸▸ TOTALE ANNO (tutti i servizi)</td><td style="text-align:center;font-size:16px">${fmtDec(yO)||"0,00"}</td><td style="text-align:center">${ySp||"—"}</td><td style="text-align:center">${yPause||"—"}</td><td style="text-align:center;color:#C0392B">${yNI||"—"}</td><td style="text-align:center;font-size:13px">${yAbsTxt||"—"}</td></tr>`;
+    h+=`<tr style="background:#E5BE01;color:#3A2E00;font-weight:800;border-top:3px solid #b99a00"><td style="text-align:left;padding:10px 12px 10px 16px">▸▸ TOTALE ANNO (tutti i servizi)</td><td style="text-align:center">${fmtDec(yOr)||"—"}</td><td style="text-align:center">${fmtDec(yIn)||"—"}</td><td style="text-align:center;font-size:16px">${fmtDec(yO)||"0,00"}</td><td style="text-align:center">${yGg||"—"}</td><td style="text-align:center">${fmtDec(yP)||"—"}</td><td style="text-align:center">${ySp||"—"}</td><td style="text-align:center">${yPause||"—"}</td><td style="text-align:center;color:#C0392B">${yNI||"—"}</td><td style="text-align:center;font-size:13px">${yAbsTxt||"—"}</td></tr>`;
     h+=`</tbody></table></div>`;
     {let _bd="";for(const _si of svcList){const _kk=uid+"|"+_si,_mh=motByUidSi[_kk];if(!_mh)continue;const _parts=Object.keys(_mh).sort((a,b)=>_mh[b]-_mh[a]).map(_m=>esc(_m)+" <strong>"+(fmtDec(_mh[_m])||"0,00")+"</strong>");if(_parts.length)_bd+=`<div style="margin:3px 0"><span style="font-weight:700;color:#6B4A1F">${esc(SVC_LABELS[_si])}:</span> ${_parts.join(" · ")}</div>`;}
      if(_bd)h+=`<div style="padding:10px 16px;border-top:1px solid #EADFC7;background:#FFFDF2;font-size:13px;color:#333"><div style="font-weight:800;margin-bottom:5px">📝 Ore indirette per motivo (nel periodo)</div>${_bd}</div>`;}

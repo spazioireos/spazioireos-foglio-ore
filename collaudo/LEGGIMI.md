@@ -78,3 +78,8 @@ PORTA=8341 node collaudo/fo-rev19.cjs              # SCATTI=<cartella> salva le 
 | `fo-a07-quadri.cjs` | 8/8 | 8/8 |
 | `fo-rev18.cjs` | 41/41 | 41/41 |
 | `fo-rev19.cjs` | — | 41/41 |
+
+## Rev 22 (27/11/2026, in anteprima)
+
+`fo-rev22.cjs` prova le colonne nuove della «Vista d'insieme» (ordinarie, indirette, giorni lavorati, permessi, dove si svolge il
+servizio) con il confronto diretto sulla rev 21 congelata in `/fo21/`; `FO_PNG` salva l'anteprima. Esito: **10/10**.
