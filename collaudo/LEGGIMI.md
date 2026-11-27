@@ -79,7 +79,8 @@ PORTA=8341 node collaudo/fo-rev19.cjs              # SCATTI=<cartella> salva le 
 | `fo-rev18.cjs` | 41/41 | 41/41 |
 | `fo-rev19.cjs` | — | 41/41 |
 
-## Rev 22 (27/11/2026, in anteprima)
+## Rev 22 (27/11/2026, su `main` dal 27/11/2026)
 
 `fo-rev22.cjs` prova le colonne nuove della «Vista d'insieme» (ordinarie, indirette, giorni lavorati, permessi, dove si svolge il
-servizio) con il confronto diretto sulla rev 21 congelata in `/fo21/`; `FO_PNG` salva l'anteprima. Esito: **10/10**.
+servizio) con il confronto diretto sulla rev 21 congelata in `/fo21/`; `FO_PNG` salva l'anteprima. Esito: **10/10**. Batteria sulla rev 22: a01 27/27 · a02 33/33 · a03 38/38 · a04 50/50 · a05 22/22 ·
+a06 10/10 · a07 8/8 · rev18 41/41 · rev19 41/41.

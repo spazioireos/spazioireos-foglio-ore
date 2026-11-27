@@ -30,14 +30,15 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 22 · 27nov26 — sul ramo di lavoro, in anteprima, in attesa del Nu\* di Christian** (su `main` la rev 21, approvata il 21/11/2026: «Main»).
+  **Attuale: rev 22 · 27nov26 — approvata da Christian e portata su `main` il 27/11/2026 («Nu\* main»)** (prima su `main` la rev 21).
   🔎 **rev 22 (27/11/2026, Christian: «Come admin … ho necessità di riepilogativi più puntuali persona per persona, mese per mese» → «servizio per
-  servizio dettagliato», «a video»; IN ANTEPRIMA)**: nella **«🔎 Vista d'insieme»** ogni riga di servizio, mese per mese, mostra ora anche
+  servizio dettagliato», «a video»; su `main` dal 27/11/2026: «Nu\* main»)**: nella **«🔎 Vista d'insieme»** ogni riga di servizio, mese per mese, mostra ora anche
   **Ordinarie**, **Indirette**, **Giorni lavorati** e **Permessi (h)** (accanto a «Ore lavorate dir. + indir.», Spole, Pause, Non imp., Giorni assenza,
   che restano), e sotto il nome **dove si svolge** (sede · via · comune · alunno). Il «Totale ‹mese›» e il «TOTALE ANNO» hanno le stesse colonne;
   i giorni lavorati del totale contano **una volta sola** un giorno lavorato su due servizi. Dati nuovi solo in memoria (`mm.svc[si].o/i/gg/perm`,
   `mm.gg`). **Nessun dato, calcolo o regola toccati; l'Excel della vista non cambia.** ⚠️ Diciture nuove, scritte da Claude: «Ordinarie» e
-  «Indirette» (già nell'Excel), «Giorni lavorati», «Permessi (h)». **Provato**: `collaudo/fo-rev22.cjs` **10/10** (confronto con la rev 21 in `/fo21/`).
+  «Indirette» (già nell'Excel), «Giorni lavorati», «Permessi (h)». **Provato**: `collaudo/fo-rev22.cjs` **10/10** (confronto con la rev 21 in `/fo21/`). Batteria sulla rev 22, zero falliti: `fo-a01` 27/27 ·
+  `fo-a02` 33/33 · `fo-a03` 38/38 · `fo-a04` 50/50 · `fo-a05` 22/22 · `fo-a06` 10/10 · `fo-a07` 8/8 · `fo-rev18` 41/41 · `fo-rev19` 41/41.
   🔧 **rev 21 (21/11/2026, Christian: «2 … sistema», correzioni dal collaudo integrato del 21/11)**:
   1. **A08** — al login con una mail scritta male compare «L'indirizzo email non è scritto bene: controllalo (per esempio
      nome@dominio.it).» invece del testo inglese di Firebase.
