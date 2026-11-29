@@ -85,4 +85,15 @@ PORTA=8341 node collaudo/fo-rev19.cjs              # SCATTI=<cartella> salva le 
 servizio) con il confronto diretto sulla rev 21 congelata in `/fo21/`; `FO_PNG` salva l'anteprima. Esito: **10/10**. Batteria sulla rev 22: a01 27/27 · a02 33/33 · a03 38/38 · a04 50/50 · a05 22/22 ·
 a06 10/10 · a07 8/8 · rev18 41/41 · rev19 41/41.
 
-- `fo-rev23.cjs` (rev 23, 29/11/2026): il 4 ottobre festivo solo dal 2026 (4/10/2025 normale, 2026 e 2027 festivi, altre festività invariate). Confronto con la rev 22 in `/fo22/`. **6/0**.
+- `fo-rev23.cjs` (rev 23, 29/11/2026): il 4 ottobre festivo solo dal 2026 (4/10/2025 normale, 2026 e 2027 festivi, altre festività invariate). Confronto con la rev 22 in `/fo22/`. **6/0** (dalla rev 24 la targhetta attesa si legge da `FO_REV`).
+
+## Audit integrale del 29/11/2026 (rev 23 → rev 24)
+
+| script | che cosa prova | esito sulla rev 24 |
+|---|---|---|
+| `fo-audit-tour.cjs` | tutte le schermate (login, lavoratore, lavoratore nuovo, editor, visualizzatore, 12 dell'admin) a 360 · 390 · 768 · 1280px: scorrimento laterale, scritte < 12,5px, elementi fuori schermo, comandi < 32px (solo elencati), foto in `out/tour/` | **104/104** (rev 23: 100 + 4 parziali, Anno civile/scolastico a 405px) |
+| `fo-audit-b-telefono.cjs` | Collaudo B: lavoratore a 390×844 con tocco, dall'accesso all'autorizzazione, con conteggio dei passi, orari impossibili, fascia incompleta/rovesciata, sovrapposizione, linea caduta, doppio tocco, uscita e rientro | **18/0 + 3 parziali** (i tre parziali sono rilievi per Christian: indirette senza motivo, fascia senza uscita, fascia rovesciata) |
+| `fo-audit-a-admin.cjs` | Collaudo A: admin a 1280 e 390px con 35 operatori: trovarne uno, totale contro un ricalcolo a mano, anomalie, riapertura, blocco/sblocco del mese, Excel e backup JSON scaricati e letti, visualizzatore | **21/0 + 5 parziali** (rilievi: niente ricerca, scheda a 390px che apre «correggi nome», anomalie non segnalate nel mese) |
+| `fo-rev24.cjs` | le tre correzioni della rev 24, confronto con la rev 23 in `/fo23/` | **16/0** |
+
+Regole Firestore: vedi `../regole-firestore/audit-regole.mjs` (casi in più dell'audit).

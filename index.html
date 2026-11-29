@@ -420,6 +420,14 @@ button:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
 #app-login .sub:not(.tbl-wrap *),
 #app-login label:not(.tbl-wrap *),
 #app-login .lbl:not(.tbl-wrap *){ font-size:12.5px !important }
+/* rev 24 (audit 29/11/2026): sul telefono la tabella annuale dell'admin (Anno civile / Anno scolastico) entra intera:
+   si stringono solo gli spazi laterali delle celle, le scritte restano della stessa misura. */
+@media (max-width:480px){
+  .admin-mode .sum-tbl th, .admin-mode .sum-tbl td { padding-left:3px; padding-right:3px; }
+}
+@media (max-width:380px){
+  .admin-mode .sum-tbl th, .admin-mode .sum-tbl td { padding-left:2px; padding-right:2px; }
+}
 </style>
 </head>
 <body>
@@ -485,7 +493,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 23 · 29nov26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 24 · 29nov26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -505,7 +513,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 23 \u00b7 29nov26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 24 \u00b7 29nov26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -2296,15 +2304,22 @@ window.addEventListener("beforeunload",function(){
     if(uid&&ws.view==="unico"){for(let i=0;i<20;i++){const ts=cache[tsId(uid,y,m,i)];if(ts&&ts.mansione)saveTS(uid,y,m,i,ts.days||{},ts.mansione||"",ts.sede||"",ts.dettagli||"",ts.comune||"",ts.alunno||"",CUD.name)}}
   }catch(e){}
 });
-window.confirmMonth=function(si){
+window.confirmMonth=async function(si){
   const uid=CU.uid,y=ws.year,m=ws.month,k=tsId(uid,y,m,si);
   const ts=cache[k];
   if(!ts||!ts.mansione){alert("Configura prima il servizio.");return}
   const _chk=document.getElementById("chk-conf-"+si);if(_chk&&!_chk.checked){alert("Prima spunta la conferma di aver inserito tutto (ferie e permessi compresi).");return}
   if(!confirm("Confermi di aver letto i totali e di AUTORIZZARE le ore di questo servizio per "+MONTHS[m-1]+" "+y+"?\n\nDopo l'autorizzazione potrà riaprirla solo l'amministratore.")) return;
+  const _prima=[ts.workerConfirmed,ts.workerConfirmedAt];   /* rev 24 */
   ts.workerConfirmed=true;ts.workerConfirmedAt=new Date().toISOString();
-  saveTS(uid,y,m,si,ts.days||{},ts.mansione,ts.sede,ts.dettagli,ts.comune,ts.alunno,CUD.name);
-  (ws.view==="unico")?renderFoglioUnico():renderWorker();
+  const _scr=saveTS(uid,y,m,si,ts.days||{},ts.mansione,ts.sede,ts.dettagli,ts.comune,ts.alunno,CUD.name);
+  try{await ((ws.view==="unico")?renderFoglioUnico():renderWorker())}catch(e){console.error(e)}
+  const _ok=await _scr;
+  if(_ok===false){   /* rev 24: con la linea caduta l'autorizzazione NON risulta fatta (prima restava «autorizzato» solo a video) */
+    for(const _o of [ts,cache[k]]){if(_o){_o.workerConfirmed=_prima[0]||false;_o.workerConfirmedAt=_prima[1]||null}}   /* saveTS mette in cache una copia nuova */
+    alert("\u26a0\ufe0f Autorizzazione NON salvata. Non c'\u00e8 collegamento: riprova quando torna la linea.");
+    (ws.view==="unico")?renderFoglioUnico():renderWorker();
+  }
 };
 window.adminReopenMonth=function(uid,si){
   const y=as.year,m=as.month,k=tsId(uid,y,m,si);
@@ -3369,8 +3384,7 @@ async function renderAdminWorker(){
       h+=`<span style="color:var(--amb)"><strong>Indirette:</strong> ${fmtDec(gmI)||"0,00"}</span>`;
       h+=`<span style="color:var(--perm)"><strong>Permessi:</strong> ${gmP?String(gmP).replace(".",",")+"h":"—"}</span>`;
       h+=`<span style="color:var(--prp)"><strong>Spole:</strong> ${gmS||"—"}</span>`;
-    h+=`<span style="color:#1565C0"><strong>Pause pranzo:</strong> ${gmPause||"—"}</span>`;
-      h+=`<span style="color:#1565C0"><strong>Pause pranzo:</strong> ${gmPause||"—"}</span>`;
+      h+=`<span style="color:#1565C0"><strong>Pause pranzo:</strong> ${gmPause||"—"}</span>`;   /* rev 24: tolta la riga doppia */
       h+=`</div>`;
       h+=`<div style="margin-top:10px;padding:10px 16px;background:#E5BE01;border:2px solid #8A531F;border-radius:8px;display:inline-block"><span style="color:#3A2E00;font-weight:800;font-size:19px">✅ ORDINARIE + INDIRETTE: ${fmtDec(gmO+gmI)||"0,00"} ore</span></div>`;
       if(gmA>0){
@@ -3502,7 +3516,8 @@ async function buildAnnualTable(uid,periods,labels){
   const keysW=[];
   for(const[y,m]of periods)for(let si=0;si<20;si++)keysW.push([uid,y,m,si]);
   await preloadTSBatched(keysW);
-  let h=`<table class="sum-tbl"><thead><tr><th>Mese</th><th class="n">Ord.</th><th class="n">Ind.</th><th class="n">Ass.</th><th class="n">Perm.</th><th class="n">Spole</th><th class="n">Tot.</th></tr></thead><tbody>`;
+  let h=`<div style="overflow-x:auto">`; /* rev 24: sul telefono la tabella scorre nel suo riquadro, la pagina no */
+  h+=`<table class="sum-tbl"><thead><tr><th>Mese</th><th class="n">Ord.</th><th class="n">Ind.</th><th class="n">Ass.</th><th class="n">Perm.</th><th class="n">Spole</th><th class="n">Tot.</th></tr></thead><tbody>`;
   let gO=0,gI=0,gA=0,gP=0,gS=0;
   for(let i=0;i<periods.length;i++){
     const[y,m]=periods[i];const nd=daysIn(m,y);let mO=0,mI=0,mA=0,mP=0,mS=0;
@@ -3528,7 +3543,7 @@ async function buildAnnualTable(uid,periods,labels){
       h+=`<tr style="font-size:11px"><td style="padding-left:20px;color:var(--txt2);font-style:italic">↳ ${esc(sr.lbl)}</td><td class="n" style="color:var(--txt2)">${fmtDec(sr.sO)||"—"}</td><td class="n" style="color:var(--amb)">${fmtDec(sr.sI)||"—"}</td><td class="n" style="color:#A32D2D">${sr.sA||"—"}</td><td class="n" style="color:var(--perm)">${sr.sP?String(sr.sP).replace(".",",")+"h":"—"}</td><td class="n" style="color:var(--prp)">${sr.sS||"—"}</td><td class="n" style="color:var(--txt2)">${fmtDec(sr.sO+sr.sI)||"—"}</td></tr>`;
     }
   }
-  h+=`</tbody><tfoot><tr><td>Totale</td><td class="n">${fmtDec(gO)||"0,00"}</td><td class="n" style="color:var(--amb)">${fmtDec(gI)||"0,00"}</td><td class="n" style="color:#A32D2D">${gA}gg</td><td class="n" style="color:var(--perm)">${gP?String(gP).replace(".",",")+"h":"—"}</td><td class="n" style="color:var(--prp)">${gS||"—"}</td><td class="n" style="color:var(--g2);font-size:14px">${fmtDec(gO+gI)||"0,00"}</td></tr></tfoot></table>`;
+  h+=`</tbody><tfoot><tr><td>Totale</td><td class="n">${fmtDec(gO)||"0,00"}</td><td class="n" style="color:var(--amb)">${fmtDec(gI)||"0,00"}</td><td class="n" style="color:#A32D2D">${gA}gg</td><td class="n" style="color:var(--perm)">${gP?String(gP).replace(".",",")+"h":"—"}</td><td class="n" style="color:var(--prp)">${gS||"—"}</td><td class="n" style="color:var(--g2);font-size:14px">${fmtDec(gO+gI)||"0,00"}</td></tr></tfoot></table></div>`;
   return h;
 }
 

@@ -14,7 +14,7 @@ const { c } = H;
   const a = await prova(H.URL.replace('/fo/', '/fo22/'));
   c('Z00', 'rev 22 (confronto): 4/10/2025 festivo', 'true', a.h25, a.h25 === true);
   const b = await prova(null);
-  c('Z01', 'Targhetta', 'rev 23', b.rev, /rev 23/.test(b.rev));
+  c('Z01', 'Targhetta', H.REV + ' (letta dal file)', b.rev, b.rev === H.REV);   /* era scritta a mano «rev 23»: ora si legge da FO_REV */
   c('Z02', '4/10/2025 giorno normale (non festivo, non rosso: è sabato)', 'false · false', b.h25 + ' · ' + b.r25, b.h25 === false && b.r25 === false);
   c('Z03', '4/10/2026 e 4/10/2027 festivi', 'true · true', b.h26 + ' · ' + b.h27, b.h26 === true && b.h27 === true);
   c('Z04', 'Altre festività invariate (7/12, 1/11, Lunedì dell\'Angelo 2026, 5/10 no)', JSON.stringify(a.altre), JSON.stringify(b.altre), JSON.stringify(a.altre) === JSON.stringify(b.altre) && JSON.stringify(b.altre) === '[true,true,true,false]');

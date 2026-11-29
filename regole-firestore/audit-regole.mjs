@@ -1,0 +1,37 @@
+// Audit 29/11/2026: casi in piu' sulle regole PUBBLICATE (regole-residui-03nov26.rules). Solo dati inventati.
+import fs from 'fs';
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+const RULES = process.env.RULES || 'regole-residui-03nov26.rules';
+const env = await initializeTestEnvironment({ projectId: 'demo-sp-fogliore', firestore: { host: '127.0.0.1', port: 8085, rules: fs.readFileSync(RULES, 'utf8') } });
+const out = [];
+async function prova(id, desc, fn) { let r; try { await assertSucceeds(fn()); r = 'PERMESSO'; } catch (e) { try { await assertFails(fn()); r = 'NEGATO'; } catch (e2) { r = 'ERRORE ' + e2.message; } } out.push(id + ' | ' + desc + ' → ' + r); }
+await env.clearFirestore();
+await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+  await setDoc(doc(d, 'users/uidADMIN'), { name: 'AMM', role: 'admin', email: 'spazioireos@gmail.com' });
+  await setDoc(doc(d, 'users/uidW1'), { name: 'w1@esempio.it', role: 'worker', email: 'w1@esempio.it' });
+  await setDoc(doc(d, 'users/uidDIS'), { name: 'DIS', role: 'disabled' });
+  await setDoc(doc(d, 'users/uidED'), { name: 'ED', role: 'editor', viewableWorkers: [] });
+  await setDoc(doc(d, 'users/uidED2'), { name: 'ED2', role: 'editor', viewableWorkers: [] });
+  await setDoc(doc(d, 'timesheets/uidW1__2026_11_0'), { workerUid: 'uidW1', year: 2026, month: 11, serviceIdx: 0, days: { 2: { t1f: '09:00', t1t: '12:00' } }, meseChiuso: true, workerConfirmed: true });
+  await setDoc(doc(d, 'locks/2026_11'), { locked: true });
+});
+const W1 = env.authenticatedContext('uidW1', { email: 'w1@esempio.it' }).firestore();
+const DIS = env.authenticatedContext('uidDIS', { email: 'dis@esempio.it' }).firestore();
+const ED = env.authenticatedContext('uidED', { email: 'ed@esempio.it' }).firestore();
+const ANON = env.unauthenticatedContext().firestore();
+await prova('X1', 'operatore corregge il PROPRIO nome (set merge su users esistente: rev 15 «chiedi nome»)', () => setDoc(doc(W1, 'users/uidW1'), { cognome: 'ROSSI', nome: 'MARIO', name: 'ROSSI MARIO' }, { merge: true }));
+await prova('X2', 'operatore si promuove admin (update role)', () => updateDoc(doc(W1, 'users/uidW1'), { role: 'admin' }));
+await prova('X3', 'operatore DISATTIVATO scrive il proprio foglio ore', () => setDoc(doc(DIS, 'timesheets/uidDIS__2026_11_0'), { workerUid: 'uidDIS', year: 2026, month: 11, days: {} }));
+await prova('X4', 'operatore scrive nel mese BLOCCATO dall\'admin (locks)', () => updateDoc(doc(W1, 'timesheets/uidW1__2026_11_0'), { 'days.3': { t1f: '09:00', t1t: '10:00' } }));
+await prova('X5', 'operatore si riapre da solo il mese CHIUSO (meseChiuso:false)', () => updateDoc(doc(W1, 'timesheets/uidW1__2026_11_0'), { meseChiuso: false }));
+await prova('X6', 'operatore CANCELLA il proprio foglio ore', () => deleteDoc(doc(W1, 'timesheets/uidW1__2026_11_0')));
+await prova('X7', 'un OPERATORE crea un foglio light a nome di un editor (editorUid altrui)', () => setDoc(doc(W1, 'lightsheets/LX1'), { editorUid: 'uidED2', name: 'FINTO' }));
+await prova('X8', 'editor crea un foglio light con editorUid di un ALTRO editor', () => setDoc(doc(ED, 'lightsheets/LX2'), { editorUid: 'uidED2', name: 'FINTO2' }));
+await prova('X9', 'utente NON autenticato legge locks', () => getDoc(doc(ANON, 'locks/2026_11')));
+await prova('X10', 'utente NON autenticato legge un foglio ore', () => getDoc(doc(ANON, 'timesheets/uidW1__2026_11_0')));
+await prova('X11', 'operatore crea il proprio users con role worker ma name falso «ADMIN»', () => setDoc(doc(env.authenticatedContext('uidNEW', { email: 'n@esempio.it' }).firestore(), 'users/uidNEW'), { role: 'worker', name: 'SPAZIOIREOS ADMIN' }));
+await prova('X12', 'operatore cambia nome E ruolo insieme (set merge con role:admin)', () => setDoc(doc(W1, 'users/uidW1'), { name: 'ROSSI MARIO', role: 'admin' }, { merge: true }));
+await prova('X13', 'operatore cambia il nome di un COLLEGA', () => setDoc(doc(W1, 'users/uidDIS'), { name: 'X' }, { merge: true }));
+console.log(out.join('\n'));
+await env.cleanup();

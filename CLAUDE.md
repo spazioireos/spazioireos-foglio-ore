@@ -30,7 +30,32 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 23 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 22 · 27nov26, approvata il 27/11/2026: «Nu\* main»; prima la rev 21).
+  **Attuale: rev 24 · 29nov26 — sul ramo di lavoro, IN ATTESA del Nu\* di Christian** (su `main` resta la rev 23 · 29nov26, approvata il 29/11/2026: «Nu\*»; prima la rev 22, «Nu\* main»; prima la rev 21).
+  🔎 **rev 24 (29/11/2026, audit integrale chiesto da Christian: «AUDIT INTEGRALE E COLLAUDO MANIACALE DELLA WEBAPP FOGLI ORE»)**: tre
+  correzioni tecniche, nessun dato, calcolo, regola o dicitura di Christian toccati.
+  1. **Anno civile / Anno scolastico dell'admin**: a 360-390px la pagina scorreva di lato (405px). La tabella sta ora in un riquadro che
+     scorre da sé (`buildAnnualTable`) e sotto i 480px (e i 380px) si stringono solo gli spazi laterali delle celle: a 360 e 390px entra
+     intera, a 320px scorre nel suo riquadro. Totali identici alla rev 23.
+  2. **Totale del mese dell'admin**: «Pause pranzo» era scritto **due volte** (riga doppia arrivata con un caricamento a mano): tolta.
+  3. **Autorizzazione del servizio con la linea caduta** (`confirmMonth`): prima risultava «✔ Mese autorizzato» a video (e il mese
+     in sola lettura) anche se nel database non era arrivato niente. Ora si guarda l'esito di `saveTS`: se fallisce, cache e pagina
+     tornano com'erano e compare «⚠️ Autorizzazione NON salvata. Non c'è collegamento: riprova quando torna la linea.» (⚠️ **dicitura
+     nuova, scritta da Claude**; la seconda frase è quella della rev 14). La pagina si ridisegna subito come prima (con Firestore vero
+     una scrittura a linea caduta resta in attesa: non si blocca niente).
+  **Provato**: `collaudo/fo-rev24.cjs` **16/0** (confronto con la rev 23 in `/fo23/`); batteria `fo-a01`…`fo-a07`, `fo-rev18/19/22/23`
+  a zero falliti (in `fo-rev23` la targhetta ora si legge dal file); giro grafico `fo-audit-tour` **104/104** (360 · 390 · 768 · 1280px,
+  tutte le schermate di admin, lavoratore, lavoratore nuovo, editor, visualizzatore). ⚠️ **Non verificato con Firebase vero** né su un
+  telefono vero (Chromium in emulazione tocco).
+  🧭 **Rilievi dell'audit NON corretti (servono decisioni di Christian)**, misurati: (a) 🔴 il riquadro «chiedi nome al primo accesso»
+  della rev 15 **non può salvare con le regole pubblicate** (l'operatore non ha `update` sul proprio `users`: emulatore, X1 NEGATO) e dice
+  «Non c'è collegamento», che è falso → proposta di regola pronta in `regole-firestore/regole-proposta-nome-29nov26.rules` (60/60 + X1
+  permesso, X2/X12/X13 negati), **non pubblicata**; (b) fascia senza uscita e fascia rovesciata (14:00→09:00) accettate in silenzio, valgono
+  0 ore e né lavoratore né admin lo vedono; (c) ore indirette senza motivo accettate senza avviso (l'admin lo vede solo nella Vista
+  d'insieme, «(senza motivo)»); (d) a 390px toccare la scheda di un operatore nel mezzo apre «✏️ CORREGGI NOME» invece del foglio;
+  (e) nessuna ricerca nell'elenco operatori (35 operatori = 3 schermate da scorrere); (f) sul telefono il foglio del mese parte a ~1000px
+  (due riquadri di istruzioni) e la tabella è larga 906px; (g) molti pulsanti fuori dalle tabelle sono alti 23-31px; (h) le regole lasciano
+  all'operatore scrivere da disattivato, nei mesi bloccati, riaprirsi il mese chiuso e **cancellare** i propri fogli (limiti già
+  dichiarati: l'app impone, il database no; la cancellazione non era scritta); (i) la banda rossa fissa può coprire il pulsante in fondo.
   📅 **rev 23 (29/11/2026, Christian: «Il 4 ottobre e' festivo solo dal 2026, memorizza»; su `main` dal 29/11/2026: «Nu\*»)**: il 4 ottobre
   (San Francesco) è festivo **solo dal 2026**: tolto da `FIXED_HOLIDAYS` e messo in `isHoliday` con `y>=2026`. Negli anni prima il 4/10 è un giorno
   normale (compilabile, non rosso). Nessun altro giorno cambia. Sui dati veri nessun foglio del 2025 cade su quel giorno. **Provato**:
