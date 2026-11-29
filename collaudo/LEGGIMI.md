@@ -84,3 +84,5 @@ PORTA=8341 node collaudo/fo-rev19.cjs              # SCATTI=<cartella> salva le 
 `fo-rev22.cjs` prova le colonne nuove della «Vista d'insieme» (ordinarie, indirette, giorni lavorati, permessi, dove si svolge il
 servizio) con il confronto diretto sulla rev 21 congelata in `/fo21/`; `FO_PNG` salva l'anteprima. Esito: **10/10**. Batteria sulla rev 22: a01 27/27 · a02 33/33 · a03 38/38 · a04 50/50 · a05 22/22 ·
 a06 10/10 · a07 8/8 · rev18 41/41 · rev19 41/41.
+
+- `fo-rev23.cjs` (rev 23, 29/11/2026): il 4 ottobre festivo solo dal 2026 (4/10/2025 normale, 2026 e 2027 festivi, altre festività invariate). Confronto con la rev 22 in `/fo22/`. **6/0**.
