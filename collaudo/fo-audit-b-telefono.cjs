@@ -82,7 +82,8 @@ async function apriTel(browser, seed) {
   await scrivi(18, 'iF', '10:00'); await scrivi(18, 'iT', '11:00'); await cella(18, 't1f').tap(); await p.waitForTimeout(900);
   const g18 = await giorno(18);
   const avvisiMot = t.dialoghi.filter(d => /motiv/i.test(d.msg) && !/ATTENZIONE/.test(d.msg)).length;
-  c('B08', 'ore indirette SENZA motivo', 'segnalato (le istruzioni dicono «scegli anche il motivo»)', 'salvate ' + JSON.stringify(g18) + ' · avvisi sul motivo: ' + avvisiMot, avvisiMot > 0 ? true : 'PARZIALE');
+  const rosso18 = await p.locator('#mot-mot-18').evaluate(x => x.classList.contains('sl-err')).catch(() => false);   /* dalla rev 25 il motivo mancante è segnato in rosso e blocca l'autorizzazione */
+  c('B08', 'ore indirette SENZA motivo', 'segnalato (rev 25: casella del motivo in rosso)', 'salvate ' + JSON.stringify(g18) + ' · motivo in rosso ' + rosso18, rosso18);
   // 5. assenza (giovedì 19)
   const sAss = riga(19).locator('select[onchange^="onAbs"]');
   await sAss.scrollIntoViewIfNeeded(); await sAss.selectOption('FERIE'); passo(2); await p.waitForTimeout(900);
@@ -102,7 +103,8 @@ async function apriTel(browser, seed) {
   await cella(20, 't1f').tap(); await p.keyboard.type('09:00'); await cella(21, 't1f').tap(); await p.waitForTimeout(800);
   const g20b = await giorno(20);
   const tot20 = await riga(20).evaluate(r => r.innerText.replace(/\s+/g, ' ').slice(-60));
-  c('B12', 'fascia incompleta (solo entrata 09:00)', 'segnalata al lavoratore', 'db ' + JSON.stringify(g20b) + ' · riga: «' + tot20 + '» · avvisi: ' + t.dialoghi.slice(d0 + 1).length, 'PARZIALE');
+  const rosso20 = await cella(20, 't1t').evaluate(x => x.classList.contains('ti-err'));   /* dalla rev 25 */
+  c('B12', 'fascia incompleta (solo entrata 09:00)', 'segnalata al lavoratore (rev 25: uscita in rosso)', 'db ' + JSON.stringify(g20b) + ' · uscita in rosso ' + rosso20, rosso20);
   // 9. fascia rovesciata (21: 14:00 → 09:00)
   const d1 = t.dialoghi.length;
   await scrivi(21, 't1f', '14:00'); await scrivi(21, 't1t', '09:00'); await cella(21, 't2f').tap(); await p.waitForTimeout(800);
@@ -133,6 +135,15 @@ async function apriTel(browser, seed) {
   const bAut = p.locator('[onclick="confirmMonth(0)"]').first();
   const hoAut = await bAut.count();
   if (hoAut) { await bAut.scrollIntoViewIfNeeded(); await bAut.tap(); passo(2); await p.waitForTimeout(1000); }
+  const bloccata = t.dialoghi.some(d => /Prima di autorizzare/.test(d.msg)) && (await H.dump(t))['timesheets/WRK00001__2026_11_0'].workerConfirmed !== true;
+  c('B17a', 'autorizzazione con giorni da sistemare (18 senza motivo, 20 senza uscita, 21 rovesciato)', 'rifiutata con l\'elenco (rev 25)', 'rifiutata ' + bloccata, bloccata);
+  // si sistemano i tre giorni col tocco, poi si autorizza
+  await selMot.count(); const m18 = p.locator('#mot-mot-18'); await m18.scrollIntoViewIfNeeded(); await m18.selectOption({ index: 2 }); passo(2); await p.waitForTimeout(700);
+  await cella(20, 't1t').tap(); passo(); await p.keyboard.type('12:00'); passo(); await cella(21, 't1t').tap(); passo(); await p.keyboard.press('Control+A'); await p.keyboard.type('18:00'); passo(); await cella(22, 't1f').tap(); await p.waitForTimeout(500);
+  // giorno 23: la sovrapposizione ha svuotato l'uscita della 2ª fascia e l'entrata 11:00 è rimasta a metà (rev 25: in rosso): si toglie
+  await cella(23, 't2f').tap(); passo(); await p.keyboard.press('Control+A'); await p.keyboard.press('Delete'); passo(); await cella(22, 't1f').tap(); await p.waitForTimeout(900);
+  if (!(await chk.isChecked().catch(() => true))) { await chk.tap(); passo(); }
+  await bAut.scrollIntoViewIfNeeded(); await bAut.tap(); passo(2); await p.waitForTimeout(1200);
   const ts = (await H.dump(t))['timesheets/WRK00001__2026_11_0'];
   c('B17', 'autorizzazione del servizio dal telefono', 'workerConfirmed nel database', 'spunta ' + hoChk + ' · pulsante ' + hoAut + ' · workerConfirmed ' + ts.workerConfirmed, ts.workerConfirmed === true);
   // 14. uscita e rientro: tutto c'è ancora

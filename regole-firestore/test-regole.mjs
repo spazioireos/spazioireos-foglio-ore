@@ -41,6 +41,8 @@ async function semina() {
     await setDoc(doc(d, 'users/uidED'),     { name:'NERI PAOLO',   role:'editor', viewableWorkers:['uidW1'] });
     await setDoc(doc(d, 'users/uidDIS'),    { name:'GIALLI UGO',   role:'disabled' });
     await setDoc(doc(d, 'timesheets/uidW1__2026_10_0'), { workerUid:'uidW1', year:2026, month:10, days:{ '1':{t1f:'09:00',t1t:'13:00'} } });
+    // 29/11/2026: un foglio di un mese NON bloccato, per N3 (ottobre qui sotto è bloccato, e dalle regole del 29/11 il mese bloccato non si scrive)
+    await setDoc(doc(d, 'timesheets/uidW1__2026_8_0'), { workerUid:'uidW1', year:2026, month:8, days:{ '1':{t1f:'09:00',t1t:'13:00'} } });
     await setDoc(doc(d, 'timesheets/uidW2__2026_10_0'), { workerUid:'uidW2', year:2026, month:10, days:{ '1':{t1f:'14:00',t1t:'18:00'} } });
     await setDoc(doc(d, 'svccaps/uidW1__2026_0'), { workerUid:'uidW1', cap:100 });
     await setDoc(doc(d, 'caps/uidW1_2026'), { cap:1000 });
@@ -101,7 +103,7 @@ await prova('N1 operatore legge il PROPRIO foglio ore', 'permesso',
 await prova('N2 operatore scrive il PROPRIO foglio ore (mese nuovo)', 'permesso',
   () => setDoc(doc(W1(), 'timesheets/uidW1__2026_11_0'), { workerUid:'uidW1', year:2026, month:11, days:{ '2':{t1f:'09:00',t1t:'12:30'} } }));
 await prova('N3 operatore aggiorna il PROPRIO foglio ore', 'permesso',
-  () => setDoc(doc(W1(), 'timesheets/uidW1__2026_10_0'), { days:{ '1':{t1f:'09:00',t1t:'14:00'} } }, { merge:true }));
+  () => setDoc(doc(W1(), 'timesheets/uidW1__2026_8_0'), { days:{ '1':{t1f:'09:00',t1t:'14:00'} } }, { merge:true }));   // 29/11/2026: era il foglio di ottobre, che nel seme è BLOCCATO
 await prova('N4 operatore legge il PROPRIO documento utente', 'permesso',
   () => getDoc(doc(W1(), 'users/uidW1')));
 await prova('N5 operatore legge i PROPRI massimali (svccaps)', 'permesso',

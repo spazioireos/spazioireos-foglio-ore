@@ -30,7 +30,44 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 24 · 29nov26 — sul ramo di lavoro, IN ATTESA del Nu\* di Christian** (su `main` resta la rev 23 · 29nov26, approvata il 29/11/2026: «Nu\*»; prima la rev 22, «Nu\* main»; prima la rev 21).
+  **Attuale: rev 25 · 29nov26 — sul ramo di lavoro, IN ATTESA del Nu\* di Christian** (comprende la rev 24, anch'essa mai portata su `main`; su `main` resta la rev 23 · 29nov26, approvata il 29/11/2026: «Nu\*»; prima la rev 22, «Nu\* main»; prima la rev 21).
+  ✅ **rev 25 (29/11/2026, risposte di Christian all'audit: «B1 non è gravissimo però va risolto. B2 motivo sia obbligatorio. C io voglio
+  risultati per admin in centesimi. D verifica eventuali sistemazioni. E correggi se possibile. F correggere se possibile. G1 sistema.
+  G2 sistema. K ok tuoi miglioramenti»)**. Nessun calcolo delle ore cambia (`calcOrd`/`calcInd` identiche).
+  1. **B1 + B2 — fasce a metà, rovesciate, ore indirette senza motivo**: funzioni nuove `FASCE_CTRL`, `problemiGiorno`, `problemiMese`,
+     `segnaRiga`, `segnaMot`, `avvisoProblemi` (accanto a `calcInd`). Le caselle da sistemare sono **rosse** (classi `ti-err`/`sl-err`,
+     ombra interna: la tabella non cambia misura) nel foglio, nel foglio unico e nella vista dell'admin; scrivendo una fascia rovesciata
+     compare subito «⚠️ Giorno ‹g›: nella ‹fascia› l'uscita (…) non è dopo l'entrata (…). Correggi gli orari: così quella fascia vale 0
+     ore.»; **`confirmMonth` e `chiudiMese` si rifiutano** finché ci sono giorni da sistemare («⚠️ Prima di autorizzare / Prima di chiudere
+     il mese sistema questi giorni: • giorno 5: manca l'uscita della 1ª fascia diretta …»). Il **motivo delle ore indirette è obbligatorio**
+     (Christian: «B2 motivo sia obbligatorio»): ore indirette complete senza motivo = giorno da sistemare. L'admin vede sopra il foglio di
+     ogni servizio il riquadro «⚠️ Orari da sistemare (finché restano, il lavoratore non può autorizzare il servizio né chiudere il mese):
+     giorno … · …». ⚠️ I dati già scritti **non** vengono toccati; mesi già autorizzati o chiusi restano tali (il controllo vale alla
+     prossima autorizzazione/chiusura).
+  2. **C — totale del giorno in centesimi per l'admin e il visualizzatore** (`buildTable(…, {centesimi:true})`): «6,50» invece di «6:30».
+     Il lavoratore continua a vedere ore e minuti (Christian: «per admin»).
+  3. **D — telefono**: sotto i 900px il riquadro «💡 Come funziona questa pagina?» del foglio (`fog`) e del foglio unico (`fun`) parte
+     **chiuso** (un tocco lo apre; sul computer aperto come prima) e «📋 Come compilare il foglio» è un `<details>` chiuso sul telefono e
+     aperto sul computer, **con gli stessi testi**. Misurato a 390px: la tabella del mese parte a **584px** invece di 998.
+  4. **E — elenco operatori dell'admin**: casella **«🔎 Cerca operatore (cognome o nome)»** (`cercaNorm`, `cercaNasc`, `filtraOp`, valore in
+     `as.cerca`; accenti ignorati, filtra senza ridisegnare); sotto i 600px la scheda dell'operatore va su **due righe** (nome sopra, che si
+     tocca per aprire il foglio; pulsanti sotto, classe `wk-az`): prima a 390px toccare la scheda nel mezzo apriva «✏️ CORREGGI NOME».
+  5. **F — comandi da 40px**: sotto i 900px pulsanti, tendine e caselle **fuori dalle tabelle del mese** hanno `min-height:40px`; dentro
+     le tabelle niente cambia (tabella del mese ancora 906px a 390).
+  6. **G1 — nome al primo accesso**: se il database nega il permesso, il riquadro dice «⚠️ Il nome non si è potuto salvare (permesso negato).
+     Premi «Lo faccio dopo»: lo correggerà l'amministratore.» invece del falso «Non c'è collegamento». La correzione vera sta nelle **regole**
+     (`regole-firestore/regole-29nov26.rules`, da pubblicare in console: l'operatore può cambiare **solo** cognome, nome e name del proprio
+     documento).
+  7. **G2 — fogli dei mesi chiusi o bloccati intoccabili anche nel database** (`regole-29nov26.rules`): l'operatore non modifica né cancella
+     un foglio di un mese **chiuso** (`meseChiuso`) o **bloccato** (`locks`), e non ne crea uno nuovo in un mese bloccato; l'admin resta
+     libero. Nell'app, «🗑 Elimina servizio» del lavoratore controlla **prima** i mesi: se il servizio è anche in un mese chiuso o bloccato
+     dice «Non puoi eliminare questo servizio: è anche in un mese già chiuso (‹mese anno›). Se serve, chiedi all'amministratore.» senza
+     cancellare niente (prima avrebbe cancellato a metà).
+  ⚠️ **Diciture nuove, scritte da Claude**: gli avvisi dei punti 1, 6, 7, il riquadro dell'admin, il segnaposto della ricerca.
+  **Provato**: `collaudo/fo-rev25.cjs` **27/0** (confronto con la rev 24 in `/fo24/`); regole: `test-regole.mjs` **60/60** su
+  `regole-29nov26.rules` (e ancora 60/60 su quelle pubblicate: N3 ora scrive un mese non bloccato) e `audit-regole.mjs` **19 casi su 19
+  come atteso**. ⚠️ **Le regole NON sono pubblicate**: finché Christian non le incolla in console, valgono quelle di prima (il nome non si
+  salva, i mesi chiusi restano scrivibili dal database). ⚠️ Non verificato con Firebase vero né su un telefono vero.
   🔎 **rev 24 (29/11/2026, audit integrale chiesto da Christian: «AUDIT INTEGRALE E COLLAUDO MANIACALE DELLA WEBAPP FOGLI ORE»)**: tre
   correzioni tecniche, nessun dato, calcolo, regola o dicitura di Christian toccati.
   1. **Anno civile / Anno scolastico dell'admin**: a 360-390px la pagina scorreva di lato (405px). La tabella sta ora in un riquadro che
@@ -46,9 +83,9 @@ c'è solo una scorciatoia per aprirla.
   a zero falliti (in `fo-rev23` la targhetta ora si legge dal file); giro grafico `fo-audit-tour` **104/104** (360 · 390 · 768 · 1280px,
   tutte le schermate di admin, lavoratore, lavoratore nuovo, editor, visualizzatore). ⚠️ **Non verificato con Firebase vero** né su un
   telefono vero (Chromium in emulazione tocco).
-  🧭 **Rilievi dell'audit NON corretti (servono decisioni di Christian)**, misurati: (a) 🔴 il riquadro «chiedi nome al primo accesso»
+  🧭 **Rilievi dell'audit** (✅ dalla **rev 25** chiusi (a)-(g) e la cancellazione di (h); restano (h) disattivato e (i)), misurati: (a) 🔴 il riquadro «chiedi nome al primo accesso»
   della rev 15 **non può salvare con le regole pubblicate** (l'operatore non ha `update` sul proprio `users`: emulatore, X1 NEGATO) e dice
-  «Non c'è collegamento», che è falso → proposta di regola pronta in `regole-firestore/regole-proposta-nome-29nov26.rules` (60/60 + X1
+  «Non c'è collegamento», che è falso → proposta di regola pronta (dalla rev 25 confluita in `regole-firestore/regole-29nov26.rules`) (60/60 + X1
   permesso, X2/X12/X13 negati), **non pubblicata**; (b) fascia senza uscita e fascia rovesciata (14:00→09:00) accettate in silenzio, valgono
   0 ore e né lavoratore né admin lo vedono; (c) ore indirette senza motivo accettate senza avviso (l'admin lo vede solo nella Vista
   d'insieme, «(senza motivo)»); (d) a 390px toccare la scheda di un operatore nel mezzo apre «✏️ CORREGGI NOME» invece del foglio;

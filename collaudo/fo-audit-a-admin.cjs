@@ -42,7 +42,7 @@ const OUT = H.OUT + '/flussi'; try { fs.mkdirSync(OUT, { recursive: true }); } c
     const tot = (txt.match(/ORDINARIE \+ INDIRETTE:\s*([\d.,]+)/) || [])[1];
     c('A02-' + L, 'mese di ROSSI: totale contro il ricalcolo a mano', '16,00', 'a video ' + tot, tot === '16,00' ? true : 'PARZIALE');
     c('A03-' + L, 'il lavoratore ha autorizzato: lo si vede', '«Autorizzato e chiuso dal lavoratore»', /Autorizzato e chiuso dal lavoratore/.test(txt), /Autorizzato e chiuso dal lavoratore/.test(txt));
-    const segnaMot = /senza motivo/i.test(txt), segnaInc = /uscita|incomplet/i.test(txt);
+    const segnaMot = /manca il motivo/i.test(txt), segnaInc = /manca l'uscita/i.test(txt);   /* dalla rev 25: riquadro «Orari da sistemare» */
     c('A04-' + L, 'anomalie del mese visibili all\'admin', 'ora indiretta senza motivo e fascia senza uscita segnalate', 'senza motivo: ' + segnaMot + ' · fascia incompleta: ' + segnaInc, (segnaMot && segnaInc) ? true : 'PARZIALE');
     await p.screenshot({ path: OUT + '/a-scheda-mese-' + L + '.png', fullPage: true });
     // A05 riapertura del mese autorizzato

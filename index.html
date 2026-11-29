@@ -428,6 +428,25 @@ button:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
 @media (max-width:380px){
   .admin-mode .sum-tbl th, .admin-mode .sum-tbl td { padding-left:2px; padding-right:2px; }
 }
+/* rev 25 (29/11/2026, audit): caselle da sistemare (fascia a metà o rovesciata, motivo mancante) in rosso;
+   il bordo è un'ombra interna, così la tabella del mese non cambia misura. */
+.tbl input.ti.ti-err{box-shadow:inset 0 0 0 2px #DC2626;background:#FDECEC!important}
+.tbl select.sl.sl-err{box-shadow:inset 0 0 0 2px #DC2626;background:#FDECEC!important}
+.cerca-op{width:100%;font-size:15px;padding:9px 12px;border:2px solid #E5BE01;background:#FFFDE7;border-radius:8px;box-sizing:border-box}
+details.come-comp>summary{cursor:pointer;padding:4px 0}
+/* rev 25 (Christian: «F correggere se possibile», «K ok»): sul telefono e sul tablet pulsanti, tendine e caselle
+   fuori dalle tabelle del mese sono alti almeno 40px (comodi da centrare col dito); dentro le tabelle niente cambia.
+   La scheda dell'operatore va su due righe: il nome sopra (si tocca per aprire il foglio), i pulsanti sotto. */
+@media (max-width:900px){
+  #app-login button,
+  #app-main button:not(.tbl *):not(.tbl-wrap *),
+  #app-main select:not(.tbl *):not(.tbl-wrap *),
+  #app-main input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not(.tbl *):not(.tbl-wrap *){min-height:40px}
+}
+@media (max-width:600px){
+  .wk-card{flex-wrap:wrap;row-gap:8px}
+  .wk-card>.wk-az{flex-basis:100%;justify-content:flex-end}
+}
 </style>
 </head>
 <body>
@@ -493,7 +512,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 24 · 29nov26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 25 · 29nov26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -513,7 +532,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 24 \u00b7 29nov26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 25 \u00b7 29nov26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -629,6 +648,25 @@ function fmtH(n){if(!n||n<=0)return"";const h=Math.floor(n),m=Math.round((n-h)*6
 function fmtDec(n){if(!n||n<=0)return"";const r=R2((n+Number.EPSILON));return r.toFixed(2).replace(".",",")}
 function calcOrd(e){let t=0;const pairs=[["t1f","t1t"],["t2f","t2t"],["t3f","t3t"],["t4f","t4t"]];for(const[f,tt]of pairs){const a=parseT(e[f]),b=parseT(e[tt]);if(a!==null&&b!==null&&b>a)t+=b-a}return t}
 function calcInd(e){let t=0;const pairs=[["iF","iT"],["iF2","iT2"]];for(const[f,tt]of pairs){const a=parseT(e[f]),b=parseT(e[tt]);if(a!==null&&b!==null&&b>a)t+=b-a}return t}
+/* rev 25 (29/11/2026, audit: Christian «B1 … va risolto», «B2 motivo sia obbligatorio»): fasce scritte a metà o rovesciate
+   e ore indirette senza motivo. Valgono 0 ore (calcOrd/calcInd NON cambiano): qui si trovano, si segnano in rosso e
+   impediscono l'autorizzazione del servizio e la chiusura del mese finché non si sistemano. */
+const FASCE_CTRL=[["t1f","t1t","1ª fascia diretta"],["t2f","t2t","2ª fascia diretta"],["t3f","t3t","3ª fascia diretta"],["t4f","t4t","4ª fascia diretta"],["iF","iT","1ª ora indiretta","mot"],["iF2","iT2","2ª ora indiretta","mot2"]];
+function _pieno(v){return v!=null&&String(v).trim()!==""}
+function problemiGiorno(e){const out=[],campi=new Set();if(!e||typeof e!=="object"||e.absence)return{out:out,campi:campi};
+  for(const[f,t,nm,cm]of FASCE_CTRL){const pf=_pieno(e[f]),pt=_pieno(e[t]);
+    if(pf&&!pt){out.push("manca l'uscita della "+nm);campi.add(t)}
+    else if(!pf&&pt){out.push("manca l'entrata della "+nm);campi.add(f)}
+    else if(pf&&pt){const a=parseT(e[f]),b=parseT(e[t]);
+      if(a!==null&&b!==null&&b<=a){out.push("nella "+nm+" l'uscita ("+normTRead(String(e[t]))+") non è dopo l'entrata ("+normTRead(String(e[f]))+")");campi.add(f);campi.add(t)}
+      else if(cm&&a!==null&&b!==null&&!motNorm(e[cm]||"")){out.push("manca il motivo della "+nm);campi.add(cm)}}}
+  return{out:out,campi:campi}}
+function problemiMese(days,nd){const r=[];if(!days)return r;for(let d=1;d<=nd;d++){const p=problemiGiorno(days[d]);if(p.out.length)r.push("giorno "+d+": "+p.out.join(", "))}return r}
+function segnaRiga(tr,e){if(!tr)return;const c=problemiGiorno(e).campi;
+  tr.querySelectorAll("input.ti[data-fld]").forEach(function(x){x.classList.toggle("ti-err",c.has(x.getAttribute("data-fld")))});
+  tr.querySelectorAll("select[data-mot]").forEach(function(x){x.classList.toggle("sl-err",c.has(x.getAttribute("data-mot")))})}
+window.segnaMot=function(el,d,si){try{const k=tsId(CU.uid,ws.year,ws.month,(si==null)?ws.si:si);const e=cache[k]&&cache[k].days?cache[k].days[d]:null;segnaRiga(el.closest("tr"),e)}catch(x){}};
+function avvisoProblemi(righe,azione){return "⚠️ Prima di "+azione+" sistema questi giorni:\n• "+righe.slice(0,12).join("\n• ")+(righe.length>12?"\n• … e altri "+(righe.length-12):"")+"\n\nLe caselle da sistemare sono segnate in rosso nel foglio."}
 // ===== Conteggio assenze PER GIORNATA (non per servizio): 1 giorno = 1 =====
 // tsList = tutti i timesheet (uno per servizio) dello stesso operatore+mese.
 // Regola A: se lo stesso giorno ha assenza su piu' servizi, conta 1; il tipo e' quello del primo servizio.
@@ -666,7 +704,7 @@ function soloNome(){
 let instrOpen={};
 function instrBox(testo,key,tema){
   const k=key||"def";
-  const aperto=instrOpen[k]!==false;
+  const aperto=(k in instrOpen)?instrOpen[k]!==false:!((k==="fog"||k==="fun")&&window.innerWidth<=900);   /* rev 25: sul telefono le istruzioni del foglio partono chiuse (un tocco le apre) */
   // Temi: "crimson" (configurazione servizi), "rosa" (servizi già configurati), default giallo
   let bgBox="#FFF9E6",brd="#FFD54F",bgHead="#FFF3CD",colHead="#7B6A00",colTxt="#5A4E00";
   if(tema==="crimson"){bgBox="#FFF0F2";brd="#DC143C";bgHead="#DC143C";colHead="#fff";colTxt="#8E0B27"}
@@ -920,7 +958,7 @@ function chiediNomeCognome(u){
           ov.remove();risolvi(true);
         }catch(e){
           console.error(e);
-          err.textContent="Non c'\u00e8 collegamento: riprova quando torna la linea.";err.style.display="block";
+          err.textContent=(e&&e.code==="permission-denied")?"\u26a0\ufe0f Il nome non si \u00e8 potuto salvare (permesso negato). Premi \u00abLo faccio dopo\u00bb: lo corregger\u00e0 l'amministratore.":"Non c'\u00e8 collegamento: riprova quando torna la linea.";err.style.display="block";   /* rev 25 */
           btn.disabled=false;btn.textContent="Salva e continua";
           dopo.style.display="inline-block";
         }
@@ -1082,6 +1120,8 @@ window.chiudiMese=async function(){
   const err=document.getElementById("chiu-err");if(err)err.textContent="";
   const chk=document.getElementById("chiu-chk");
   if(!chk||!chk.checked){alert("Prima spunta la conferma di aver inserito tutto (ferie e permessi compresi).");return}
+  {const _pr=[];for(let i=0;i<20;i++){const _t=cache[tsId(CU.uid,P.y,P.m,i)];if(_t&&_t.days)problemiMese(_t.days,daysIn(P.m,P.y)).forEach(function(r){_pr.push(SVC_LABELS[i]+", "+r)})}
+   if(_pr.length){alert(avvisoProblemi(_pr,"chiudere il mese"));return}}   /* rev 25 */
   const NOLINEA="\u26a0\ufe0f Non c'\u00e8 collegamento: riprova quando torna la linea.";
   if(P.dip!==true){   /* la lettura di residui era caduta: la si riprova, la domanda non si salta */
     const d2=await chiuDipendente(CU.uid);
@@ -1161,6 +1201,11 @@ window.delServizio=async function(si,uidTarget){
     if(!info.docs.length){
       alert("Questo servizio non risulta configurato: niente da eliminare.");
       return;
+    }
+    if(!uidTarget){   /* rev 25: le regole non lasciano cancellare i fogli dei mesi chiusi o bloccati: si dice prima, senza cancellare a metà */
+      for(const docId of info.docs){const sn=await db.collection("timesheets").doc(docId).get();const dd=sn.exists?(sn.data()||{}):{};let lk=false;
+        try{if(dd.year&&dd.month){const l=await db.collection("locks").doc(dd.year+"_"+dd.month).get();lk=l.exists&&(l.data()||{}).locked===true}}catch(e2){}
+        if(dd.meseChiuso===true||lk){alert("Non puoi eliminare questo servizio: \u00e8 anche in un mese gi\u00e0 chiuso ("+MONTHS[(dd.month||1)-1]+" "+dd.year+"). Se serve, chiedi all'amministratore.");return}}
     }
     if(!confirm("Vuoi eliminare questo servizio?\n\nÈ vuoto (nessuna ora inserita in alcun mese), quindi l'operazione è sicura. Lo slot tornerà libero per una nuova configurazione."))return;
     // Cancello tutti i documenti timesheet dello slot (contengono solo anagrafica, nessuna ora)
@@ -1943,7 +1988,7 @@ async function renderWorker(){
       }
     }
     h+=warnMsg;
-    h+=monthLocked?"":`<div style="margin:0 0 6px;padding:9px 14px;background:#FFFDF2;border:1px solid #E5C98A;border-radius:8px;font-size:12px;line-height:1.55;color:#3a3320"><strong style="font-size:13px">📋 Come compilare il foglio</strong><br>• <strong style="color:#8A531F">ORE DIRETTE/FRONTALI</strong>: le ore passate <strong>con l'utenza</strong> vanno qui (le prime due fasce sono già aperte; se ti serve una terza, premi <strong>➕ fascia frontale</strong>).<br>• <strong style="color:#B02B2B">ORE INDIRETTE</strong> (programmazione, riunioni, formazione): sono <strong>bloccate</strong>; per scriverle apri il <strong>🔒 lucchetto</strong> del giorno.<br>• <strong>SPOLE</strong>: se ti è stata <strong>autorizzata una spola</strong>, scrivi il <strong>numero di spole</strong> che hai fatto in quel giorno.<br>• <strong>PAUSA PRANZO PROL.</strong>: se ti è stata <strong>autorizzata una pausa prolungata</strong>, scrivi il <strong>numero di pause prolungate</strong> che hai fatto in quel giorno.<br>• <strong>NON IMPUT.</strong>: metti una <strong>X</strong> nel giorno se le ore che hai segnato, <strong>pur programmate, non le hai potute fare per causa non tua</strong> (per esempio l'alunno seguito era assente).</div>`;
+    h+=monthLocked?"":`<details class="come-comp"${window.innerWidth>900?" open":""} style="margin:0 0 6px;padding:9px 14px;background:#FFFDF2;border:1px solid #E5C98A;border-radius:8px;font-size:12px;line-height:1.55;color:#3a3320"><summary><strong style="font-size:13px">📋 Come compilare il foglio</strong></summary>• <strong style="color:#8A531F">ORE DIRETTE/FRONTALI</strong>: le ore passate <strong>con l'utenza</strong> vanno qui (le prime due fasce sono già aperte; se ti serve una terza, premi <strong>➕ fascia frontale</strong>).<br>• <strong style="color:#B02B2B">ORE INDIRETTE</strong> (programmazione, riunioni, formazione): sono <strong>bloccate</strong>; per scriverle apri il <strong>🔒 lucchetto</strong> del giorno.<br>• <strong>SPOLE</strong>: se ti è stata <strong>autorizzata una spola</strong>, scrivi il <strong>numero di spole</strong> che hai fatto in quel giorno.<br>• <strong>PAUSA PRANZO PROL.</strong>: se ti è stata <strong>autorizzata una pausa prolungata</strong>, scrivi il <strong>numero di pause prolungate</strong> che hai fatto in quel giorno.<br>• <strong>NON IMPUT.</strong>: metti una <strong>X</strong> nel giorno se le ore che hai segnato, <strong>pur programmate, non le hai potute fare per causa non tua</strong> (per esempio l'alunno seguito era assente).</details>`;
     h+=buildTable(days,nd,y,m,monthLocked);
     {let _to=0,_ti=0,_ta=0;for(let _d=1;_d<=nd;_d++){const _e=days[_d]||{};if(_e.absence){_ta++;continue}_to+=calcOrd(_e);_ti+=calcInd(_e);}
      const _ts=cache[tsId(uid,y,m,si)]||{},_cf=!!_ts.workerConfirmed,_cd=_ts.workerConfirmedAt?new Date(_ts.workerConfirmedAt).toLocaleDateString("it-IT"):"";
@@ -2158,6 +2203,7 @@ function buildTable(days,nd,y,m,readonly,opts){
     const red=isRed(y,m,d);
     const hasAbs=!!e.absence;
     const hasPerm=!!e.perm;
+    const _pc=problemiGiorno(e).campi;   /* rev 25 */
     const ord=hasAbs?0:calcOrd(e),ind=hasAbs?0:calcInd(e),tot=ord+ind;
     totO+=ord;totI+=ind;
     if(hasAbs)totAbs++;
@@ -2172,8 +2218,8 @@ function buildTable(days,nd,y,m,readonly,opts){
     h+=`<td class="dc">${d}</td><td class="dn${red?" red":""}">${dayN(y,m,d)}</td>`;
     // Fasce dirette
     for(const[cf,ct]of DIR){
-      h+=`<td class="sep${hasAbs?" bk":""}"><input class="ti" data-fld="${cf}" value="${esc(normTRead(e[cf]||""))}" ${hasAbs?"disabled":ronly} oninput="uD(${d},'${cf}',this.value)" onblur="normBlur(this,()=>uD(${d},'${cf}',this.value),${d})"></td>`;
-      h+=`<td${hasAbs?' class="bk"':""}><input class="ti" data-fld="${ct}" value="${esc(normTRead(e[ct]||""))}" ${hasAbs?"disabled":ronly} oninput="uD(${d},'${ct}',this.value)" onblur="normBlur(this,()=>uD(${d},'${ct}',this.value),${d})"></td>`;
+      h+=`<td class="sep${hasAbs?" bk":""}"><input class="ti${_pc.has(cf)?" ti-err":""}" data-fld="${cf}" value="${esc(normTRead(e[cf]||""))}" ${hasAbs?"disabled":ronly} oninput="uD(${d},'${cf}',this.value)" onblur="normBlur(this,()=>uD(${d},'${cf}',this.value),${d})"></td>`;
+      h+=`<td${hasAbs?' class="bk"':""}><input class="ti${_pc.has(ct)?" ti-err":""}" data-fld="${ct}" value="${esc(normTRead(e[ct]||""))}" ${hasAbs?"disabled":ronly} oninput="uD(${d},'${ct}',this.value)" onblur="normBlur(this,()=>uD(${d},'${ct}',this.value),${d})"></td>`;
     }
     // Fasce indirette (bloccate finche' non si apre la tendina del giorno)
     const indData=!!(e.iF||e.iT||e.iF2||e.iT2||e.mot||e.mot2);
@@ -2191,18 +2237,18 @@ function buildTable(days,nd,y,m,readonly,opts){
           : `<button onclick="openInd(${d})" title="Le ore con l'utenza vanno nelle ORE DIRETTE/FRONTALI. Qui solo programmazione, riunioni, formazione." style="display:block;width:100%;margin-bottom:2px;padding:1px 0;border-radius:5px;border:1px solid #9C5B12;background:#FAEEDA;color:#7A4A0B;font-weight:800;font-size:8px;cursor:pointer;line-height:1.1">🔒 apri indirette</button>`;
       }
       indN++;
-      h+=`<td class="sep${indCls}"${indWarn}>${lockBtn}<input class="ti" data-fld="${cf}" value="${esc(normTRead(e[cf]||""))}" ${indDis} oninput="uD(${d},'${cf}',this.value);toggleMot(${d})" onblur="normBlur(this,()=>{uD(${d},'${cf}',this.value);toggleMot(${d})},${d})"></td>`;
-      h+=`<td${indCls?` class="${indCls.trim()}"`:""}${indWarn}><input class="ti" data-fld="${ct}" value="${esc(normTRead(e[ct]||""))}" ${indDis} oninput="uD(${d},'${ct}',this.value);toggleMot(${d})" onblur="normBlur(this,()=>{uD(${d},'${ct}',this.value);toggleMot(${d})},${d})"></td>`;
+      h+=`<td class="sep${indCls}"${indWarn}>${lockBtn}<input class="ti${_pc.has(cf)?" ti-err":""}" data-fld="${cf}" value="${esc(normTRead(e[cf]||""))}" ${indDis} oninput="uD(${d},'${cf}',this.value);toggleMot(${d})" onblur="normBlur(this,()=>{uD(${d},'${cf}',this.value);toggleMot(${d})},${d})"></td>`;
+      h+=`<td${indCls?` class="${indCls.trim()}"`:""}${indWarn}><input class="ti${_pc.has(ct)?" ti-err":""}" data-fld="${ct}" value="${esc(normTRead(e[ct]||""))}" ${indDis} oninput="uD(${d},'${ct}',this.value);toggleMot(${d})" onblur="normBlur(this,()=>{uD(${d},'${ct}',this.value);toggleMot(${d})},${d})"></td>`;
     }
     // Motivazioni (una per fascia indiretta)
     for(const[cf,ct,cm]of IND){
       const hasInd=!!(e[cf]&&e[ct]);
       if(!editable){
         const _mv=motNorm(e[cm]||"");
-        h+=`<td class="sep${hasAbs?" bk":""}" style="white-space:normal;text-align:left;font-size:11px;line-height:1.25;padding:4px 7px;color:${_mv?"var(--amb)":"#ccc"};font-weight:${_mv?600:400}">${_mv?esc(_mv):"—"}</td>`;
+        h+=`<td class="sep${hasAbs?" bk":""}" style="white-space:normal;text-align:left;font-size:11px;line-height:1.25;padding:4px 7px;color:${_mv?"var(--amb)":"#ccc"};font-weight:${_mv?600:400}${_pc.has(cm)?";background:#FDECEC;box-shadow:inset 0 0 0 2px #DC2626":""}">${_mv?esc(_mv):"—"}</td>`;
         continue;
       }
-      h+=`<td class="sep${hasAbs?" bk":""}" id="motc-${cm}-${d}"${!hasInd&&!hasAbs?' style="opacity:.3"':""}><select class="sl" id="mot-${cm}-${d}" ${hasAbs?"disabled":hasInd?"":ronly||"disabled"} onchange="uD(${d},'${cm}',this.value)"${e[cm]?' style="background:var(--amb-bg);color:var(--amb);font-size:8px;font-weight:600"':""}>`;
+      h+=`<td class="sep${hasAbs?" bk":""}" id="motc-${cm}-${d}"${!hasInd&&!hasAbs?' style="opacity:.3"':""}><select class="sl${_pc.has(cm)?" sl-err":""}" data-mot="${cm}" id="mot-${cm}-${d}" ${hasAbs?"disabled":hasInd?"":ronly||"disabled"} onchange="uD(${d},'${cm}',this.value);segnaMot(this,${d})"${e[cm]?' style="background:var(--amb-bg);color:var(--amb);font-size:8px;font-weight:600"':""}>`;
       const motCur=motNorm(e[cm]||"");
       const motList=MOT_TYPES.slice();if(motCur&&motList.indexOf(motCur)<0)motList.push(motCur);
       motList.forEach(mt=>{const sel=motCur===mt?" selected":"";h+=`<option value="${esc(mt)}"${sel}>${mt||"—"}</option>`});
@@ -2231,7 +2277,8 @@ function buildTable(days,nd,y,m,readonly,opts){
     // Totale
     let totCell="";
     if(hasAbs)totCell=`<span class="tag tag-r">${esc(e.absence).length>8?esc(e.absence).substring(0,8):esc(e.absence)}</span>`;
-    else if(tot>0){totCell=fmtH(tot);if(hasPerm)totCell+=` <span class="tag tag-o">${esc(e.perm)}</span>`}
+    else if(tot>0){totCell=opts.centesimi?fmtDec(tot):fmtH(tot);   /* rev 25: per admin e visualizzatore in centesimi */
+      if(hasPerm)totCell+=` <span class="tag tag-o">${esc(e.perm)}</span>`}
     else totCell=`<span style="color:#ccc">—</span>`;
     h+=`<td class="sep tc">${totCell}</td></tr>`;
   }
@@ -2309,6 +2356,7 @@ window.confirmMonth=async function(si){
   const ts=cache[k];
   if(!ts||!ts.mansione){alert("Configura prima il servizio.");return}
   const _chk=document.getElementById("chk-conf-"+si);if(_chk&&!_chk.checked){alert("Prima spunta la conferma di aver inserito tutto (ferie e permessi compresi).");return}
+  {const _pr=problemiMese(ts.days,daysIn(m,y));if(_pr.length){alert(avvisoProblemi(_pr,"autorizzare"));return}}   /* rev 25 */
   if(!confirm("Confermi di aver letto i totali e di AUTORIZZARE le ore di questo servizio per "+MONTHS[m-1]+" "+y+"?\n\nDopo l'autorizzazione potrà riaprirla solo l'amministratore.")) return;
   const _prima=[ts.workerConfirmed,ts.workerConfirmedAt];   /* rev 24 */
   ts.workerConfirmed=true;ts.workerConfirmedAt=new Date().toISOString();
@@ -2408,7 +2456,7 @@ async function renderFoglioUnico(){
   h+=await buildResiduoAnnuoPanel(uid);
   h+=await buildOperatorCapPanel(uid);
   // Tabella
-  h+=monthLocked?"":`<div style="margin:0 14px 10px;padding:9px 14px;background:#FFFDF2;border:1px solid #E5C98A;border-radius:8px;font-size:12px;line-height:1.55;color:#3a3320"><strong style="font-size:13px">📋 Come compilare il foglio</strong><br>• <strong style="color:#8A531F">ORE DIRETTE/FRONTALI</strong>: le ore passate <strong>con l'utenza</strong> vanno qui (le prime due fasce sono già aperte; se ti serve una terza, premi <strong>➕ fascia frontale</strong>).<br>• <strong style="color:#B02B2B">ORE INDIRETTE</strong> (programmazione, riunioni, formazione): sono <strong>bloccate</strong>; per scriverle apri il <strong>🔒 lucchetto</strong> del giorno.<br>• <strong>SP.</strong> (spole): se ti è stata <strong>autorizzata una spola</strong>, scrivi il <strong>numero di spole</strong> che hai fatto in quel giorno.<br>• <strong>PAUSA PRANZO PROL.</strong>: se ti è stata <strong>autorizzata una pausa prolungata</strong>, scrivi il <strong>numero di pause prolungate</strong> che hai fatto in quel giorno.<br>• <strong>NON IMPUT.</strong>: metti una <strong>X</strong> nel giorno se le ore che hai segnato, <strong>pur programmate, non le hai potute fare per causa non tua</strong> (per esempio l'alunno seguito era assente).</div>`;
+  h+=monthLocked?"":`<details class="come-comp"${window.innerWidth>900?" open":""} style="margin:0 14px 10px;padding:9px 14px;background:#FFFDF2;border:1px solid #E5C98A;border-radius:8px;font-size:12px;line-height:1.55;color:#3a3320"><summary><strong style="font-size:13px">📋 Come compilare il foglio</strong></summary>• <strong style="color:#8A531F">ORE DIRETTE/FRONTALI</strong>: le ore passate <strong>con l'utenza</strong> vanno qui (le prime due fasce sono già aperte; se ti serve una terza, premi <strong>➕ fascia frontale</strong>).<br>• <strong style="color:#B02B2B">ORE INDIRETTE</strong> (programmazione, riunioni, formazione): sono <strong>bloccate</strong>; per scriverle apri il <strong>🔒 lucchetto</strong> del giorno.<br>• <strong>SP.</strong> (spole): se ti è stata <strong>autorizzata una spola</strong>, scrivi il <strong>numero di spole</strong> che hai fatto in quel giorno.<br>• <strong>PAUSA PRANZO PROL.</strong>: se ti è stata <strong>autorizzata una pausa prolungata</strong>, scrivi il <strong>numero di pause prolungate</strong> che hai fatto in quel giorno.<br>• <strong>NON IMPUT.</strong>: metti una <strong>X</strong> nel giorno se le ore che hai segnato, <strong>pur programmate, non le hai potute fare per causa non tua</strong> (per esempio l'alunno seguito era assente).</details>`;
   h+=`<div style="padding:0 14px 14px;overflow-x:auto"><table class="tbl"><thead><tr>`;
   // Comandi ➕/➖ per le fasce (globali del foglio unico)
   let cmdD="",cmdI="";
@@ -2488,12 +2536,13 @@ async function renderFoglioUnico(){
       }
       h+=`</select></td>`;
       const e=row.e||{};
+      const _pcU=problemiGiorno(e).campi;   /* rev 25 */
       const dis=(!bound||monthLocked)?"disabled":"";
       const cellBg=bound?"":"background:#F5F5F2";
       // Fasce dirette dinamiche
       for(const[cf,ct]of DIRF){
-        h+=`<td><input class="ti" ${dis} value="${esc(normTRead(e[cf]||""))}" data-fld="${cf}" oninput="uDU(${d},${row.si},'${cf}',this.value)" onblur="normBlur(this,()=>uDU(${d},${row.si},'${cf}',this.value),${d},${row.si})" style="${cellBg}"></td>`;
-        h+=`<td><input class="ti" ${dis} value="${esc(normTRead(e[ct]||""))}" data-fld="${ct}" oninput="uDU(${d},${row.si},'${ct}',this.value)" onblur="normBlur(this,()=>uDU(${d},${row.si},'${ct}',this.value),${d},${row.si})" style="${cellBg}"></td>`;
+        h+=`<td><input class="ti${_pcU.has(cf)?" ti-err":""}" ${dis} value="${esc(normTRead(e[cf]||""))}" data-fld="${cf}" oninput="uDU(${d},${row.si},'${cf}',this.value)" onblur="normBlur(this,()=>uDU(${d},${row.si},'${cf}',this.value),${d},${row.si})" style="${cellBg}"></td>`;
+        h+=`<td><input class="ti${_pcU.has(ct)?" ti-err":""}" ${dis} value="${esc(normTRead(e[ct]||""))}" data-fld="${ct}" oninput="uDU(${d},${row.si},'${ct}',this.value)" onblur="normBlur(this,()=>uDU(${d},${row.si},'${ct}',this.value),${d},${row.si})" style="${cellBg}"></td>`;
       }
       // Fasce indirette dinamiche (dalle/alle + motivo)
       const indData=!!(e.iF||e.iT||e.iF2||e.iT2||e.mot||e.mot2);
@@ -2509,11 +2558,11 @@ async function renderFoglioUnico(){
             ? `<button onclick="closeIndU(${d},${row.si})" title="Richiudi le ore indirette (solo se vuote)" style="display:block;width:100%;margin-bottom:2px;padding:1px 2px;border-radius:5px;border:1px solid #E24B4A;background:#FCEBEB;color:#B02B2B;font-weight:800;font-size:8px;cursor:pointer;line-height:1.1">🔓 ⚠ SOLO NON-FRONTALI</button>`
             : `<button onclick="openIndU(${d},${row.si})" title="Le ore con l'utenza vanno nelle ORE DIRETTE/FRONTALI. Qui solo programmazione, riunioni, formazione." style="display:block;width:100%;margin-bottom:2px;padding:1px 2px;border-radius:5px;border:1px solid #9C5B12;background:#FAEEDA;color:#7A4A0B;font-weight:800;font-size:8px;cursor:pointer;line-height:1.1">🔒 apri indirette</button>`;
         }
-        h+=`<td class="${ii===0?"sep":""}">${lockBtnU}<input class="ti" ${indDisU} value="${esc(normTRead(e[cf]||""))}" data-fld="${cf}" oninput="uDU(${d},${row.si},'${cf}',this.value)" onblur="normBlur(this,()=>uDU(${d},${row.si},'${cf}',this.value),${d},${row.si})" style="${indStyU}"></td>`;
-        h+=`<td><input class="ti" ${indDisU} value="${esc(normTRead(e[ct]||""))}" data-fld="${ct}" oninput="uDU(${d},${row.si},'${ct}',this.value)" onblur="normBlur(this,()=>uDU(${d},${row.si},'${ct}',this.value),${d},${row.si})" style="${indStyU}"></td>`;
+        h+=`<td class="${ii===0?"sep":""}">${lockBtnU}<input class="ti${_pcU.has(cf)?" ti-err":""}" ${indDisU} value="${esc(normTRead(e[cf]||""))}" data-fld="${cf}" oninput="uDU(${d},${row.si},'${cf}',this.value)" onblur="normBlur(this,()=>uDU(${d},${row.si},'${cf}',this.value),${d},${row.si})" style="${indStyU}"></td>`;
+        h+=`<td><input class="ti${_pcU.has(ct)?" ti-err":""}" ${indDisU} value="${esc(normTRead(e[ct]||""))}" data-fld="${ct}" oninput="uDU(${d},${row.si},'${ct}',this.value)" onblur="normBlur(this,()=>uDU(${d},${row.si},'${ct}',this.value),${d},${row.si})" style="${indStyU}"></td>`;
         const motCur=motNorm(e[cm]||"");
         const motList=MOT_TYPES.slice();if(motCur&&motList.indexOf(motCur)<0)motList.push(motCur);
-        h+=`<td><select class="sl" ${indDisU} onchange="uDU(${d},${row.si},'${cm}',this.value)" style="${indStyU}">`;
+        h+=`<td><select class="sl${_pcU.has(cm)?" sl-err":""}" data-mot="${cm}" ${indDisU} onchange="uDU(${d},${row.si},'${cm}',this.value);segnaMot(this,${d},${row.si})" style="${indStyU}">`;
         motList.forEach(mt=>{h+=`<option value="${esc(mt)}"${motCur===mt?" selected":""}>${mt||"—"}</option>`});
         h+=`</select></td>`;
       }
@@ -2672,6 +2721,10 @@ window.normBlur=function(el,cb,d,si){
   const sidx=(si==null)?ws.si:si;
   const k=tsId(uid,y,m,sidx);
   const e=cache[k]&&cache[k].days?cache[k].days[d]:null;
+  segnaRiga(el.closest("tr"),e);   /* rev 25: segni rossi aggiornati subito */
+  if(e){const _fb=el.getAttribute("data-fld"),_fc=FASCE_CTRL.find(function(x){return x[0]===_fb||x[1]===_fb});   /* rev 25: fascia rovesciata */
+    if(_fc&&_pieno(e[_fc[0]])&&_pieno(e[_fc[1]])){const _a=parseT(e[_fc[0]]),_b=parseT(e[_fc[1]]);
+      if(_a!==null&&_b!==null&&_b<=_a)alert("\u26a0\ufe0f Giorno "+d+": nella "+_fc[2]+" l'uscita ("+normTRead(String(e[_fc[1]]))+") non \u00e8 dopo l'entrata ("+normTRead(String(e[_fc[0]]))+").\nCorreggi gli orari: cos\u00ec quella fascia vale 0 ore.")}}
   if(!e)return;
   const ov=checkOverlap(e);
   const ovCross=ov?false:checkOverlapCrossServ(uid,y,m,d,sidx,e);
@@ -3228,6 +3281,10 @@ async function detectChanges(uid,y,m){
   return alerts;
 }
 
+/* rev 25 (audit 29/11/2026, Christian: «E correggi se possibile»): ricerca nell'elenco degli operatori, senza ridisegnare */
+function cercaNorm(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim()}
+function cercaNasc(w){const q=cercaNorm(as.cerca);return(q&&cercaNorm((w.name||"")+" "+(w.email||"")).indexOf(q)<0)?' style="display:none"':""}
+window.filtraOp=function(v){as.cerca=v;const q=cercaNorm(v);document.querySelectorAll(".wk-card[data-cerca]").forEach(function(c){c.style.display=(!q||c.getAttribute("data-cerca").indexOf(q)>=0)?"":"none"})};
 async function renderAdminList(){
   as.view="list";
   let h=`<div class="topbar"><div><h1>Pannello Admin</h1><div class="sub">${esc(CUD.name)}</div></div><button class="btn-o btn-s" onclick="esci()">Esci</button></div>`;
@@ -3268,10 +3325,11 @@ async function renderAdminList(){
     h+=`</div>`;
   }
   h+=`<div style="padding:8px 14px;font-weight:700;font-size:14px;color:#8A531F;border-bottom:1px solid var(--brd)">👷 Operatori</div>`;
+  h+=`<div style="padding:8px 14px 0"><input type="search" id="cerca-op" class="cerca-op" placeholder="🔎 Cerca operatore (cognome o nome)" value="${esc(as.cerca||"")}" oninput="filtraOp(this.value)" autocomplete="off"></div>`;   /* rev 25 */
   h+=`<div class="admin-list">`;
   const workers=await getWorkers();
   if(!workers.length)h+=`<p style="padding:20px;text-align:center;color:var(--txt2)">Nessun operatore registrato</p>`;
-  workers.forEach(w=>{h+=`<div class="wk-card" onclick="as.view='worker';as.uid='${w.id}';as.name='${escJ(w.name)}';as.subTab='mese';renderAdmin()"><div><div class="wk-name">${esc(w.name)}</div><div class="wk-email">${esc(w.email)}</div></div><div style="display:flex;gap:6px;align-items:center" onclick="event.stopPropagation()"><button title="Correggi nome" style="font-size:12px;padding:5px 10px;font-weight:700;background:#EAF3FB;color:#1565C0;border:1px solid #90CAF9;border-radius:6px;cursor:pointer" onclick="renameWorker('${w.id}','${escJ(w.name)}')">✏️ CORREGGI NOME / DATI DELLA PERSONA</button><button title="Elimina operatore" style="font-size:12px;padding:5px 10px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:6px;cursor:pointer" onclick="delWorker('${w.id}','${escJ(w.name)}')">🗑</button><span style="color:var(--txt3);font-size:18px">›</span></div></div>`});
+  workers.forEach(w=>{h+=`<div class="wk-card" data-cerca="${esc(cercaNorm((w.name||"")+" "+(w.email||"")))}"${cercaNasc(w)} onclick="as.view='worker';as.uid='${w.id}';as.name='${escJ(w.name)}';as.subTab='mese';renderAdmin()"><div><div class="wk-name">${esc(w.name)}</div><div class="wk-email">${esc(w.email)}</div></div><div class="wk-az" style="display:flex;gap:6px;align-items:center" onclick="event.stopPropagation()"><button title="Correggi nome" style="font-size:12px;padding:5px 10px;font-weight:700;background:#EAF3FB;color:#1565C0;border:1px solid #90CAF9;border-radius:6px;cursor:pointer" onclick="renameWorker('${w.id}','${escJ(w.name)}')">✏️ CORREGGI NOME / DATI DELLA PERSONA</button><button title="Elimina operatore" style="font-size:12px;padding:5px 10px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:6px;cursor:pointer" onclick="delWorker('${w.id}','${escJ(w.name)}')">🗑</button><span style="color:var(--txt3);font-size:18px">›</span></div></div>`});
   h+=`</div>`;
   // Viewers section
   const viewers=await getViewers();
@@ -3367,7 +3425,8 @@ async function renderAdminWorker(){
       // Accumulate ORE e permessi/spole per servizio (le assenze si contano a parte, per giornata)
       for(let d=1;d<=nd;d++){const e=ts.days[d];if(!e)continue;if(!e.absence){gmO+=calcOrd(e);gmI+=calcInd(e)}if(e.perm){const pv=parseFloat(String(e.perm).replace(",",".").replace("h",""));if(!isNaN(pv))gmP+=pv}if(e.spole)gmS+=parseInt(e.spole)||0;if(e.pausa)gmPause+=parseInt(e.pausa)||0}
       h+=`<div style="padding:8px 14px"><strong>${SVC_LABELS[si]}</strong>${ts.mansione?` — <span style="color:var(--txt2)">${esc(ts.mansione)}${ts.sede?" / "+esc(ts.sede):""}${ts.dettagli?" - "+esc(ts.dettagli):""}${ts.comune?" ("+esc(ts.comune)+")":""}${ts.alunno?" ["+esc(ts.alunno)+"]":""}</span> <button style="font-size:10px;padding:3px 10px;font-weight:700;background:#EAF3FB;color:#1565C0;border:1px solid #90CAF9;border-radius:5px;cursor:pointer;vertical-align:middle" onclick="openEditServizioAnag('${uid}',${si})">✏️ CORREGGI I DATI DEL SERVIZIO (mansione, sede, alunno)</button> <button style="font-size:10px;padding:3px 10px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:5px;cursor:pointer;vertical-align:middle" onclick="delServizio(${si},'${uid}')">🗑 Elimina servizio</button>`:""}</div>`;
-      h+=buildTable(ts.days,nd,y,m,true);
+      {const _pr=problemiMese(ts.days,nd);if(_pr.length)h+=`<div style="margin:4px 14px 6px;padding:8px 12px;background:#FDECEC;border:1.5px solid #DC2626;border-radius:8px;font-size:13px;line-height:1.45;color:#7F1D1D"><strong>⚠️ Orari da sistemare</strong> (finché restano, il lavoratore non può autorizzare il servizio né chiudere il mese): ${_pr.map(esc).join(" · ")}</div>`}   /* rev 25 */
+      h+=buildTable(ts.days,nd,y,m,true,{centesimi:true});
       {const _cf=!!ts.workerConfirmed,_cd=ts.workerConfirmedAt?new Date(ts.workerConfirmedAt).toLocaleDateString("it-IT"):"";
        h+=`<div style="margin:0 14px 16px;padding:9px 14px;border-radius:8px;border:1px solid ${_cf?"#2E7D32":"#ccc"};background:${_cf?"#EAF7EC":"#f7f7f5"};font-size:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">`;
        if(_cf){h+=`<span style="font-weight:800;color:#2E7D32">✔ Autorizzato e chiuso dal lavoratore${_cd?" il "+_cd:""}</span><span style="color:#555;font-size:12px">· ha confermato di aver inserito tutto (ferie e permessi compresi)</span>${ts.completamento==="si"?`<span style="font-size:12.5px;font-weight:700;color:#1f4e82">· Chiede ferie/permessi a completamento</span>`:ts.completamento==="no"?`<span style="font-size:12.5px;font-weight:700;color:#1f4e82">· Lascia così</span>`:""}<button onclick="adminReopenMonth('${uid}',${si})" style="margin-left:auto;padding:6px 12px;border-radius:8px;border:1.5px solid #9C5B12;background:#fff;color:#9C5B12;font-weight:800;font-size:12px;cursor:pointer">↩ Riapri (admin)</button>`;}
@@ -3720,7 +3779,7 @@ async function buildViewerOrdinari(viewable){
     if(!hasD)continue;anyData=true;tsQ.push(ts);
     for(let d=1;d<=nd;d++){const e=ts.days[d];if(!e)continue;if(!e.absence){gmO+=calcOrd(e);gmI+=calcInd(e)}if(e.perm)gmP+=parseFloat(String(e.perm).replace(",","."))||0;if(e.spole)gmS+=parseInt(e.spole,10)||0;if(e.pausa)gmPause+=parseInt(e.pausa,10)||0;}
     h+=`<div style="padding:8px 14px"><strong>${SVC_LABELS[si]}</strong>${ts.mansione?` — <span style="color:var(--txt2)">${esc(ts.mansione)}${ts.sede?" / "+esc(ts.sede):""}${ts.comune?" ("+esc(ts.comune)+")":""}</span>`:""}</div>`;
-    h+=buildTable(ts.days,nd,vy,vm,true);
+    h+=buildTable(ts.days,nd,vy,vm,true,{centesimi:true});   /* rev 25 */
   }
   gmA=absStats(absByDay(tsQ,nd)).giorni;
   if(anyData){
