@@ -30,8 +30,8 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 25 · 29nov26 — sul ramo di lavoro, IN ATTESA del Nu\* di Christian** (comprende la rev 24, anch'essa mai portata su `main`; su `main` resta la rev 23 · 29nov26, approvata il 29/11/2026: «Nu\*»; prima la rev 22, «Nu\* main»; prima la rev 21).
-  ✅ **rev 25 (29/11/2026, risposte di Christian all'audit: «B1 non è gravissimo però va risolto. B2 motivo sia obbligatorio. C io voglio
+  **Attuale: rev 25 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («1 Nu\*»)** (comprende la rev 24; prima su `main` la rev 23 · 29nov26, approvata il 29/11/2026: «Nu\*»; prima la rev 22, «Nu\* main»; prima la rev 21). ⚠️ **Le regole `regole-firestore/regole-29nov26.rules` restano DA PUBBLICARE in console** (le pubblica Christian).
+  ✅ **rev 25 (29/11/2026, su `main` dal 29/11/2026: «1 Nu\*»; risposte di Christian all'audit: «B1 non è gravissimo però va risolto. B2 motivo sia obbligatorio. C io voglio
   risultati per admin in centesimi. D verifica eventuali sistemazioni. E correggi se possibile. F correggere se possibile. G1 sistema.
   G2 sistema. K ok tuoi miglioramenti»)**. Nessun calcolo delle ore cambia (`calcOrd`/`calcInd` identiche).
   1. **B1 + B2 — fasce a metà, rovesciate, ore indirette senza motivo**: funzioni nuove `FASCE_CTRL`, `problemiGiorno`, `problemiMese`,
