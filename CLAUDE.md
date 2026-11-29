@@ -30,8 +30,8 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale sul ramo di lavoro: rev 23 · 29nov26 — in attesa del Nu\* di Christian per `main`** (su `main` la rev 22 · 27nov26 — approvata da Christian e portata su `main` il 27/11/2026 («Nu\* main»)) (prima su `main` la rev 21).
-  📅 **rev 23 (29/11/2026, Christian: «Il 4 ottobre e' festivo solo dal 2026, memorizza»; sul ramo, in attesa del Nu\*)**: il 4 ottobre
+  **Attuale: rev 23 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 22 · 27nov26, approvata il 27/11/2026: «Nu\* main»; prima la rev 21).
+  📅 **rev 23 (29/11/2026, Christian: «Il 4 ottobre e' festivo solo dal 2026, memorizza»; su `main` dal 29/11/2026: «Nu\*»)**: il 4 ottobre
   (San Francesco) è festivo **solo dal 2026**: tolto da `FIXED_HOLIDAYS` e messo in `isHoliday` con `y>=2026`. Negli anni prima il 4/10 è un giorno
   normale (compilabile, non rosso). Nessun altro giorno cambia. Sui dati veri nessun foglio del 2025 cade su quel giorno. **Provato**:
   `collaudo/fo-rev23.cjs` **6/0** (confronto con la rev 22 in `/fo22/`).
