@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale sul ramo: rev 27 · 01dic26 — in attesa del Nu\* di Christian per `main`** (su `main` la rev 26).
+  **Attuale: rev 27 · 01dic26 — approvata da Christian e portata su `main` il 01/12/2026 («Nu\* per portare su main Fogli ore rev 27 e Dipendenti ver212»)** (prima su `main` la rev 26).
   ➕ **rev 27, prima parte (01/12/2026, Christian: «Bisogna ricordare al dipendente cosa ha risposto. La busta icona non mi piace. Metti un + blu elettrico»)**: nella banda verde
   del mese chiuso (foglio del servizio e foglio unico) il dipendente legge anche la risposta data chiudendo il mese: «Alla domanda su ferie/permessi a
   completamento hai risposto: **+ Sì, assegnatemi ferie/permessi a completamento**.» (il «+» blu elettrico `#0033ff`, classe `chiu-piu`) oppure «… hai risposto:
