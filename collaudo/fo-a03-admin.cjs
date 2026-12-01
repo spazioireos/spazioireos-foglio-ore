@@ -30,7 +30,9 @@ const fs = require('fs');
   await p.waitForTimeout(800);
   let tx = await H.testo(t, '#app-main');
   c('C01', 'schermata Operatori', 'elenca ROSSI, BIANCHI, D\'AMICO, EDITORI; sezioni Visualizzatori e Disattivati', ['ROSSI MARIO', 'BIANCHI ANNA', "D'AMICO LUCIA", 'EDITORI ELIO', 'Visualizzatori', 'Disattivati', 'SPENTO ALDO'].map(s => s + ':' + tx.includes(s)).join(' '), ['ROSSI MARIO', 'BIANCHI ANNA', "D'AMICO LUCIA", 'EDITORI ELIO', 'Visualizzatori', 'Disattivati', 'SPENTO ALDO'].every(s => tx.includes(s)));
-  c('C02', 'blocco «🔒 Chiusura del mese» nella schermata Operatori', 'presente con «🔒 Chiudi Novembre 2026»', /Chiusura del mese/.test(tx) + ' ' + /Chiudi Novembre 2026/.test(tx), /Chiusura del mese/.test(tx) && /Chiudi Novembre 2026/.test(tx));
+  // il mese proposto è quello di oggi (prima era scritto a mano «Novembre 2026»: invecchiava il 1° dicembre)
+  const MESE_OGGI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'][new Date().getMonth()] + ' ' + new Date().getFullYear();
+  c('C02', 'blocco «🔒 Chiusura del mese» nella schermata Operatori', 'presente con «🔒 Chiudi ' + MESE_OGGI + '»', /Chiusura del mese/.test(tx) + ' ' + tx.includes('Chiudi ' + MESE_OGGI), /Chiusura del mese/.test(tx) && tx.includes('Chiudi ' + MESE_OGGI));
   // chiusura di ottobre
   await p.locator('.controls select').nth(1).selectOption('10'); await p.waitForTimeout(500);
   t.dialoghi.length = 0;
