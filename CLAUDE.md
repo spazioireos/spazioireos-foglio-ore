@@ -39,7 +39,10 @@ c'è solo una scorciatoia per aprirla.
   completamento» / «lascia così»; «🔒 mese bloccato dall'amministratore» se c'è il `locks`. Anno civile / scolastico: una griglia persona × mese (🔒 sui mesi
   bloccati, suggerimento in ogni casella). Toccando una riga o una casella si apre il foglio di quel mese. **Solo lettura**: nessun dato, calcolo, regola o
   dicitura esistente toccati; chi non ha fogli nel periodo non compare. ⚠️ Diciture nuove, scritte da Claude: titolo, legenda, testi delle righe.
-  **Provato**: `collaudo/fo-rev26.cjs` **21/0** (confronto con la rev 25 in `/fo25/`, 1280 e 390px, 0 scritture, 0 errori).
+  **Provato**: `collaudo/fo-rev26.cjs` **21/0** (confronto con la rev 25 in `/fo25/`, 1280 e 390px, 0 scritture, 0 errori). Batteria sulla rev 26 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 ·
+  `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev18` 41 · `rev19` 41 · `rev22` 10 · `rev23` 6 · `rev24` 16 · `rev25` 27 · `fo-audit-b` 22 · `fo-audit-a` 26 ·
+  `fo-audit-tour` 104. ⚠️ **Attese aggiornate, non aggirate** (invecchiate col 1° dicembre, non per la rev 26): `fo-a03` C02 legge il mese di oggi;
+  `fo-a05` gira con la data del 19/11/2026 (opzione nuova `oggi` di `apri` in `fo-a00`), perché dal 1/12 il riquadro della chiusura di novembre copre la pagina.
   Prima: **rev 25 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («1 Nu\*»)** (comprende la rev 24; prima su `main` la rev 23 · 29nov26, approvata il 29/11/2026: «Nu\*»; prima la rev 22, «Nu\* main»; prima la rev 21). ⚠️ **Le regole `regole-firestore/regole-29nov26.rules` restano DA PUBBLICARE in console** (le pubblica Christian).
   ✅ **rev 25 (29/11/2026, su `main` dal 29/11/2026: «1 Nu\*»; risposte di Christian all'audit: «B1 non è gravissimo però va risolto. B2 motivo sia obbligatorio. C io voglio
   risultati per admin in centesimi. D verifica eventuali sistemazioni. E correggi se possibile. F correggere se possibile. G1 sistema.
