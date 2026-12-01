@@ -30,8 +30,8 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale sul ramo: rev 26 · 01dic26 — in attesa del Nu\* di Christian per `main`** (su `main` la rev 25).
-  🟢 **rev 26 (01/12/2026, Christian: «In Fogli ore vedo un riepilogo di chi ha autorizzato il mese?» → «Nu\* ok vista di insieme»)**: in cima alla
+  **Attuale: rev 26 · 01dic26 — approvata da Christian e portata su `main` il 01/12/2026 («Nu\* main»)** (prima su `main` la rev 25).
+  🟢 **rev 26 (01/12/2026, Christian: «In Fogli ore vedo un riepilogo di chi ha autorizzato il mese?» → «Nu\* ok vista di insieme»; su `main` dal 01/12/2026: «Nu\* main»)**: in cima alla
   **«🔎 Vista d'insieme»** dell'admin il riquadro **«✔ Chi ha autorizzato — ‹periodo›»** (funzioni `autStatoMese`, `autData`, `autIcona`, `autTesto`,
   `buildAutorizzazioni`, classi `aut-box`/`aut-tbl`). Per ogni operatore (worker/editor) con fogli nel periodo: 🟢 mese autorizzato o chiuso (ogni foglio
   con dati ha `workerConfirmed` o `meseChiuso`) · 🟡 autorizzati solo alcuni servizi («autorizzato 1 servizio su 2») · 🔴 ore presenti ma non autorizzate ·
