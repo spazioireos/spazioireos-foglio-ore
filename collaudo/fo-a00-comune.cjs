@@ -67,6 +67,8 @@ async function apri(browser, seed, opz) {
     if (dg.type() === 'prompt') return r === false ? dg.dismiss() : dg.accept(typeof r === 'string' ? r : (dg.defaultValue() || ''));
     return r === false ? dg.dismiss() : dg.accept();
   });
+  // opz.oggi: data finta (le prove nate prima del 1/12/2026 si aspettano un mese di novembre non ancora da chiudere)
+  if (opz.oggi) await page.clock.setFixedTime(new Date(opz.oggi));
   await page.goto(opz.url || URL);
   return t;
 }

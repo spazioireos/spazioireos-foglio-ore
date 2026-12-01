@@ -11,7 +11,8 @@ const { c } = H;
   const docs = Object.assign({},
     H.ts('WRK00004', 2026, 11, 0, { 2: { t1f: '0900', t1t: '1100' }, 10: { absence: 'MALATTIA' } }, { workerName: 'UNICI UGO' }),
     H.ts('WRK00004', 2026, 11, 1, { 3: { t1f: '14.00', t1t: '16.30' }, 10: { absence: 'MALATTIA' } }, { workerName: 'UNICI UGO', mansione: 'Insegnante/Istruttore', sede: 'Casa di quartiere', dettagli: 'PIAZZA FINTA 2' }));
-  const t = await H.apri(browser, H.seme('a05', [ADM, W1, ED, W4], docs));
+  // data del 19/11/2026: dal 1/12/2026 il riquadro della chiusura di novembre (rev 19) coprirebbe la pagina
+  const t = await H.apri(browser, H.seme('a05', [ADM, W1, ED, W4], docs), { oggi: '2026-11-19T10:00:00' });
   const p = t.page;
   await H.entra(t, W1.auth.email);
   // nessun servizio: il foglio dice «NON È ANCORA CONFIGURATO»
