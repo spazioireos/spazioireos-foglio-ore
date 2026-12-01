@@ -31,7 +31,7 @@ c'è solo una scorciatoia per aprirla.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
   **Attuale sul ramo: rev 27 · 01dic26 — in attesa del Nu\* di Christian per `main`** (su `main` la rev 26).
-  ➕ **rev 27 (01/12/2026, Christian: «Bisogna ricordare al dipendente cosa ha risposto. La busta icona non mi piace. Metti un + blu elettrico»)**: nella banda verde
+  ➕ **rev 27, prima parte (01/12/2026, Christian: «Bisogna ricordare al dipendente cosa ha risposto. La busta icona non mi piace. Metti un + blu elettrico»)**: nella banda verde
   del mese chiuso (foglio del servizio e foglio unico) il dipendente legge anche la risposta data chiudendo il mese: «Alla domanda su ferie/permessi a
   completamento hai risposto: **+ Sì, assegnatemi ferie/permessi a completamento**.» (il «+» blu elettrico `#0033ff`, classe `chiu-piu`) oppure «… hai risposto:
   **No, lascio così**.». Con risposte diverse su più servizi vale «sì» (come in Dipendenti e nel riepilogo della rev 26). Chi non ha risposto (esterni,
@@ -39,6 +39,21 @@ c'è solo una scorciatoia per aprirla.
   nessun dato, calcolo o regola toccati. ⚠️ Dicitura nuova, scritta da Claude: «Alla domanda su ferie/permessi a completamento hai risposto:» (le due
   risposte sono le frasi già nel riquadro della chiusura). **Provato**: `collaudo/fo-rev27.cjs` **17/0** (confronto con la rev 26 in `/fo26/`, foglio e
   foglio unico a 1280 e 390px, 0 scritture, 0 errori).
+  🔎 **rev 27 — V Formule App su Fogli ore (01/12/2026, Christian: «/v-formule-app Fogli ore»)**: tre difetti trovati col ricalcolo indipendente
+  in minuti interi e corretti, **nessun calcolo delle ore cambia** (`calcOrd`/`calcInd`/`parseT` identiche):
+  1. **`fmtH`** (totale del giorno in ore:minuti che vede il lavoratore): per certe coppie di orari usciva «11:60» invece di «12:00» (08:05-20:05,
+     03:59-08:59, 03:28-19:28: misurati 3 su 3.800 giorni). Ora arrotonda il totale in minuti.
+  2. **`easterMonday`**: con Pasqua il 31 marzo (2024) dava il «32 marzo» invece del 1° aprile. Dal 2025 al 2035 nessun anno ci cade: nessun foglio vero
+     cambia.
+  3. **Vista d'insieme**: un servizio che nel mese ha **solo permessi** (nessuna ora, spola o pausa) spariva dalle righe e i suoi permessi mancavano dal
+     totale del mese e dell'anno (misurato: 6,00 invece di 8,00; l'Excel della vista invece li aveva). Ora la riga compare (anche con soli «non imp.»).
+  **Provato**: `collaudo/vfa-unit.cjs` **13/0** (formule estratte dal file vero: lettura degli orari in tutti i formati storici, ore del giorno, centesimi,
+  ore:minuti, assenze una volta per giorno, festività 2024-2030, `R2`; e le stesse ore lette da Dipendenti e Collaboratori: 0 differenze su 20.000 giorni
+  e 1.500 mesi) e `collaudo/vfa-e2e.cjs` **13/0** (Quadro civile e scolastico, Per mese, Anno civile, Vista d'insieme mese e anno, Attribuzioni, Excel
+  della vista e Backup Excel, foglio unico e totale del giorno del lavoratore, tutto contro il ricalcolo). ⚠️ **Restano da decidere** (non toccati):
+  (a) nei Quadri la somma dei mesi a video può differire di qualche centesimo dall'ANNO (ognuno è arrotondato per conto suo; l'ANNO è quello giusto);
+  (b) orari **non validi** già nel database («25:00», «9:75», «0:60», «-1:00», «14 30», «9'30») sono letti in modo diverso da Fogli ore e da
+  Dipendenti/Collaboratori: non verificato se ce ne sono nei dati veri (nel Drive non c'è un backup di Fogli ore).
   Prima: **rev 26 · 01dic26 — approvata da Christian e portata su `main` il 01/12/2026 («Nu\* main»)** (prima su `main` la rev 25).
   🟢 **rev 26 (01/12/2026, Christian: «In Fogli ore vedo un riepilogo di chi ha autorizzato il mese?» → «Nu\* ok vista di insieme»; su `main` dal 01/12/2026: «Nu\* main»)**: in cima alla
   **«🔎 Vista d'insieme»** dell'admin il riquadro **«✔ Chi ha autorizzato — ‹periodo›»** (funzioni `autStatoMese`, `autData`, `autIcona`, `autTesto`,

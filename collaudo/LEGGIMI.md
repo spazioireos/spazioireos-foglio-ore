@@ -98,5 +98,7 @@ a06 10/10 · a07 8/8 · rev18 41/41 · rev19 41/41.
 | `fo-rev25.cjs` | le risposte di Christian all'audit (fasce a metà/rovesciate e motivo obbligatorio con blocco di autorizzazione e chiusura, centesimi per admin e visualizzatore, istruzioni chiuse sul telefono, ricerca e scheda su due righe, comandi da 40px, nome con permesso negato, «Elimina servizio» con un mese chiuso), confronto con la rev 24 in `/fo24/` | **27/0** |
 | `fo-rev26.cjs` | «✔ Chi ha autorizzato» nella Vista d'insieme (mese: contatori e righe; anno: griglia persona × mese col lucchetto; tocco che apre il foglio; solo lettura), confronto con la rev 25 in `/fo25/` | **21/0** |
 | `fo-rev27.cjs` | al dipendente si ricorda la risposta data chiudendo il mese (sì col «+» blu elettrico, no, esterno senza riga; foglio e foglio unico), confronto con la rev 26 in `/fo26/` | **17/0** |
+| `vfa-unit.cjs` | V Formule App: le formule estratte dal file vero (`vfa-estrai.cjs`) contro un ricalcolo indipendente in minuti; e le stesse ore lette da Dipendenti e Collaboratori; elenco informativo degli orari non validi letti in modo diverso | **13/0** |
+| `vfa-e2e.cjs` | V Formule App: i totali mostrati (Quadri, Per mese, Anno civile, Vista d'insieme, Attribuzioni, Excel, foglio unico, totale del giorno) contro il ricalcolo, dati inventati a caso con seme fisso | **13/0** |
 
 Regole Firestore: vedi `../regole-firestore/audit-regole.mjs` (casi in più dell'audit).
