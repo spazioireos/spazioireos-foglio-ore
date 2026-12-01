@@ -512,7 +512,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 25 · 29nov26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 26 · 01dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -532,7 +532,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 25 \u00b7 29nov26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 26 \u00b7 01dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -3076,6 +3076,64 @@ async function fetchInsieme(periods){
   const wanted={};periods.forEach(p=>wanted[key(p)]=true);
   return docs.filter(d=>wanted[d.year+"_"+d.month]);
 }
+/* rev 26 (01/12/2026, Christian: «In Fogli ore vedo un riepilogo di chi ha autorizzato il mese?» → «Nu* ok vista di insieme»):
+   chi ha autorizzato, mese per mese, per ogni operatore che ha fogli nel periodo. SOLO LETTURA: legge i documenti già caricati
+   dalla Vista d'insieme (più i blocchi del mese), non scrive niente e non cambia nessun calcolo.
+   Stato di un mese per una persona, guardando i fogli CON DATI (_dayHasContent):
+   🟢 tutti autorizzati (workerConfirmed o meseChiuso) · 🟡 solo alcuni · 🔴 nessuno · ⚪ nessun foglio con dati. */
+function autStatoMese(fogli){
+  const conDati=fogli.filter(function(d){if(!d||!d.days)return false;for(const g in d.days){if(_dayHasContent(d.days[g]))return true}return false});
+  if(!conDati.length)return{st:"vuoto"};
+  const aut=conDati.filter(function(d){return d.meseChiuso===true||d.workerConfirmed===true});
+  let quando=0,comp="";
+  for(const d of aut){for(const t of [d.meseChiusoAt,d.workerConfirmedAt]){const ms=t?(typeof t==="string"?Date.parse(t):(t.toDate?t.toDate().getTime():(t.seconds?t.seconds*1000:0))):0;if(ms&&ms>quando)quando=ms}
+    if(d.completamento==="si")comp="si";else if(d.completamento==="no"&&comp!=="si")comp="no"}
+  const st=aut.length===conDati.length?"ok":(aut.length?"parz":"no");
+  return{st:st,n:aut.length,tot:conDati.length,quando:quando,comp:comp,chiuso:conDati.every(function(d){return d.meseChiuso===true})};
+}
+function autData(ms){if(!ms)return"";const d=new Date(ms);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()}
+function autIcona(r){return r.st==="ok"?"🟢":r.st==="parz"?"🟡":r.st==="no"?"🔴":"⚪"}
+function autTesto(r){
+  if(r.st==="vuoto")return"nessuna ora nel mese";
+  if(r.st==="no")return"ore presenti, non autorizzate";
+  let t=r.st==="ok"?(r.chiuso?"mese chiuso":"autorizzato")+(r.quando?" il "+autData(r.quando):""):"autorizzat"+(r.n===1?"o ":"i ")+r.n+(r.n===1?" servizio su ":" servizi su ")+r.tot;
+  if(r.comp==="si")t+=" · chiede ferie/permessi a completamento";else if(r.comp==="no")t+=" · lascia così";
+  return t;
+}
+async function buildAutorizzazioni(docs,periods,workers,per,perLabel){
+  const perUid={};for(const d of docs){if(!d||!d.workerUid)continue;(perUid[d.workerUid]=perUid[d.workerUid]||[]).push(d)}
+  const ops=workers.filter(function(w){return perUid[w.id]&&perUid[w.id].length});
+  if(!ops.length)return"";
+  const lock={};
+  await Promise.all(periods.map(async function(p){try{const l=await db.collection("locks").doc(p[0]+"_"+p[1]).get();lock[p[0]+"_"+p[1]]=l.exists&&(l.data()||{}).locked===true}catch(e){}}));
+  const cnt={ok:0,parz:0,no:0,vuoto:0};
+  const stato={};for(const w of ops){stato[w.id]={};for(const p of periods){const r=autStatoMese(perUid[w.id].filter(function(d){return d.year===p[0]&&d.month===p[1]}));stato[w.id][p[0]+"_"+p[1]]=r;if(periods.length===1)cnt[r.st]++}}
+  const apri=function(w,p){return `as.view='worker';as.uid='${w.id}';as.name='${escJ(w.name||"")}';as.subTab='mese';as.year=${p[0]};as.month=${p[1]};renderAdmin()`};
+  let h=`<div class="aut-box" style="margin:10px 14px 4px;background:#fff;border:1.5px solid #9CC9A8;border-radius:12px;overflow:hidden">`;
+  h+=`<div style="background:#E8F5EC;padding:10px 14px;font-weight:800;font-size:15px;color:#1E5631">✔ Chi ha autorizzato — ${esc(perLabel)}</div>`;
+  h+=`<div style="padding:8px 14px;font-size:13px;color:#333;line-height:1.5">🟢 mese autorizzato (o chiuso) · 🟡 autorizzati solo alcuni servizi · 🔴 ore presenti ma non autorizzate · ⚪ nessuna ora. Tocca un nome o una casella per aprire il foglio di quel mese.</div>`;
+  if(periods.length===1){
+    const p=periods[0];
+    h+=`<div style="padding:0 14px 8px;font-size:14px;font-weight:700;color:#333">🟢 ${cnt.ok} · 🟡 ${cnt.parz} · 🔴 ${cnt.no} · ⚪ ${cnt.vuoto}${lock[p[0]+"_"+p[1]]?` · <span style="color:#B02B2B">🔒 mese bloccato dall'amministratore</span>`:""}</div>`;
+    h+=`<div style="overflow-x:auto"><table class="aut-tbl" style="width:100%;border-collapse:collapse;font-size:14px">`;
+    for(const w of ops){const r=stato[w.id][p[0]+"_"+p[1]];
+      h+=`<tr style="border-top:1px solid #E3EDE5;cursor:pointer" onclick="${apri(w,p)}"><td style="padding:8px 14px;font-weight:700;white-space:nowrap">${esc(w.name||"")}</td><td style="padding:8px 14px">${autIcona(r)} ${esc(autTesto(r))}</td></tr>`}
+    h+=`</table></div>`;
+  } else {
+    h+=`<div style="overflow-x:auto"><table class="aut-tbl" style="border-collapse:collapse;font-size:14px;min-width:100%">`;
+    h+=`<thead><tr style="background:#F3F9F5"><th style="text-align:left;padding:7px 12px;position:sticky;left:0;background:#F3F9F5">Operatore</th>`;
+    for(const p of periods)h+=`<th style="padding:7px 6px;font-size:12.5px;white-space:nowrap">${MONTHS[p[1]-1].substring(0,3)}${per==="scol"?" "+String(p[0]).substring(2):""}${lock[p[0]+"_"+p[1]]?"<br>🔒":""}</th>`;
+    h+=`</tr></thead><tbody>`;
+    for(const w of ops){
+      h+=`<tr style="border-top:1px solid #E3EDE5"><td style="padding:6px 12px;font-weight:700;white-space:nowrap;position:sticky;left:0;background:#fff">${esc(w.name||"")}</td>`;
+      for(const p of periods){const r=stato[w.id][p[0]+"_"+p[1]];
+        h+=`<td title="${esc(MONTHS[p[1]-1]+" "+p[0]+": "+autTesto(r))}" style="text-align:center;padding:6px 4px;cursor:pointer;font-size:16px" onclick="${apri(w,p)}">${autIcona(r)}</td>`}
+      h+=`</tr>`}
+    h+=`</tbody></table></div>`;
+  }
+  h+=`</div>`;
+  return h;
+}
 async function renderAdminInsieme(){
   as.view="insieme";
   const per=as.viPer||"civile";
@@ -3177,6 +3235,7 @@ async function renderAdminInsieme(){
       for(const bb of bands){const x=parseT(bb[0]),y=parseT(bb[1]);if(x!==null&&y!==null&&y>x){const hh=y-x,mk2=motNorm(bb[2]||"")||"(senza motivo)";if(!motByUidSi[kk])motByUidSi[kk]={};motByUidSi[kk][mk2]=(motByUidSi[kk][mk2]||0)+hh;}}
     }
   }
+  try{h+=await buildAutorizzazioni(docs,periods,_wk,per,perLabel)}catch(e){console.error(e)}   /* rev 26: chi ha autorizzato */
   h+=`<div style="padding:10px 14px 24px">`;
   for(const uid of opUids){
     const od=opData[uid];

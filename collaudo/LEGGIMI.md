@@ -96,5 +96,6 @@ a06 10/10 · a07 8/8 · rev18 41/41 · rev19 41/41.
 | `fo-audit-a-admin.cjs` | Collaudo A: admin a 1280 e 390px con 35 operatori: trovarne uno, totale contro un ricalcolo a mano, anomalie, riapertura, blocco/sblocco del mese, Excel e backup JSON scaricati e letti, visualizzatore | rev 24: 21/0 + 5 parziali · **rev 25: 26/0** (A04 legge il riquadro «Orari da sistemare») |
 | `fo-rev24.cjs` | le tre correzioni della rev 24, confronto con la rev 23 in `/fo23/` | **16/0** |
 | `fo-rev25.cjs` | le risposte di Christian all'audit (fasce a metà/rovesciate e motivo obbligatorio con blocco di autorizzazione e chiusura, centesimi per admin e visualizzatore, istruzioni chiuse sul telefono, ricerca e scheda su due righe, comandi da 40px, nome con permesso negato, «Elimina servizio» con un mese chiuso), confronto con la rev 24 in `/fo24/` | **27/0** |
+| `fo-rev26.cjs` | «✔ Chi ha autorizzato» nella Vista d'insieme (mese: contatori e righe; anno: griglia persona × mese col lucchetto; tocco che apre il foglio; solo lettura), confronto con la rev 25 in `/fo25/` | **21/0** |
 
 Regole Firestore: vedi `../regole-firestore/audit-regole.mjs` (casi in più dell'audit).

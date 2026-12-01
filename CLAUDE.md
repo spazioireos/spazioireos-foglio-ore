@@ -30,7 +30,17 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 25 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («1 Nu\*»)** (comprende la rev 24; prima su `main` la rev 23 · 29nov26, approvata il 29/11/2026: «Nu\*»; prima la rev 22, «Nu\* main»; prima la rev 21). ⚠️ **Le regole `regole-firestore/regole-29nov26.rules` restano DA PUBBLICARE in console** (le pubblica Christian).
+  **Attuale sul ramo: rev 26 · 01dic26 — in attesa del Nu\* di Christian per `main`** (su `main` la rev 25).
+  🟢 **rev 26 (01/12/2026, Christian: «In Fogli ore vedo un riepilogo di chi ha autorizzato il mese?» → «Nu\* ok vista di insieme»)**: in cima alla
+  **«🔎 Vista d'insieme»** dell'admin il riquadro **«✔ Chi ha autorizzato — ‹periodo›»** (funzioni `autStatoMese`, `autData`, `autIcona`, `autTesto`,
+  `buildAutorizzazioni`, classi `aut-box`/`aut-tbl`). Per ogni operatore (worker/editor) con fogli nel periodo: 🟢 mese autorizzato o chiuso (ogni foglio
+  con dati ha `workerConfirmed` o `meseChiuso`) · 🟡 autorizzati solo alcuni servizi («autorizzato 1 servizio su 2») · 🔴 ore presenti ma non autorizzate ·
+  ⚪ nessuna ora. Periodo «Mese»: contatori e una riga per persona con la data («mese chiuso il 01/12/2026») e, per i dipendenti, «chiede ferie/permessi a
+  completamento» / «lascia così»; «🔒 mese bloccato dall'amministratore» se c'è il `locks`. Anno civile / scolastico: una griglia persona × mese (🔒 sui mesi
+  bloccati, suggerimento in ogni casella). Toccando una riga o una casella si apre il foglio di quel mese. **Solo lettura**: nessun dato, calcolo, regola o
+  dicitura esistente toccati; chi non ha fogli nel periodo non compare. ⚠️ Diciture nuove, scritte da Claude: titolo, legenda, testi delle righe.
+  **Provato**: `collaudo/fo-rev26.cjs` **21/0** (confronto con la rev 25 in `/fo25/`, 1280 e 390px, 0 scritture, 0 errori).
+  Prima: **rev 25 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («1 Nu\*»)** (comprende la rev 24; prima su `main` la rev 23 · 29nov26, approvata il 29/11/2026: «Nu\*»; prima la rev 22, «Nu\* main»; prima la rev 21). ⚠️ **Le regole `regole-firestore/regole-29nov26.rules` restano DA PUBBLICARE in console** (le pubblica Christian).
   ✅ **rev 25 (29/11/2026, su `main` dal 29/11/2026: «1 Nu\*»; risposte di Christian all'audit: «B1 non è gravissimo però va risolto. B2 motivo sia obbligatorio. C io voglio
   risultati per admin in centesimi. D verifica eventuali sistemazioni. E correggi se possibile. F correggere se possibile. G1 sistema.
   G2 sistema. K ok tuoi miglioramenti»)**. Nessun calcolo delle ore cambia (`calcOrd`/`calcInd` identiche).
