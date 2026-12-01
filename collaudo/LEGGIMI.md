@@ -97,5 +97,6 @@ a06 10/10 · a07 8/8 · rev18 41/41 · rev19 41/41.
 | `fo-rev24.cjs` | le tre correzioni della rev 24, confronto con la rev 23 in `/fo23/` | **16/0** |
 | `fo-rev25.cjs` | le risposte di Christian all'audit (fasce a metà/rovesciate e motivo obbligatorio con blocco di autorizzazione e chiusura, centesimi per admin e visualizzatore, istruzioni chiuse sul telefono, ricerca e scheda su due righe, comandi da 40px, nome con permesso negato, «Elimina servizio» con un mese chiuso), confronto con la rev 24 in `/fo24/` | **27/0** |
 | `fo-rev26.cjs` | «✔ Chi ha autorizzato» nella Vista d'insieme (mese: contatori e righe; anno: griglia persona × mese col lucchetto; tocco che apre il foglio; solo lettura), confronto con la rev 25 in `/fo25/` | **21/0** |
+| `fo-rev27.cjs` | al dipendente si ricorda la risposta data chiudendo il mese (sì col «+» blu elettrico, no, esterno senza riga; foglio e foglio unico), confronto con la rev 26 in `/fo26/` | **17/0** |
 
 Regole Firestore: vedi `../regole-firestore/audit-regole.mjs` (casi in più dell'audit).

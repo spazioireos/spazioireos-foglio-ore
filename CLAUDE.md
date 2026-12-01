@@ -30,7 +30,16 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 26 · 01dic26 — approvata da Christian e portata su `main` il 01/12/2026 («Nu\* main»)** (prima su `main` la rev 25).
+  **Attuale sul ramo: rev 27 · 01dic26 — in attesa del Nu\* di Christian per `main`** (su `main` la rev 26).
+  ➕ **rev 27 (01/12/2026, Christian: «Bisogna ricordare al dipendente cosa ha risposto. La busta icona non mi piace. Metti un + blu elettrico»)**: nella banda verde
+  del mese chiuso (foglio del servizio e foglio unico) il dipendente legge anche la risposta data chiudendo il mese: «Alla domanda su ferie/permessi a
+  completamento hai risposto: **+ Sì, assegnatemi ferie/permessi a completamento**.» (il «+» blu elettrico `#0033ff`, classe `chiu-piu`) oppure «… hai risposto:
+  **No, lascio così**.». Con risposte diverse su più servizi vale «sì» (come in Dipendenti e nel riepilogo della rev 26). Chi non ha risposto (esterni,
+  mesi chiusi prima della domanda) vede la banda come prima. Funzioni nuove `chiuRisposta`, `chiuRispostaRiga`, classe `chiu-risp` (13px). **Solo lettura**,
+  nessun dato, calcolo o regola toccati. ⚠️ Dicitura nuova, scritta da Claude: «Alla domanda su ferie/permessi a completamento hai risposto:» (le due
+  risposte sono le frasi già nel riquadro della chiusura). **Provato**: `collaudo/fo-rev27.cjs` **17/0** (confronto con la rev 26 in `/fo26/`, foglio e
+  foglio unico a 1280 e 390px, 0 scritture, 0 errori).
+  Prima: **rev 26 · 01dic26 — approvata da Christian e portata su `main` il 01/12/2026 («Nu\* main»)** (prima su `main` la rev 25).
   🟢 **rev 26 (01/12/2026, Christian: «In Fogli ore vedo un riepilogo di chi ha autorizzato il mese?» → «Nu\* ok vista di insieme»; su `main` dal 01/12/2026: «Nu\* main»)**: in cima alla
   **«🔎 Vista d'insieme»** dell'admin il riquadro **«✔ Chi ha autorizzato — ‹periodo›»** (funzioni `autStatoMese`, `autData`, `autIcona`, `autTesto`,
   `buildAutorizzazioni`, classi `aut-box`/`aut-tbl`). Per ogni operatore (worker/editor) con fogli nel periodo: 🟢 mese autorizzato o chiuso (ogni foglio

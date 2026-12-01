@@ -447,6 +447,9 @@ details.come-comp>summary{cursor:pointer;padding:4px 0}
   .wk-card{flex-wrap:wrap;row-gap:8px}
   .wk-card>.wk-az{flex-basis:100%;justify-content:flex-end}
 }
+/* rev 27: risposta su ferie/permessi ricordata al dipendente nella banda del mese chiuso */
+.chiu-risp{margin-top:5px;font-size:13px;font-weight:600;color:#1B5E20}
+.chiu-piu{font-weight:900;font-size:17px;line-height:1;color:#0033ff}
 </style>
 </head>
 <body>
@@ -512,7 +515,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 26 · 01dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 27 · 01dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -532,7 +535,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 26 \u00b7 01dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 27 \u00b7 01dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -1044,6 +1047,17 @@ async function chiuStato(uid,y,m,dip){
   const conDati=[],daScrivere=[];
   for(let i=0;i<20;i++){const t=docs[i];if(!t)continue;const dati=chiuTsDati(t);if(dati)conDati.push(i);if(dati||t.mansione)daScrivere.push(i)}
   return {docs,conDati,daScrivere,chiuso:conDati.length>0&&conDati.every(i=>chiuTsChiuso(docs[i],dip))};
+}
+/* rev 27: la risposta data chiudendo il mese ("si" vince su "no"), per ricordarla al dipendente */
+async function chiuRisposta(uid,y,m){
+  const docs=await Promise.all(SVC.map((_,i)=>loadTS(uid,y,m,i)));let r="";
+  for(const t of docs){if(!t)continue;if(t.completamento==="si")return "si";if(t.completamento==="no")r="no"}
+  return r;
+}
+function chiuRispostaRiga(r){
+  if(r==="si")return `<div class="chiu-risp">Alla domanda su ferie/permessi a completamento hai risposto: <b><span class="chiu-piu">+</span>&nbsp;Sì, assegnatemi ferie/permessi a completamento</b>.</div>`;
+  if(r==="no")return `<div class="chiu-risp">Alla domanda su ferie/permessi a completamento hai risposto: <b>No, lascio così</b>.</div>`;
+  return "";
 }
 /* il mese (da CHIUSURA_DAL in poi) è chiuso dal lavoratore: per lui diventa di sola lettura */
 async function chiuSolaLettura(uid,y,m){
@@ -1942,7 +1956,8 @@ async function renderWorker(){
   if(_lockAdm){
     h+=`<div style="padding:10px 14px;background:#FCEBEB;border-bottom:2px solid #E24B4A;text-align:center;font-weight:700;color:#A32D2D;font-size:13px">🔒 Mese chiuso dall'amministratore — non modificabile</div>`;
   }else if(_chiusoW){
-    h+=`<div style="padding:10px 14px;background:#EAF7EC;border-bottom:2px solid #2E7D32;text-align:center;font-weight:700;color:#1B5E20;font-size:13px">🔒 Mese chiuso e autorizzato — per modificarlo chiedi all'amministratore di riaprirlo.</div>`;
+    const _risp=chiuRispostaRiga(await chiuRisposta(uid,y,m));   /* rev 27 */
+    h+=`<div style="padding:10px 14px;background:#EAF7EC;border-bottom:2px solid #2E7D32;text-align:center;font-weight:700;color:#1B5E20;font-size:13px">🔒 Mese chiuso e autorizzato — per modificarlo chiedi all'amministratore di riaprirlo.${_risp}</div>`;
   }
   const lkd=monthLocked?"disabled":"";
   const svcBg=SVC_COLORS[si]||"var(--bg)";
@@ -2451,7 +2466,8 @@ async function renderFoglioUnico(){
   h+=`<div style="padding:6px 14px;background:#EAF3FB;border-left:8px solid #0047FF;border-bottom:2px solid #0047FF;font-size:12px;font-weight:700;color:#1a1a1a">📋 FOGLIO UNICO — scrivi qui le ore di tutti i tuoi servizi; vengono comunque salvate divise per servizio</div>`;
   if(_pend&&y===_pend.y&&m===_pend.m)h+=chiuFascia(_pend);   /* rev 19 */
   if(_lockAdm)h+=`<div style="margin:10px 14px;padding:10px 14px;background:#FEF6F6;border:2px solid var(--red);border-radius:8px;font-size:13px;font-weight:700;color:#A32D2D">🔒 Questo mese è stato chiuso dall'amministratore: puoi solo consultarlo.</div>`;
-  else if(_chiusoW)h+=`<div style="margin:10px 14px;padding:10px 14px;background:#EAF7EC;border:2px solid #2E7D32;border-radius:8px;font-size:13px;font-weight:700;color:#1B5E20">🔒 Mese chiuso e autorizzato — per modificarlo chiedi all'amministratore di riaprirlo.</div>`;
+  else if(_chiusoW){const _risp=chiuRispostaRiga(await chiuRisposta(uid,y,m));   /* rev 27 */
+    h+=`<div style="margin:10px 14px;padding:10px 14px;background:#EAF7EC;border:2px solid #2E7D32;border-radius:8px;font-size:13px;font-weight:700;color:#1B5E20">🔒 Mese chiuso e autorizzato — per modificarlo chiedi all'amministratore di riaprirlo.${_risp}</div>`;}
   h+=`<div style="padding:14px 14px 0">`+instrBox("Qui scrivi le ore di tutti i tuoi servizi in <b>una sola tabella</b>. Per ogni giorno scegli il <b>servizio</b> nella tendina colorata e scrivi gli orari. <b>Non serve mettere i due punti</b>: scrivi l'ora con <b>4 cifre</b> e il programma la sistema da sola. Per esempio <b>0900</b> diventa 09:00, <b>0930</b> diventa 09:30, <b>1430</b> diventa 14:30. Ricordati lo <b>zero davanti</b> per le ore prima delle 10 (es. 0800 per le otto). Se in un giorno hai lavorato su <b>più servizi</b>, premi il pulsantino <b>➕</b> accanto al giorno: si aggiunge un'altra riga. Se spezzi la giornata in <b>più fasce</b>, usa i pulsantini <b>➕</b> sopra le colonne \"Ore dirette\" e \"Ore indirette\". L'<b>assenza</b> vale per tutta la giornata: la trovi una volta sola per giorno. Alla fine premi il pulsante <b>💾 Salva</b>.","fun")+`</div>`;
   h+=await buildResiduoAnnuoPanel(uid);
   h+=await buildOperatorCapPanel(uid);
