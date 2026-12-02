@@ -56,10 +56,16 @@ const num = s => s === '—' || s === '' || s == null ? '' : s.trim();
     const righe = await p.$$eval('table.qtbl tbody tr', rs => rs.map(r => [...r.querySelectorAll('td')].map(x => x.innerText.trim())));
     let bad = []; if (process.env.DBG) console.log('DBG quadro', JSON.stringify(righe.slice(0, 2)));
     for (const [uid, cg, nm] of W) { const r = righe.find(x => x[0] === cg + ' ' + nm); if (!r) { bad.push(cg + ' manca'); continue; }
-      for (const mm of mesiQ) { const att = dec(somma(uid, [mm], OI)); if (num(r[1 + col(mm)]) !== att) bad.push(cg + ' ' + mm.join('/') + ': ' + r[1 + col(mm)] + '≠' + att); }
+      // rev 28: i mesi si quadrano sull'ANNO (centesimi che mancano o avanzano: uno per mese, dal mese più grande; a parità il primo)
+      const cm = mesiQ.map(mm => { const x = somma(uid, [mm], OI); return x > 0 ? cent(x) : 0; }), totC = cent(somma(uid, mesiQ, OI));
+      let d = totC - cm.reduce((a, b) => a + b, 0); const ord = cm.map((x, i) => i).filter(i => cm[i] > 0).sort((a, b) => cm[b] - cm[a] || a - b);
+      if (d !== 0 && Math.abs(d) <= ord.length) for (let k = 0; k < Math.abs(d); k++) cm[ord[k]] += Math.sign(d);
+      const dc = k => k <= 0 ? '' : Math.floor(k / 100) + ',' + String(k % 100).padStart(2, '0');
+      mesiQ.forEach((mm, j) => { const att = dc(cm[j]); if (num(r[1 + col(mm)]) !== att) bad.push(cg + ' ' + mm.join('/') + ': ' + r[1 + col(mm)] + '≠' + att); });
       const anno = dec(somma(uid, mesiQ, OI)); if (num(r[r.length - 1]) !== anno) bad.push(cg + ' ANNO ' + r[r.length - 1] + '≠' + anno);
-      const sommaVis = mesiQ.reduce((t2, mm) => t2 + cent(somma(uid, [mm], OI)), 0); if (sommaVis !== cent(somma(uid, mesiQ, OI))) console.log('   info ' + vista + ' ' + cg + ': somma dei mesi a video ' + sommaVis / 100 + ' · ANNO ' + anno + ' (arrotondamento riga per riga)'); }
-    c('E-' + vista, 'Quadro ' + (vista === 'quadro' ? 'anno civile 2026' : 'anno scolastico 2026/27') + ': ogni mese e l\'ANNO', 'uguali al ricalcolo in minuti', bad.length + ' ' + bad.slice(0, 4).join(' · '), bad.length === 0); }
+      const sommaVis = mesiQ.reduce((t2, mm) => { const v = num(r[1 + col(mm)]); return t2 + (v ? Math.round(parseFloat(v.replace(',', '.')) * 100) : 0); }, 0);
+      if (sommaVis !== totC) bad.push(cg + ' somma dei mesi a video ' + sommaVis + '≠ANNO ' + totC); }
+    c('E-' + vista, 'Quadro ' + (vista === 'quadro' ? 'anno civile 2026' : 'anno scolastico 2026/27') + ': ogni mese e l\'ANNO', 'uguali al ricalcolo in minuti, mesi quadrati sull\'ANNO (rev 28)', bad.length + ' ' + bad.slice(0, 4).join(' · '), bad.length === 0); }
   // ---- Per mese (operatore) — tutti i mesi di tutti
   { let bad = [];
     for (const [uid, cg, nm] of W) for (const [y, m] of MESI) { await vai({ view: 'worker', uid, name: cg + ' ' + nm, subTab: 'mese', year: y, month: m }, 'TOTALE MESE');

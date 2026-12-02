@@ -30,7 +30,21 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 27 · 01dic26 — approvata da Christian e portata su `main` il 01/12/2026 («Nu\* per portare su main Fogli ore rev 27 e Dipendenti ver212»)** (prima su `main` la rev 26).
+  **Attuale: rev 28 · 02dic26 — approvata da Christian e portata su `main` il 02/12/2026 («Nu\* per main rev28, applica 1»)** (prima su `main` la rev 27).
+  🧮 **rev 28 (02/12/2026, Christian: «2, correggi» sui centesimi dei Quadri, poi «Nu\* per main rev28, applica 1»)**: **quadratura dei
+  centesimi** nelle tabelle dell'admin. Funzione nuova `quadraCent(vals, tot)` (accanto a `fmtDec`): ogni riga si arrotonda per conto suo come
+  prima; i centesimi che separano la somma delle righe dal totale arrotondato vanno sulla **riga più grande** (se sono più di uno, uno per riga
+  partendo dalla più grande; a parità la prima). Così la colonna **somma esatta al totale**, che resta il valore giusto. Vale nel **Quadro anno
+  civile** e nel **Quadro anno scolastico** (mesi → ANNO) e nella **tabella annuale dell'operatore** (`buildAnnualTable`: mesi → Totale nelle
+  colonne Ord., Ind. e Tot.; servizi → mese mostrato). Esempio: 0,33 + 0,33 + 0,33 + 0,67 = 1,66 contro ANNO 1,67 → dicembre diventa 0,68; i due
+  servizi di dicembre 0,34 + 0,34. **Nessun calcolo delle ore cambia** (totali, Per mese, Vista d'insieme, Excel identici); cambiano di un centesimo
+  solo alcuni valori mostrati nelle righe. ⚠️ **Limiti dichiarati**: un mese del Quadro può differire di 1 centesimo dallo stesso mese nella vista
+  «Per mese» (accettato con l'opzione 1); dentro una riga della tabella annuale «Tot.» può differire di 1 centesimo da «Ord.» + «Ind.» mostrati
+  (la quadratura è per colonna, come prima). **Sui dati veri (backup del 01/12/2026, nello scratchpad)**: prima 2 tabelle su 34 e 2 mesi su 100
+  non sommavano; ora 0 e 0, con 4 valori spostati di 1 centesimo. Nessuna dicitura nuova. **Provato**: `collaudo/fo-rev28.cjs` **11/0** (confronto
+  con la rev 27 in `/fo27/`, Quadro civile e scolastico, anno civile dell'operatore, 1280 e 390px, 0 scritture, 0 errori); `vfa-e2e` aggiornato
+  (i mesi dei Quadri si confrontano con un ricalcolo indipendente della quadratura e devono sommare all'ANNO: **aggiornato, non aggirato**).
+  Prima: **rev 27 · 01dic26 — approvata da Christian e portata su `main` il 01/12/2026 («Nu\* per portare su main Fogli ore rev 27 e Dipendenti ver212»)** (prima su `main` la rev 26).
   ➕ **rev 27, prima parte (01/12/2026, Christian: «Bisogna ricordare al dipendente cosa ha risposto. La busta icona non mi piace. Metti un + blu elettrico»)**: nella banda verde
   del mese chiuso (foglio del servizio e foglio unico) il dipendente legge anche la risposta data chiudendo il mese: «Alla domanda su ferie/permessi a
   completamento hai risposto: **+ Sì, assegnatemi ferie/permessi a completamento**.» (il «+» blu elettrico `#0033ff`, classe `chiu-piu`) oppure «… hai risposto:
@@ -51,9 +65,10 @@ c'è solo una scorciatoia per aprirla.
   ore:minuti, assenze una volta per giorno, festività 2024-2030, `R2`; e le stesse ore lette da Dipendenti e Collaboratori: 0 differenze su 20.000 giorni
   e 1.500 mesi) e `collaudo/vfa-e2e.cjs` **13/0** (Quadro civile e scolastico, Per mese, Anno civile, Vista d'insieme mese e anno, Attribuzioni, Excel
   della vista e Backup Excel, foglio unico e totale del giorno del lavoratore, tutto contro il ricalcolo). ⚠️ **Restano da decidere** (non toccati):
-  (a) nei Quadri la somma dei mesi a video può differire di qualche centesimo dall'ANNO (ognuno è arrotondato per conto suo; l'ANNO è quello giusto);
-  (b) orari **non validi** già nel database («25:00», «9:75», «0:60», «-1:00», «14 30», «9'30») sono letti in modo diverso da Fogli ore e da
-  Dipendenti/Collaboratori: non verificato se ce ne sono nei dati veri (nel Drive non c'è un backup di Fogli ore).
+  (a) nei Quadri la somma dei mesi a video può differire di qualche centesimo dall'ANNO (ognuno è arrotondato per conto suo; l'ANNO è quello giusto)
+  — ✅ **chiuso dalla rev 28** (quadratura); (b) orari **non validi** già nel database («25:00», «9:75», «0:60», «-1:00», «14 30», «9'30») sono letti
+  in modo diverso da Fogli ore e da Dipendenti/Collaboratori — ✅ **verificato sul backup vero del 01/12/2026: 0 orari non validi** (le ore delle tre
+  app coincidono); Christian: «3, lascia».
   Prima: **rev 26 · 01dic26 — approvata da Christian e portata su `main` il 01/12/2026 («Nu\* main»)** (prima su `main` la rev 25).
   🟢 **rev 26 (01/12/2026, Christian: «In Fogli ore vedo un riepilogo di chi ha autorizzato il mese?» → «Nu\* ok vista di insieme»; su `main` dal 01/12/2026: «Nu\* main»)**: in cima alla
   **«🔎 Vista d'insieme»** dell'admin il riquadro **«✔ Chi ha autorizzato — ‹periodo›»** (funzioni `autStatoMese`, `autData`, `autIcona`, `autTesto`,

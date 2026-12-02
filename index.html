@@ -515,7 +515,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 27 · 01dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 28 · 02dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -535,7 +535,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 27 \u00b7 01dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 28 \u00b7 02dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -649,6 +649,12 @@ function normTRead(v){
 function parseT(s){if(!s)return null;const n=normTRead(String(s).trim());const p=n.replace(/[,;]/,".").replace(":",".").split(".");if(p.length<2)return null;const h=parseInt(p[0]),m=parseInt(p[1]||"0");if(isNaN(h)||isNaN(m))return null;return h+m/60}
 function fmtH(n){if(!n||n<=0)return"";const t=Math.round(n*60),h=Math.floor(t/60),m=t%60;return h+":"+(m<10?"0":"")+m}   /* rev 27 (V Formule App): prima 08:05-20:05 dava «11:60»; ora si arrotonda il totale in minuti */
 function fmtDec(n){if(!n||n<=0)return"";const r=R2((n+Number.EPSILON));return r.toFixed(2).replace(".",",")}
+/* rev 28 (02/12/2026, Christian: «Nu* per main rev28, applica 1»): quadratura dei centesimi nelle tabelle dell'admin. Ogni riga si
+   arrotonda per conto suo come prima; i pochi centesimi che separano la somma delle righe dal totale arrotondato vanno sulla riga più
+   grande, così la colonna somma esatta al totale, che resta il valore giusto. Torna i valori da mostrare (in ore, già arrotondati). */
+function quadraCent(vals,tot){const r=vals.map(v=>(v>0?R2(v+Number.EPSILON):0));const t=(tot>0?R2(tot+Number.EPSILON):0);let s=0;r.forEach(x=>{s+=Math.round(x*100)});const d=Math.round(t*100)-s;
+  const ord=r.map((x,i)=>i).filter(i=>r[i]>0).sort((i,j)=>r[j]-r[i]||i-j); /* dalla riga più grande; se i centesimi sono più di uno, uno per riga */
+  if(d!==0&&Math.abs(d)<=ord.length){const u=d>0?0.01:-0.01;for(let n=0;n<Math.abs(d);n++){const k=ord[n];if(R2(r[k]+u)>0)r[k]=R2(r[k]+u)}}return r}
 function calcOrd(e){let t=0;const pairs=[["t1f","t1t"],["t2f","t2t"],["t3f","t3t"],["t4f","t4t"]];for(const[f,tt]of pairs){const a=parseT(e[f]),b=parseT(e[tt]);if(a!==null&&b!==null&&b>a)t+=b-a}return t}
 function calcInd(e){let t=0;const pairs=[["iF","iT"],["iF2","iT2"]];for(const[f,tt]of pairs){const a=parseT(e[f]),b=parseT(e[tt]);if(a!==null&&b!==null&&b>a)t+=b-a}return t}
 /* rev 25 (29/11/2026, audit: Christian «B1 … va risolto», «B2 motivo sia obbligatorio»): fasce scritte a metà o rovesciate
@@ -3652,7 +3658,7 @@ async function buildAnnualTable(uid,periods,labels){
   await preloadTSBatched(keysW);
   let h=`<div style="overflow-x:auto">`; /* rev 24: sul telefono la tabella scorre nel suo riquadro, la pagina no */
   h+=`<table class="sum-tbl"><thead><tr><th>Mese</th><th class="n">Ord.</th><th class="n">Ind.</th><th class="n">Ass.</th><th class="n">Perm.</th><th class="n">Spole</th><th class="n">Tot.</th></tr></thead><tbody>`;
-  let gO=0,gI=0,gA=0,gP=0,gS=0;
+  let gO=0,gI=0,gA=0,gP=0,gS=0;const mesi=[];
   for(let i=0;i<periods.length;i++){
     const[y,m]=periods[i];const nd=daysIn(m,y);let mO=0,mI=0,mA=0,mP=0,mS=0;
     const svcRows=[];const tsMese=[];
@@ -3669,13 +3675,21 @@ async function buildAnnualTable(uid,periods,labels){
     }
     mA=absStats(absByDay(tsMese,nd)).giorni; // totale mese: 1 giorno = 1
     gO+=mO;gI+=mI;gA+=mA;gP+=mP;gS+=mS;
+    mesi.push({lbl:labels[i],mO,mI,mA,mP,mS,svcRows});
+  }
+  /* rev 28: quadratura dei centesimi, i mesi sul totale e i servizi sul mese mostrato (quadraCent) */
+  const qO=quadraCent(mesi.map(x=>x.mO),gO),qI=quadraCent(mesi.map(x=>x.mI),gI),qT=quadraCent(mesi.map(x=>x.mO+x.mI),gO+gI);
+  const fq=(v,q)=>(v>0?fmtDec(q):"");
+  for(let i=0;i<mesi.length;i++){
+    const{mO,mI,mA,mP,mS,svcRows}=mesi[i];
     const hasSvc=svcRows.length>0;
     // Month total row
-    h+=`<tr style="background:${hasSvc?'#f8faf8':'transparent'}"><td style="font-weight:700">${labels[i]}</td><td class="n b">${fmtDec(mO)||"—"}</td><td class="n b" style="color:var(--amb)">${fmtDec(mI)||"—"}</td><td class="n b" style="color:#A32D2D">${mA||"—"}</td><td class="n b" style="color:var(--perm)">${mP?String(mP).replace(".",",")+"h":"—"}</td><td class="n b" style="color:var(--prp)">${mS||"—"}</td><td class="n b" style="color:var(--g2)">${fmtDec(mO+mI)||"—"}</td></tr>`;
+    h+=`<tr style="background:${hasSvc?'#f8faf8':'transparent'}"><td style="font-weight:700">${mesi[i].lbl}</td><td class="n b">${fq(mO,qO[i])||"—"}</td><td class="n b" style="color:var(--amb)">${fq(mI,qI[i])||"—"}</td><td class="n b" style="color:#A32D2D">${mA||"—"}</td><td class="n b" style="color:var(--perm)">${mP?String(mP).replace(".",",")+"h":"—"}</td><td class="n b" style="color:var(--prp)">${mS||"—"}</td><td class="n b" style="color:var(--g2)">${fq(mO+mI,qT[i])||"—"}</td></tr>`;
+    const sO=quadraCent(svcRows.map(x=>x.sO),qO[i]),sI=quadraCent(svcRows.map(x=>x.sI),qI[i]),sT=quadraCent(svcRows.map(x=>x.sO+x.sI),qT[i]);
     // Service detail sub-rows
-    for(const sr of svcRows){
-      h+=`<tr style="font-size:11px"><td style="padding-left:20px;color:var(--txt2);font-style:italic">↳ ${esc(sr.lbl)}</td><td class="n" style="color:var(--txt2)">${fmtDec(sr.sO)||"—"}</td><td class="n" style="color:var(--amb)">${fmtDec(sr.sI)||"—"}</td><td class="n" style="color:#A32D2D">${sr.sA||"—"}</td><td class="n" style="color:var(--perm)">${sr.sP?String(sr.sP).replace(".",",")+"h":"—"}</td><td class="n" style="color:var(--prp)">${sr.sS||"—"}</td><td class="n" style="color:var(--txt2)">${fmtDec(sr.sO+sr.sI)||"—"}</td></tr>`;
-    }
+    svcRows.forEach((sr,j)=>{
+      h+=`<tr style="font-size:11px"><td style="padding-left:20px;color:var(--txt2);font-style:italic">↳ ${esc(sr.lbl)}</td><td class="n" style="color:var(--txt2)">${fq(sr.sO,sO[j])||"—"}</td><td class="n" style="color:var(--amb)">${fq(sr.sI,sI[j])||"—"}</td><td class="n" style="color:#A32D2D">${sr.sA||"—"}</td><td class="n" style="color:var(--perm)">${sr.sP?String(sr.sP).replace(".",",")+"h":"—"}</td><td class="n" style="color:var(--prp)">${sr.sS||"—"}</td><td class="n" style="color:var(--txt2)">${fq(sr.sO+sr.sI,sT[j])||"—"}</td></tr>`;
+    });
   }
   h+=`</tbody><tfoot><tr><td>Totale</td><td class="n">${fmtDec(gO)||"0,00"}</td><td class="n" style="color:var(--amb)">${fmtDec(gI)||"0,00"}</td><td class="n" style="color:#A32D2D">${gA}gg</td><td class="n" style="color:var(--perm)">${gP?String(gP).replace(".",",")+"h":"—"}</td><td class="n" style="color:var(--prp)">${gS||"—"}</td><td class="n" style="color:var(--g2);font-size:14px">${fmtDec(gO+gI)||"0,00"}</td></tr></tfoot></table></div>`;
   return h;
@@ -4473,9 +4487,10 @@ async function renderAdminQuadro(){
   h+=`<th class="qanno">ANNO</th></tr></thead><tbody>`;
   for(const w of workers){
     h+=`<tr onclick="as.view='worker';as.uid='${w.id}';as.name='${escJ(w.name)}';as.subTab='civile';renderAdmin()"><td class="qnome">${esc(w.name)}</td>`;
-    let wTot=0;
-    for(let mm=1;mm<=12;mm++){const nd=daysIn(mm,y);let mTot=0;for(let si=0;si<20;si++){const ts=await loadTS(w.id,y,mm,si);if(ts&&ts.days)for(let d=1;d<=nd;d++){const e=ts.days[d];if(e&&!e.absence){mTot+=calcOrd(e)+calcInd(e)}}}wTot+=mTot;
-      h+=`<td class="${mTot>0?"qval":"qzero"}">${mTot>0?fmtDec(mTot):"—"}</td>`}
+    let wTot=0;const mT=[];
+    for(let mm=1;mm<=12;mm++){const nd=daysIn(mm,y);let mTot=0;for(let si=0;si<20;si++){const ts=await loadTS(w.id,y,mm,si);if(ts&&ts.days)for(let d=1;d<=nd;d++){const e=ts.days[d];if(e&&!e.absence){mTot+=calcOrd(e)+calcInd(e)}}}wTot+=mTot;mT.push(mTot)}
+    const q=quadraCent(mT,wTot); /* rev 28: i mesi sommano esatti all'ANNO */
+    mT.forEach((mTot,i)=>{h+=`<td class="${mTot>0?"qval":"qzero"}">${mTot>0?(fmtDec(q[i])||"—"):"—"}</td>`});
     h+=`<td class="qanno">${fmtDec(wTot)||"—"}</td></tr>`;
   }
   h+=`</tbody></table></div>`;
@@ -4500,9 +4515,10 @@ async function renderAdminQuadroSc(){
   h+=`<th class="qanno">ANNO</th></tr></thead><tbody>`;
   for(const w of workers){
     h+=`<tr onclick="as.view='worker';as.uid='${w.id}';as.name='${escJ(w.name)}';as.subTab='scol';renderAdmin()"><td class="qnome">${esc(w.name)}</td>`;
-    let wTot=0;
-    for(const[yy,mm]of scPeriods){const nd=daysIn(mm,yy);let mTot=0;for(let si=0;si<20;si++){const ts=await loadTS(w.id,yy,mm,si);if(ts&&ts.days)for(let d=1;d<=nd;d++){const e=ts.days[d];if(e&&!e.absence){mTot+=calcOrd(e)+calcInd(e)}}}wTot+=mTot;
-      h+=`<td class="${mTot>0?"qval":"qzero"}">${mTot>0?fmtDec(mTot):"—"}</td>`}
+    let wTot=0;const mT=[];
+    for(const[yy,mm]of scPeriods){const nd=daysIn(mm,yy);let mTot=0;for(let si=0;si<20;si++){const ts=await loadTS(w.id,yy,mm,si);if(ts&&ts.days)for(let d=1;d<=nd;d++){const e=ts.days[d];if(e&&!e.absence){mTot+=calcOrd(e)+calcInd(e)}}}wTot+=mTot;mT.push(mTot)}
+    const q=quadraCent(mT,wTot); /* rev 28: i mesi sommano esatti all'ANNO */
+    mT.forEach((mTot,i)=>{h+=`<td class="${mTot>0?"qval":"qzero"}">${mTot>0?(fmtDec(q[i])||"—"):"—"}</td>`});
     h+=`<td class="qanno">${fmtDec(wTot)||"—"}</td></tr>`;
   }
   h+=`</tbody></table></div>`;
