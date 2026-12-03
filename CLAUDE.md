@@ -30,8 +30,8 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 29 · 03dic26 — sul ramo di lavoro, in attesa del Nu\* per `main`** (su `main` la rev 28).
-  🟡 **rev 29 (03/12/2026, proposta O1 del collaudo integrato del 02/12, Christian: «Ok O1»)**: nel riquadro **«✔ Chi ha autorizzato»** della
+  **Attuale: rev 29 · 03dic26 — approvata da Christian e portata su `main` il 03/12/2026 («Nu\*»)** (prima su `main` la rev 28).
+  🟡 **rev 29 (03/12/2026, proposta O1 del collaudo integrato del 02/12, Christian: «Ok O1»; su `main` dal 03/12/2026: «Nu\*»)**: nel riquadro **«✔ Chi ha autorizzato»** della
   Vista d'insieme, un **dipendente** (`residui/<uid>.dip`, letto con `chiuDipendente`) che da novembre 2026 (`CHIUSURA_DAL`) ha autorizzato
   tutti i servizi ma **non ha risposto** sulla domanda del completamento è **🟡 «autorizzato il … · manca la risposta sul completamento»**
   invece del 🟢 (stato nuovo `manca` in `autStatoMese`, che ora riceve dipendente, anno, mese e mese bloccato; si usa `chiuTsChiuso`, la
@@ -39,7 +39,7 @@ c'è solo una scorciatoia per aprirla.
   2026, chi ha risposto, il mese chiuso, il mese **bloccato** dall'admin (conta come chiuso, rev 19). Se `residui` non si legge, nessun
   cambio. **Solo lettura**, nessun dato o calcolo toccato. ⚠️ Diciture nuove, scritte da Claude: «manca la risposta sul completamento» e
   la legenda «🟡 autorizzati solo alcuni servizi, oppure (dipendenti) manca la risposta sul completamento». **Provato**: `collaudo/fo-rev29.cjs`
-  **23/0** (confronto con la rev 28 in `/fo28/`, mese e anno civile, 1280 e 390px, 0 scritture, 0 errori).
+  **23/0** (confronto con la rev 28 in `/fo28/`, mese e anno civile, 1280 e 390px, 0 scritture, 0 errori). Batteria sulla rev 29: 21 script a zero falliti (`fo-a01`…`a07`, `fo-rev18…28`, `fo-audit-a/b/tour`, `vfa-unit`, `vfa-e2e`).
   Prima: **rev 28 · 02dic26 — approvata da Christian e portata su `main` il 02/12/2026 («Nu\* per main rev28, applica 1»)** (prima su `main` la rev 27).
   🧮 **rev 28 (02/12/2026, Christian: «2, correggi» sui centesimi dei Quadri, poi «Nu\* per main rev28, applica 1»)**: **quadratura dei
   centesimi** nelle tabelle dell'admin. Funzione nuova `quadraCent(vals, tot)` (accanto a `fmtDec`): ogni riga si arrotonda per conto suo come
