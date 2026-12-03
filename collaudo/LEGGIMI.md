@@ -103,3 +103,9 @@ a06 10/10 · a07 8/8 · rev18 41/41 · rev19 41/41.
 | `vfa-e2e.cjs` | V Formule App: i totali mostrati (Quadri, Per mese, Anno civile, Vista d'insieme, Attribuzioni, Excel, foglio unico, totale del giorno) contro il ricalcolo, dati inventati a caso con seme fisso; dalla rev 28 i mesi dei Quadri si confrontano con la quadratura ricalcolata e devono sommare all'ANNO | **13/0** |
 
 Regole Firestore: vedi `../regole-firestore/audit-regole.mjs` (casi in più dell'audit).
+
+## Rev 29 (03/12/2026, O1 del collaudo integrato: «Ok O1»)
+
+`fo-rev29.cjs` (confronto con la rev 28 in `/fo28/`: si costruisce con `localizza.py` dalla rev 28): dipendente che ha autorizzato tutti i
+servizi senza rispondere sul completamento → 🟡 «manca la risposta sul completamento»; esterno, mesi prima di novembre 2026, risposta data,
+mese chiuso e mese bloccato restano 🟢. **23/0**.

@@ -515,7 +515,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 28 · 02dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 29 · 03dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -535,7 +535,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 28 \u00b7 02dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 29 \u00b7 03dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -3103,21 +3103,27 @@ async function fetchInsieme(periods){
    dalla Vista d'insieme (più i blocchi del mese), non scrive niente e non cambia nessun calcolo.
    Stato di un mese per una persona, guardando i fogli CON DATI (_dayHasContent):
    🟢 tutti autorizzati (workerConfirmed o meseChiuso) · 🟡 solo alcuni · 🔴 nessuno · ⚪ nessun foglio con dati. */
-function autStatoMese(fogli){
+/* rev 29 (03/12/2026, Christian: «Ok O1»): per un DIPENDENTE (residui/<uid>.dip) da novembre 2026 (CHIUSURA_DAL) il mese è
+   «tutto a posto» solo se ogni foglio con dati è chiuso, oppure autorizzato CON la risposta sul completamento (la stessa regola di
+   chiuTsChiuso e di foChiusuraMese in Dipendenti). Se ha autorizzato tutti i servizi ma manca la risposta: 🟡 «manca la risposta
+   sul completamento», invece del 🟢. Un mese bloccato dall'admin conta come chiuso (scelta della rev 19): lì niente cambia. */
+function autStatoMese(fogli,dip,y,m,bloccato){
   const conDati=fogli.filter(function(d){if(!d||!d.days)return false;for(const g in d.days){if(_dayHasContent(d.days[g]))return true}return false});
   if(!conDati.length)return{st:"vuoto"};
   const aut=conDati.filter(function(d){return d.meseChiuso===true||d.workerConfirmed===true});
   let quando=0,comp="";
   for(const d of aut){for(const t of [d.meseChiusoAt,d.workerConfirmedAt]){const ms=t?(typeof t==="string"?Date.parse(t):(t.toDate?t.toDate().getTime():(t.seconds?t.seconds*1000:0))):0;if(ms&&ms>quando)quando=ms}
     if(d.completamento==="si")comp="si";else if(d.completamento==="no"&&comp!=="si")comp="no"}
-  const st=aut.length===conDati.length?"ok":(aut.length?"parz":"no");
+  let st=aut.length===conDati.length?"ok":(aut.length?"parz":"no");
+  if(st==="ok"&&dip===true&&!bloccato&&y&&m&&chiuN(y,m)>=chiuN(CHIUSURA_DAL.y,CHIUSURA_DAL.m)&&!conDati.every(function(d){return chiuTsChiuso(d,true)}))st="manca";
   return{st:st,n:aut.length,tot:conDati.length,quando:quando,comp:comp,chiuso:conDati.every(function(d){return d.meseChiuso===true})};
 }
 function autData(ms){if(!ms)return"";const d=new Date(ms);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()}
-function autIcona(r){return r.st==="ok"?"🟢":r.st==="parz"?"🟡":r.st==="no"?"🔴":"⚪"}
+function autIcona(r){return r.st==="ok"?"🟢":(r.st==="parz"||r.st==="manca")?"🟡":r.st==="no"?"🔴":"⚪"}
 function autTesto(r){
   if(r.st==="vuoto")return"nessuna ora nel mese";
   if(r.st==="no")return"ore presenti, non autorizzate";
+  if(r.st==="manca")return"autorizzato"+(r.quando?" il "+autData(r.quando):"")+" · manca la risposta sul completamento";
   let t=r.st==="ok"?(r.chiuso?"mese chiuso":"autorizzato")+(r.quando?" il "+autData(r.quando):""):"autorizzat"+(r.n===1?"o ":"i ")+r.n+(r.n===1?" servizio su ":" servizi su ")+r.tot;
   if(r.comp==="si")t+=" · chiede ferie/permessi a completamento";else if(r.comp==="no")t+=" · lascia così";
   return t;
@@ -3129,11 +3135,12 @@ async function buildAutorizzazioni(docs,periods,workers,per,perLabel){
   const lock={};
   await Promise.all(periods.map(async function(p){try{const l=await db.collection("locks").doc(p[0]+"_"+p[1]).get();lock[p[0]+"_"+p[1]]=l.exists&&(l.data()||{}).locked===true}catch(e){}}));
   const cnt={ok:0,parz:0,no:0,vuoto:0};
-  const stato={};for(const w of ops){stato[w.id]={};for(const p of periods){const r=autStatoMese(perUid[w.id].filter(function(d){return d.year===p[0]&&d.month===p[1]}));stato[w.id][p[0]+"_"+p[1]]=r;if(periods.length===1)cnt[r.st]++}}
+  const dipOp={};await Promise.all(ops.map(async function(w){dipOp[w.id]=await chiuDipendente(w.id)}));   /* rev 29 */
+  const stato={};for(const w of ops){stato[w.id]={};for(const p of periods){const r=autStatoMese(perUid[w.id].filter(function(d){return d.year===p[0]&&d.month===p[1]}),dipOp[w.id],p[0],p[1],lock[p[0]+"_"+p[1]]);stato[w.id][p[0]+"_"+p[1]]=r;if(periods.length===1)cnt[r.st==="manca"?"parz":r.st]++}}
   const apri=function(w,p){return `as.view='worker';as.uid='${w.id}';as.name='${escJ(w.name||"")}';as.subTab='mese';as.year=${p[0]};as.month=${p[1]};renderAdmin()`};
   let h=`<div class="aut-box" style="margin:10px 14px 4px;background:#fff;border:1.5px solid #9CC9A8;border-radius:12px;overflow:hidden">`;
   h+=`<div style="background:#E8F5EC;padding:10px 14px;font-weight:800;font-size:15px;color:#1E5631">✔ Chi ha autorizzato — ${esc(perLabel)}</div>`;
-  h+=`<div style="padding:8px 14px;font-size:13px;color:#333;line-height:1.5">🟢 mese autorizzato (o chiuso) · 🟡 autorizzati solo alcuni servizi · 🔴 ore presenti ma non autorizzate · ⚪ nessuna ora. Tocca un nome o una casella per aprire il foglio di quel mese.</div>`;
+  h+=`<div style="padding:8px 14px;font-size:13px;color:#333;line-height:1.5">🟢 mese autorizzato (o chiuso) · 🟡 autorizzati solo alcuni servizi, oppure (dipendenti) manca la risposta sul completamento · 🔴 ore presenti ma non autorizzate · ⚪ nessuna ora. Tocca un nome o una casella per aprire il foglio di quel mese.</div>`;
   if(periods.length===1){
     const p=periods[0];
     h+=`<div style="padding:0 14px 8px;font-size:14px;font-weight:700;color:#333">🟢 ${cnt.ok} · 🟡 ${cnt.parz} · 🔴 ${cnt.no} · ⚪ ${cnt.vuoto}${lock[p[0]+"_"+p[1]]?` · <span style="color:#B02B2B">🔒 mese bloccato dall'amministratore</span>`:""}</div>`;
