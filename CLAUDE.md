@@ -30,7 +30,17 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 29 · 03dic26 — approvata da Christian e portata su `main` il 03/12/2026 («Nu\*»)** (prima su `main` la rev 28).
+  **Attuale: rev 30 · 03dic26 — IN ANTEPRIMA sul ramo di lavoro, in attesa del Nu\* di Christian** (su `main` la rev 29).
+  🔍 **rev 30 (03/12/2026, Christian: «Come admin di Fogli ore, quando apro il mese di una persona, posso vedere, del suo o dei suoi ts solo le righe
+  (giorni) compilati? … riduzione uso lettura personale»)**: nella scheda dell'operatore, linguetta «Per mese», sotto anno e mese il pulsante
+  **«🔍 Solo i giorni compilati»** (acceso diventa blu, «📅 Mostra tutti i giorni»): le tabelle di ogni servizio mostrano solo i giorni con orari, assenza,
+  permesso, spole, pausa o non imputabile (`_dayHasContent` + `nonImp`; opzione nuova `soloCompilati` di `buildTable`, funzione `toggleSoloComp`, stato
+  `as.soloComp` ricordato in questo browser nella chiave `fo_soloComp`, fuori dai dati). Sotto ogni tabella «Nascosti N giorni senza dati. I totali sono
+  quelli di tutto il mese.»: i totali (riga TOTALI, TOTALE MESE) restano quelli del mese intero. **Solo vista**: nessun dato, calcolo, regola toccati; il
+  lavoratore, l'editor e il visualizzatore vedono il foglio come prima. ⚠️ Diciture nuove, scritte da Claude: i due testi del pulsante, il suggerimento e
+  la nota sotto la tabella. **Provato**: `collaudo/fo-rev30.cjs` **23/0** (confronto con la rev 29 in `/fo29/`, 1280 e 390px, cambio mese, ricaricamento,
+  0 scritture, 0 errori).
+  Prima: **rev 29 · 03dic26 — approvata da Christian e portata su `main` il 03/12/2026 («Nu\*»)** (prima su `main` la rev 28).
   🟡 **rev 29 (03/12/2026, proposta O1 del collaudo integrato del 02/12, Christian: «Ok O1»; su `main` dal 03/12/2026: «Nu\*»)**: nel riquadro **«✔ Chi ha autorizzato»** della
   Vista d'insieme, un **dipendente** (`residui/<uid>.dip`, letto con `chiuDipendente`) che da novembre 2026 (`CHIUSURA_DAL`) ha autorizzato
   tutti i servizi ma **non ha risposto** sulla domanda del completamento è **🟡 «autorizzato il … · manca la risposta sul completamento»**

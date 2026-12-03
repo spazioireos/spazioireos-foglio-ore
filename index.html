@@ -450,6 +450,10 @@ details.come-comp>summary{cursor:pointer;padding:4px 0}
 /* rev 27: risposta su ferie/permessi ricordata al dipendente nella banda del mese chiuso */
 .chiu-risp{margin-top:5px;font-size:13px;font-weight:600;color:#1B5E20}
 .chiu-piu{font-weight:900;font-size:17px;line-height:1;color:#0033ff}
+/* rev 30: vista ridotta dell'admin (solo i giorni compilati) */
+.btn-solo{padding:6px 12px;border-radius:8px;border:1.5px solid #1565C0;background:#fff;color:#1565C0;font-weight:700;font-size:13px;cursor:pointer}
+.btn-solo.on{background:#1565C0;color:#fff}
+.solo-nota{margin:-6px 14px 8px;font-size:12.5px;color:#475569;font-style:italic}
 </style>
 </head>
 <body>
@@ -515,7 +519,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 29 · 03dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 30 · 03dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -535,7 +539,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 29 \u00b7 03dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 30 \u00b7 03dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -2218,7 +2222,7 @@ function buildTable(days,nd,y,m,readonly,opts){
   for(let k=0;k<nDir;k++)h+=`<th class="hg sep" style="font-size:9px">dalle</th><th class="hg" style="font-size:9px">alle</th>`;
   for(let k=0;k<nInd;k++)h+=`<th class="hi sep" style="font-size:9px">dalle</th><th class="hi" style="font-size:9px">alle</th>`;
   h+=`</tr></thead><tbody>`;
-  let totO=0,totI=0,totAbs=0,totPermH=0,totSpole=0,totPausa=0,totNI=0;
+  let totO=0,totI=0,totAbs=0,totPermH=0,totSpole=0,totPausa=0,totNI=0,nasc=0;
   for(let d=1;d<=nd;d++){
     const e=days[d]||{};
     const red=isRed(y,m,d);
@@ -2232,6 +2236,7 @@ function buildTable(days,nd,y,m,readonly,opts){
     if(e.spole)totSpole+=parseInt(e.spole)||0;
     if(e.pausa)totPausa+=parseInt(e.pausa)||0;
     if(e.nonImp&&!e.absence)totNI++;
+    if(opts.soloCompilati&&!_dayHasContent(e)&&!e.nonImp){nasc++;continue;}   /* rev 30: vista ridotta dell'admin, i totali restano quelli del mese intero */
     const isSat=new Date(y,m-1,d).getDay()===6;
     const rc=hasAbs?"fe":hasPerm?"pe":red?"fest":isSat?"we":"";
     const ronly=readonly?"disabled":"";
@@ -2316,6 +2321,7 @@ function buildTable(days,nd,y,m,readonly,opts){
   h+=`<td class="sep" style="color:#C0392B;font-size:8px">NI: ${totNI||"—"}</td>`;
   h+=`<td class="sep" style="color:var(--g2);font-size:13px">${fmtDec(totO+totI)||"0,00"}</td>`;
   h+=`</tr></tfoot></table></div>`;
+  if(opts.soloCompilati)h+=`<div class="solo-nota">${nasc?"Nascosti "+nasc+" giorni senza dati. ":""}I totali sono quelli di tutto il mese.</div>`;   /* rev 30 */
   return h;
 }
 
@@ -3445,6 +3451,7 @@ async function renderAdminList(){
   $("app-main").innerHTML=h;
 }
 
+function toggleSoloComp(){as.soloComp=!as.soloComp;try{localStorage.setItem("fo_soloComp",as.soloComp?"1":"0")}catch(e){}renderAdmin()}   /* rev 30 */
 async function renderAdminWorker(){
   const uid=as.uid,name=as.name,y=as.year,m=as.month;
   const sub=as.subTab||"mese";
@@ -3479,7 +3486,12 @@ async function renderAdminWorker(){
     for(let yy=2025;yy<=2035;yy++)h+=`<option value="${yy}"${yy===y?" selected":""}>${yy}</option>`;
     h+=`</select><select onchange="as.month=+this.value;renderAdmin()">`;
     MONTHS.forEach((mn,i)=>h+=`<option value="${i+1}"${i+1===m?" selected":""}>${mn}</option>`);
-    h+=`</select></div>`;
+    h+=`</select>`;
+    /* rev 30 (03/12/2026, Christian: «posso vedere, del suo o dei suoi ts solo le righe (giorni) compilati? … riduzione uso lettura personale»):
+       solo vista, ricordata in questo browser; nessun dato toccato */
+    if(as.soloComp===undefined){try{as.soloComp=localStorage.getItem("fo_soloComp")==="1"}catch(e){as.soloComp=false}}
+    h+=`<button class="btn-solo${as.soloComp?" on":""}" onclick="toggleSoloComp()" title="Mostra solo i giorni con orari, assenze, permessi, spole, pause o non imputabili. I totali restano quelli del mese intero.">${as.soloComp?"\uD83D\uDCC5 Mostra tutti i giorni":"\uD83D\uDD0D Solo i giorni compilati"}</button>`;
+    h+=`</div>`;
     /* rev 8 (06/11/2026, richiesta di Christian: «sposta in home»). Il blocco del mese stava
        QUI, dentro la scheda di un singolo operatore, ma chiude il mese per TUTTI: chi lo
        trovava qui dentro poteva credere che valesse solo per quella persona. Ora sta nella
@@ -3514,7 +3526,7 @@ async function renderAdminWorker(){
       for(let d=1;d<=nd;d++){const e=ts.days[d];if(!e)continue;if(!e.absence){gmO+=calcOrd(e);gmI+=calcInd(e)}if(e.perm){const pv=parseFloat(String(e.perm).replace(",",".").replace("h",""));if(!isNaN(pv))gmP+=pv}if(e.spole)gmS+=parseInt(e.spole)||0;if(e.pausa)gmPause+=parseInt(e.pausa)||0}
       h+=`<div style="padding:8px 14px"><strong>${SVC_LABELS[si]}</strong>${ts.mansione?` — <span style="color:var(--txt2)">${esc(ts.mansione)}${ts.sede?" / "+esc(ts.sede):""}${ts.dettagli?" - "+esc(ts.dettagli):""}${ts.comune?" ("+esc(ts.comune)+")":""}${ts.alunno?" ["+esc(ts.alunno)+"]":""}</span> <button style="font-size:10px;padding:3px 10px;font-weight:700;background:#EAF3FB;color:#1565C0;border:1px solid #90CAF9;border-radius:5px;cursor:pointer;vertical-align:middle" onclick="openEditServizioAnag('${uid}',${si})">✏️ CORREGGI I DATI DEL SERVIZIO (mansione, sede, alunno)</button> <button style="font-size:10px;padding:3px 10px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:5px;cursor:pointer;vertical-align:middle" onclick="delServizio(${si},'${uid}')">🗑 Elimina servizio</button>`:""}</div>`;
       {const _pr=problemiMese(ts.days,nd);if(_pr.length)h+=`<div style="margin:4px 14px 6px;padding:8px 12px;background:#FDECEC;border:1.5px solid #DC2626;border-radius:8px;font-size:13px;line-height:1.45;color:#7F1D1D"><strong>⚠️ Orari da sistemare</strong> (finché restano, il lavoratore non può autorizzare il servizio né chiudere il mese): ${_pr.map(esc).join(" · ")}</div>`}   /* rev 25 */
-      h+=buildTable(ts.days,nd,y,m,true,{centesimi:true});
+      h+=buildTable(ts.days,nd,y,m,true,{centesimi:true,soloCompilati:!!as.soloComp});
       {const _cf=!!ts.workerConfirmed,_cd=ts.workerConfirmedAt?new Date(ts.workerConfirmedAt).toLocaleDateString("it-IT"):"";
        h+=`<div style="margin:0 14px 16px;padding:9px 14px;border-radius:8px;border:1px solid ${_cf?"#2E7D32":"#ccc"};background:${_cf?"#EAF7EC":"#f7f7f5"};font-size:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">`;
        if(_cf){h+=`<span style="font-weight:800;color:#2E7D32">✔ Autorizzato e chiuso dal lavoratore${_cd?" il "+_cd:""}</span><span style="color:#555;font-size:12px">· ha confermato di aver inserito tutto (ferie e permessi compresi)</span>${ts.completamento==="si"?`<span style="font-size:12.5px;font-weight:700;color:#1f4e82">· Chiede ferie/permessi a completamento</span>`:ts.completamento==="no"?`<span style="font-size:12.5px;font-weight:700;color:#1f4e82">· Lascia così</span>`:""}<button onclick="adminReopenMonth('${uid}',${si})" style="margin-left:auto;padding:6px 12px;border-radius:8px;border:1.5px solid #9C5B12;background:#fff;color:#9C5B12;font-weight:800;font-size:12px;cursor:pointer">↩ Riapri (admin)</button>`;}

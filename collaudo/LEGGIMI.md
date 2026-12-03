@@ -109,3 +109,9 @@ Regole Firestore: vedi `../regole-firestore/audit-regole.mjs` (casi in più dell
 `fo-rev29.cjs` (confronto con la rev 28 in `/fo28/`: si costruisce con `localizza.py` dalla rev 28): dipendente che ha autorizzato tutti i
 servizi senza rispondere sul completamento → 🟡 «manca la risposta sul completamento»; esterno, mesi prima di novembre 2026, risposta data,
 mese chiuso e mese bloccato restano 🟢. **23/0**.
+
+## Rev 30 (03/12/2026, vista ridotta dell'admin: solo i giorni compilati)
+
+`fo-rev30.cjs` (confronto con la rev 29 in `/fo29/`: si costruisce con `localizza.py` dalla rev 29): pulsante «🔍 Solo i giorni compilati» nella linguetta «Per mese» della
+scheda dell'operatore; righe mostrate solo per i giorni con dati, totali invariati, nota sotto la tabella, scelta ricordata (`fo_soloComp`), cambio mese,
+ricaricamento, lavoratore col foglio intero, 1280 e 390px, 0 scritture, 0 errori. **23/0**.
