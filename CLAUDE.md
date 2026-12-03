@@ -102,7 +102,7 @@ c'è solo una scorciatoia per aprirla.
   `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev18` 41 · `rev19` 41 · `rev22` 10 · `rev23` 6 · `rev24` 16 · `rev25` 27 · `fo-audit-b` 22 · `fo-audit-a` 26 ·
   `fo-audit-tour` 104. ⚠️ **Attese aggiornate, non aggirate** (invecchiate col 1° dicembre, non per la rev 26): `fo-a03` C02 legge il mese di oggi;
   `fo-a05` gira con la data del 19/11/2026 (opzione nuova `oggi` di `apri` in `fo-a00`), perché dal 1/12 il riquadro della chiusura di novembre copre la pagina.
-  Prima: **rev 25 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («1 Nu\*»)** (comprende la rev 24; prima su `main` la rev 23 · 29nov26, approvata il 29/11/2026: «Nu\*»; prima la rev 22, «Nu\* main»; prima la rev 21). ⚠️ **Le regole `regole-firestore/regole-29nov26.rules` restano DA PUBBLICARE in console** (le pubblica Christian). ➕ **03/12/2026**: `regole-firestore/regole-03dic26.rules` = le 29nov26 **più** la collection `anagrafiche` del Foglio anagrafiche (solo l'amministrazione legge e scrive); prove `test-anagrafiche.mjs` 12/0 e `test-regole.mjs` 60/60. **Pubblicare questa al posto della 29nov26.**
+  Prima: **rev 25 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («1 Nu\*»)** (comprende la rev 24; prima su `main` la rev 23 · 29nov26, approvata il 29/11/2026: «Nu\*»; prima la rev 22, «Nu\* main»; prima la rev 21). ✅ **PUBBLICATE il 03/12/2026**: Christian ha incollato in console `regole-firestore/regole-03dic26.rules` (= le 29nov26 + `anagrafiche`), su sua conferma in chat («regole pubblicate»); ⚠️ il testo in console **non** è stato riletto da Claude. Prove `test-anagrafiche.mjs` 12/0 e `test-regole.mjs` 60/60 sull'emulatore. Da qui valgono **anche** le correzioni G1/G2 della rev 25 (nome al primo accesso, mesi chiusi o bloccati intoccabili dal database).
   ✅ **rev 25 (29/11/2026, su `main` dal 29/11/2026: «1 Nu\*»; risposte di Christian all'audit: «B1 non è gravissimo però va risolto. B2 motivo sia obbligatorio. C io voglio
   risultati per admin in centesimi. D verifica eventuali sistemazioni. E correggi se possibile. F correggere se possibile. G1 sistema.
   G2 sistema. K ok tuoi miglioramenti»)**. Nessun calcolo delle ore cambia (`calcOrd`/`calcInd` identiche).
@@ -138,8 +138,8 @@ c'è solo una scorciatoia per aprirla.
   ⚠️ **Diciture nuove, scritte da Claude**: gli avvisi dei punti 1, 6, 7, il riquadro dell'admin, il segnaposto della ricerca.
   **Provato**: `collaudo/fo-rev25.cjs` **27/0** (confronto con la rev 24 in `/fo24/`); regole: `test-regole.mjs` **60/60** su
   `regole-29nov26.rules` (e ancora 60/60 su quelle pubblicate: N3 ora scrive un mese non bloccato) e `audit-regole.mjs` **19 casi su 19
-  come atteso**. ⚠️ **Le regole NON sono pubblicate**: finché Christian non le incolla in console, valgono quelle di prima (il nome non si
-  salva, i mesi chiusi restano scrivibili dal database). ⚠️ Non verificato con Firebase vero né su un telefono vero.
+  come atteso**. ✅ **Le regole sono pubblicate dal 03/12/2026** (dentro `regole-03dic26.rules`): il nome al primo accesso si salva e i mesi
+  chiusi o bloccati non sono più scrivibili dall'operatore nemmeno dal database. ⚠️ Non verificato con Firebase vero né su un telefono vero.
   🔎 **rev 24 (29/11/2026, audit integrale chiesto da Christian: «AUDIT INTEGRALE E COLLAUDO MANIACALE DELLA WEBAPP FOGLI ORE»)**: tre
   correzioni tecniche, nessun dato, calcolo, regola o dicitura di Christian toccati.
   1. **Anno civile / Anno scolastico dell'admin**: a 360-390px la pagina scorreva di lato (405px). La tabella sta ora in un riquadro che
