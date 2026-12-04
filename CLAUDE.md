@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 33 · 04dic26 — sul ramo di lavoro, IN ANTEPRIMA (da approvare)** (su `main` la rev 32).
+  **Attuale: rev 33 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* per tutto»)** (prima su `main` la rev 32).
   🔵 **rev 33 (04/12/2026, Christian: «Usiamo ral 5005 in luogo del marroncino delle schede operatori light»)**: nelle schermate degli operatori
   light (pagina dell'editor con la sua tabella, il modulo «Aggiungi operatore light» e la «🔎 Query»; i pulsanti «🗂️ VAI A OPERATORI LIGHT DI CUI TI
   OCCUPI» in home e in testata; la linguetta «⚡ Operatori light» dell'admin) il marroncino diventa **blu RAL 5005 `#154889`**: `#B87333` → `#154889`,
