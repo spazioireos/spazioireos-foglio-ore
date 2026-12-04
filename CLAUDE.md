@@ -43,7 +43,10 @@ c'è solo una scorciatoia per aprirla.
   sotto il suo mese; «—» se nessuna scheda ha ore quel mese; con «Mostra ore saltate» una riga rosa col totale delle saltate. Si aggiorna quando
   l'admin corregge un'ora. Con una scheda sola non compare (scelta di Claude: sarebbe uguale alla scheda). Solo lettura. ⚠️ Dicitura nuova, scritta
   da Claude: il titolo del riquadro.
-  **Provato**: `collaudo/fo-rev33.cjs` **20/0** (confronto con la rev 32 in `/fo32/`; 0 colori marroncini nelle schermate light a 1280 e 390px,
+  ➕ **Stessa rev 33** (Christian: «Le ore light abbiano la virgola e due decimali»): nelle caselle delle ore light (e delle ore saltate) dell'editor
+  e dell'admin i numeri si mostrano con la virgola e due decimali («2,50», «12,75»; funzione `lightTxt`, accanto a `parseLightVal`); dopo aver scritto
+  «1,5» la casella dell'editor mostra «1,50». Il dato salvato è lo stesso numero (1.5). Entrare e uscire da una casella senza cambiarla non chiede niente.
+  **Provato**: `collaudo/fo-rev33.cjs` **26/0** (batteria sulla rev 33 a zero falliti: `fo-a01`…`a07`, `fo-rev25`…`rev32`, `vfa-unit`, `vfa-e2e`, `fo-audit-a/b/tour`) (confronto con la rev 32 in `/fo32/`; 0 colori marroncini nelle schermate light a 1280 e 390px,
   foglio del lavoratore identico; totali per mese 4,00 · 5,00 · 0,75 allineati alle colonne a 1280 e 390px, saltate, aggiornamento dopo una correzione).
   Prima: **rev 32 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 31).
   🔎 **rev 32 (04/12/2026, Christian: «negli operatori light consenti di leggere meglio le ore mensili: ingrandisci font, grassettalo ed inoltre

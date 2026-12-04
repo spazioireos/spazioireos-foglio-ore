@@ -62,6 +62,24 @@ async function adminLight(t) { const p = t.page; await p.evaluate(() => { as.vie
       c('C12', 'cambiando un\'ora di una scheda il totale del mese si aggiorna', 'Ott 3 + 4 = 7,00', v, v === '7,00'); }
     if (process.env.SCATTI) await pa.locator('.al-totmese').first().screenshot({ path: process.env.SCATTI + '/r33-totmese' + Lw + '.png' });
     errori = errori.concat(await H.fine(a)); }
+  /* ore light con la virgola e due decimali (editor e admin) */
+  { const t = await apri(browser, H.URL, ED, 'virg'); const p = t.page; await p.evaluate(() => { ws.view = 'light'; return renderWorker(); }); await p.waitForSelector('input[data-row]');
+    const v = await p.evaluate(() => [...document.querySelectorAll('input[data-row="L1"]')].map(e => e.value).filter(Boolean));
+    c('C13', 'editor: le ore si leggono con la virgola e due decimali', '2,50 · 3,00 · 4,00', v.join(' · '), v.join(' · ') === '2,50 · 3,00 · 4,00');
+    const w0 = (await H.dump(t))['lightsheets/L1'].hours; t.dialoghi.length = 0;
+    const c0 = p.locator('input[data-row="L1"]').nth(0); await c0.click(); await c0.evaluate(e => e.blur()); await p.waitForTimeout(700);
+    const w1 = (await H.dump(t))['lightsheets/L1'].hours;
+    c('C14', 'entrando e uscendo da «2,50» senza cambiare niente: nessuna domanda, valore identico', 'nessun dialogo, hours uguali', t.dialoghi.length + ' ' + JSON.stringify(w1), t.dialoghi.length === 0 && JSON.stringify(w0) === JSON.stringify(w1));
+    const c4 = p.locator('input[data-row="L1"]').nth(5); await c4.click(); await c4.fill('1,5'); await c4.evaluate(e => e.blur()); await p.waitForTimeout(800);
+    const db = (await H.dump(t))['lightsheets/L1'].hours[2027];
+    c('C15', 'scrivendo «1,5» si salva 1.5 e la casella mostra «1,50»', 'db 1.5, casella 1,50', JSON.stringify(db) + ' casella=' + await c4.inputValue(), db[1] === 1.5 && (await c4.inputValue()) === '1,50');
+    const st = await p.evaluate(() => [...document.querySelectorAll('input[data-row]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.value));
+    c('C16', 'nessun numero tagliato nelle caselle', '0', st.join(','), st.length === 0);
+    errori = errori.concat(await H.fine(t)); }
+  for (const Lw of [1280, 390]) { const a = await apri(browser, H.URL, ADM, 'virga' + Lw, Lw); await adminLight(a);
+    const v = await a.page.evaluate(() => { const ins = [...document.querySelectorAll('input')].filter(e => /adminEditLightHour/.test(e.getAttribute('onblur') || '')); return { val: ins.map(e => e.value).filter(Boolean), stretti: ins.filter(e => e.scrollWidth > e.clientWidth + 1).length }; });
+    c('C17-' + Lw, Lw + 'px: admin: ore light con la virgola e due decimali, nessuna tagliata', 'es. 2,50 · 3,00 · 1,50 · 2,00 · 0,75 · 6,00', JSON.stringify(v), v.val.includes('2,50') && v.val.includes('0,75') && v.val.every(x => /^\d+,\d\d$/.test(x)) && v.stretti === 0);
+    errori = errori.concat(await H.fine(a)); }
   /* il resto dell'app NON cambia: foglio del lavoratore identico alla rev 32 */
   const fogl = async url => { const t = await apri(browser, url, W, 'w' + url.length); await H.apriFoglio(t, 2026, 11, 0); const k = await colori(t.page, '#app-main'); errori = errori.concat(await H.fine(t)); return k; };
   const f32 = await fogl(U32), f33 = await fogl(H.URL);

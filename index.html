@@ -1796,7 +1796,7 @@ async function renderLightEditor(){
       const civ=sy+sc.ay;const yData=hours[civ]||{};
       const val=yData[sc.ci]!==undefined?yData[sc.ci]:"";
       if(typeof val==="number"){rowTot+=val;personTot+=val;}
-      h+=`<td style="padding:2px"><input value="${val}" data-had="${val!==""?"1":"0"}" data-row="${op.id}" data-person="${pKey}" onfocus="this.setAttribute('data-orig',this.value);this.select()" oninput="recalcLightRow('${op.id}');recalcLightPerson('${pKey}')" onblur="saveLightHour('${op.id}',${civ},${sc.ci},this.value,this)" style="width:62px;font-size:20px;font-weight:800;padding:7px 2px;text-align:center;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
+      h+=`<td style="padding:2px"><input value="${lightTxt(val)}" data-had="${val!==""?"1":"0"}" data-row="${op.id}" data-person="${pKey}" onfocus="this.setAttribute('data-orig',this.value);this.select()" oninput="recalcLightRow('${op.id}');recalcLightPerson('${pKey}')" onblur="saveLightHour('${op.id}',${civ},${sc.ci},this.value,this)" style="width:62px;font-size:20px;font-weight:800;padding:7px 2px;text-align:center;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
     });
     h+=`<td id="ltot-${op.id}" style="padding:6px 5px;background:#FFFBE6;font-weight:800;text-align:center;color:#7B6A00;font-size:13px">${fmtDec(rowTot)||"0"}</td>`;
     h+=`</tr>`;
@@ -1810,7 +1810,7 @@ async function renderLightEditor(){
         const civ=sy+sc.ay;const ySkip=(skip[civ]||{});
         const sval=ySkip[sc.ci]!==undefined?ySkip[sc.ci]:"";
         if(typeof sval==="number")skipTot+=sval;
-        h+=`<td style="padding:2px;background:#FFF5F5"><input value="${sval}" data-had="${sval!==""?"1":"0"}" onfocus="this.setAttribute('data-orig',this.value)" onblur="saveLightSkip('${op.id}',${civ},${sc.ci},this.value,this)" style="width:44px;font-size:12px;padding:5px 2px;text-align:center;background:#FFFDE7;border:1.5px solid #F3B0B0;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
+        h+=`<td style="padding:2px;background:#FFF5F5"><input value="${lightTxt(sval)}" data-had="${sval!==""?"1":"0"}" onfocus="this.setAttribute('data-orig',this.value)" onblur="saveLightSkip('${op.id}',${civ},${sc.ci},this.value,this)" style="width:44px;font-size:12px;padding:5px 2px;text-align:center;background:#FFFDE7;border:1.5px solid #F3B0B0;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
       });
       h+=`<td style="padding:4px 5px;background:#FFEAEA;font-weight:700;text-align:center;color:#A32D2D;font-size:12px">${fmtDec(skipTot)||"0"}</td>`;
       h+=`</tr>`;
@@ -1972,6 +1972,8 @@ window.delLightOp=async function(opId,nome){
 /* rev 21 (21/11/2026, collaudo D18): un errore di rete arriva all'operatore in italiano, con la
    frase della rev 14, invece del testo tecnico inglese di Firebase. */
 function erroreRete(e){return !!e&&(e.code==="unavailable"||/offline|network|unavailable|failed to fetch/i.test(String(e.message||"")))}
+/* rev 33 (04/12/2026, Christian: «Le ore light abbiano la virgola e due decimali»): come si mostrano nelle caselle (2,50 · 12,75). */
+function lightTxt(v){return typeof v==="number"?R2(v).toFixed(2).replace(".",","):(v==null?"":String(v))}
 function parseLightVal(v){
   v=(v||"").trim().replace(",",".");
   if(v==="")return null;
@@ -2000,6 +2002,7 @@ window.saveLightHour=async function(opId,y,ci,v,el){
     if(val===null)delete hours[y][ci];else hours[y][ci]=val;
     await db.collection("lightsheets").doc(opId).update({hours:hours});
     {const _o=(ls._ops||[]).find(function(x){return x.id===opId});if(_o){_o.hours=hours;if(ls.qOpen)renderLightQuery()}}/* rev 32: la query segue */
+    if(el&&val!==null)el.value=lightTxt(val);/* rev 33: virgola e due decimali anche dopo aver scritto */
   }catch(e){console.error(e);alert(erroreRete(e)?"\u26a0\ufe0f Ore NON salvate. Non c'\u00e8 collegamento: riprova quando torna la linea.":"Errore salvataggio: "+e.message)}/* rev 21 */
 };
 window.saveLightSkip=async function(opId,y,ci,v,el){
@@ -2019,6 +2022,7 @@ window.saveLightSkip=async function(opId,y,ci,v,el){
     if(val===null)delete skip[y][ci];else skip[y][ci]=val;
     await db.collection("lightsheets").doc(opId).update({skip:skip});
     {const _o=(ls._ops||[]).find(function(x){return x.id===opId});if(_o){_o.skip=skip;if(ls.qOpen)renderLightQuery()}}/* rev 32: la query segue */
+    if(el&&val!==null)el.value=lightTxt(val);/* rev 33: virgola e due decimali anche dopo aver scritto */
   }catch(e){console.error(e);alert(erroreRete(e)?"\u26a0\ufe0f Ore NON salvate. Non c'\u00e8 collegamento: riprova quando torna la linea.":"Errore salvataggio: "+e.message)}/* rev 21 */
 };
 
@@ -4419,14 +4423,14 @@ async function renderAdminLight(){
       h+=`</tr><tr>`;
       for(let ci=fromI;ci<toI;ci++){
         const val=yData[ci]!==undefined?yData[ci]:"";
-        h+=`<td style="padding:1px"><input value="${val}" onblur="adminEditLightHour('${op.id}',${y},${ci},this.value)" style="width:100%;font-size:16px;font-weight:800;padding:6px 1px;text-align:center;background:#FFFDE7;border:2px solid #f59e0b;border-radius:3px;box-sizing:border-box"></td>`;
+        h+=`<td style="padding:1px"><input value="${lightTxt(val)}" onblur="adminEditLightHour('${op.id}',${y},${ci},this.value)" style="width:100%;font-size:16px;font-weight:800;padding:6px 1px;text-align:center;background:#FFFDE7;border:2px solid #f59e0b;border-radius:3px;box-sizing:border-box"></td>`;
       }
       h+=`</tr>`;
       if(as.lightShowSkip){
         h+=`<tr>`;
         for(let ci=fromI;ci<toI;ci++){
           const sval=ySkip[ci]!==undefined?ySkip[ci]:"";
-          h+=`<td style="padding:1px"><input value="${sval}" onblur="adminEditLightSkip('${op.id}',${y},${ci},this.value)" title="ore saltate" style="width:100%;font-size:10px;padding:3px 1px;text-align:center;background:#FFFDE7;border:1px solid #F3B0B0;border-radius:3px;box-sizing:border-box"></td>`;
+          h+=`<td style="padding:1px"><input value="${lightTxt(sval)}" onblur="adminEditLightSkip('${op.id}',${y},${ci},this.value)" title="ore saltate" style="width:100%;font-size:10px;padding:3px 1px;text-align:center;background:#FFFDE7;border:1px solid #F3B0B0;border-radius:3px;box-sizing:border-box"></td>`;
         }
         h+=`</tr>`;
       }
