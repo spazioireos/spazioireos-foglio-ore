@@ -35,7 +35,7 @@ c'è solo una scorciatoia per aprirla.
   rosse, LETTURA blu) potevano coprire il pulsante in fondo alla pagina (per esempio «✅ Autorizzo e chiudo il mese»). Ora `bandeImpila()` mette
   in fondo al `body` uno spazio alto quanto le bande accese (+8px, `paddingBottom`); bande spente o chiuse con la ✕ → spazio tolto. Testi, colori
   e posizione delle bande identici. **Provato**: `collaudo/fo-rev31.cjs` **15/0** (confronto con la rev 30 in `/fo30/`: a 390px il pulsante restava
-  sotto le bande; foglio e foglio unico a 1280 e 390px, banda blu, ✕, 0 errori). Nessuna dicitura nuova.
+  sotto le bande; foglio e foglio unico a 1280 e 390px, banda blu, ✕, 0 errori). Nessuna dicitura nuova. Batteria sulla rev 31: 24 script, **617/617** (`fo-a01`…`a07`, `fo-rev18…31`, `fo-audit-a/b/tour`, `vfa-unit`, `vfa-e2e`).
   Prima: **rev 30 · 03dic26 — approvata da Christian e portata su `main` il 03/12/2026 («Nu\*»)** (prima su `main` la rev 29).
   🔍 **rev 30 (03/12/2026, Christian: «Come admin di Fogli ore, quando apro il mese di una persona, posso vedere, del suo o dei suoi ts solo le righe
   (giorni) compilati? … riduzione uso lettura personale»; su `main` dal 03/12/2026: «Nu\*»)**: nella scheda dell'operatore, linguetta «Per mese», sotto anno e mese il pulsante
