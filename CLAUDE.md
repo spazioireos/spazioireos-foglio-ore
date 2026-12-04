@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 31 · 04dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 30).
+  **Attuale: rev 31 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 30).
   📏 **rev 31 (04/12/2026, Christian sul rilievo (i) dell'audit: «cerca di togliere il disguido»)**: le bande fisse in basso (ORE e ASSENZA
   rosse, LETTURA blu) potevano coprire il pulsante in fondo alla pagina (per esempio «✅ Autorizzo e chiudo il mese»). Ora `bandeImpila()` mette
   in fondo al `body` uno spazio alto quanto le bande accese (+8px, `paddingBottom`); bande spente o chiuse con la ✕ → spazio tolto. Testi, colori
