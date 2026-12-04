@@ -30,7 +30,13 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 30 · 03dic26 — approvata da Christian e portata su `main` il 03/12/2026 («Nu\*»)** (prima su `main` la rev 29).
+  **Attuale: rev 31 · 04dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 30).
+  📏 **rev 31 (04/12/2026, Christian sul rilievo (i) dell'audit: «cerca di togliere il disguido»)**: le bande fisse in basso (ORE e ASSENZA
+  rosse, LETTURA blu) potevano coprire il pulsante in fondo alla pagina (per esempio «✅ Autorizzo e chiudo il mese»). Ora `bandeImpila()` mette
+  in fondo al `body` uno spazio alto quanto le bande accese (+8px, `paddingBottom`); bande spente o chiuse con la ✕ → spazio tolto. Testi, colori
+  e posizione delle bande identici. **Provato**: `collaudo/fo-rev31.cjs` **15/0** (confronto con la rev 30 in `/fo30/`: a 390px il pulsante restava
+  sotto le bande; foglio e foglio unico a 1280 e 390px, banda blu, ✕, 0 errori). Nessuna dicitura nuova.
+  Prima: **rev 30 · 03dic26 — approvata da Christian e portata su `main` il 03/12/2026 («Nu\*»)** (prima su `main` la rev 29).
   🔍 **rev 30 (03/12/2026, Christian: «Come admin di Fogli ore, quando apro il mese di una persona, posso vedere, del suo o dei suoi ts solo le righe
   (giorni) compilati? … riduzione uso lettura personale»; su `main` dal 03/12/2026: «Nu\*»)**: nella scheda dell'operatore, linguetta «Per mese», sotto anno e mese il pulsante
   **«🔍 Solo i giorni compilati»** (acceso diventa blu, «📅 Mostra tutti i giorni»): le tabelle di ogni servizio mostrano solo i giorni con orari, assenza,
@@ -164,7 +170,7 @@ c'è solo una scorciatoia per aprirla.
   (e) nessuna ricerca nell'elenco operatori (35 operatori = 3 schermate da scorrere); (f) sul telefono il foglio del mese parte a ~1000px
   (due riquadri di istruzioni) e la tabella è larga 906px; (g) molti pulsanti fuori dalle tabelle sono alti 23-31px; (h) le regole lasciano
   all'operatore scrivere da disattivato, nei mesi bloccati, riaprirsi il mese chiuso e **cancellare** i propri fogli (limiti già
-  dichiarati: l'app impone, il database no; la cancellazione non era scritta); (i) la banda rossa fissa può coprire il pulsante in fondo.
+  dichiarati: l'app impone, il database no; la cancellazione non era scritta); (i) la banda rossa fissa può coprire il pulsante in fondo (✅ chiuso dalla rev 31).
   📅 **rev 23 (29/11/2026, Christian: «Il 4 ottobre e' festivo solo dal 2026, memorizza»; su `main` dal 29/11/2026: «Nu\*»)**: il 4 ottobre
   (San Francesco) è festivo **solo dal 2026**: tolto da `FIXED_HOLIDAYS` e messo in `isHoliday` con `y>=2026`. Negli anni prima il 4/10 è un giorno
   normale (compilabile, non rosso). Nessun altro giorno cambia. Sui dati veri nessun foglio del 2025 cade su quel giorno. **Provato**:

@@ -519,7 +519,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 30 · 03dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 31 · 04dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -539,7 +539,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 30 \u00b7 03dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 31 \u00b7 04dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -999,6 +999,11 @@ function bandeImpila(){
     const hAss=alt("banda-ass");
     const b=document.getElementById("banda-lett");
     if(b)b.style.bottom=(hSalv+hAss)+"px";
+    /* rev 31 (04/12/2026, Christian: «cerca di togliere il disguido»): le bande sono fisse in basso e potevano coprire
+       il pulsante in fondo alla pagina. Ora in fondo alla pagina si lascia uno spazio alto quanto le bande accese
+       (+8px), cosi' scorrendo fino in fondo si vede e si tocca tutto; spente le bande, lo spazio sparisce. */
+    const hTot=hSalv+hAss+alt("banda-lett");
+    document.body.style.paddingBottom=hTot>0?(hTot+8)+"px":"";
   }catch(e){}
 }
 try{ window.addEventListener("resize",bandeImpila); }catch(e){}
