@@ -519,7 +519,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 32 · 04dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 33 · 04dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -539,7 +539,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 32 \u00b7 04dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 33 \u00b7 04dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -1323,7 +1323,7 @@ async function renderHomeOperatore(){
     h+=`<div style="padding:0 16px 10px"><button onclick="renderEditorVisualizza()" style="width:100%;padding:16px 28px;font-size:17px;font-weight:800;background:#2C6B91;color:#fff;border:none;border-radius:12px;cursor:pointer">👁️ OPERATORI CHE VISUALIZZO</button></div>`;
   }
   if(isEditor){
-    h+=`<div style="padding:0 16px 16px"><button onclick="ws.view='light';renderWorker()" style="width:100%;padding:16px 28px;font-size:17px;font-weight:800;background:#B87333;color:#fff;border:none;border-radius:12px;cursor:pointer;box-shadow:0 3px 10px rgba(184,115,51,.3)">🗂️ VAI A OPERATORI LIGHT DI CUI TI OCCUPI</button></div>`;
+    h+=`<div style="padding:0 16px 16px"><button onclick="ws.view='light';renderWorker()" style="width:100%;padding:16px 28px;font-size:17px;font-weight:800;background:#154889;color:#fff;border:none;border-radius:12px;cursor:pointer;box-shadow:0 3px 10px rgba(21,72,137,.3)">🗂️ VAI A OPERATORI LIGHT DI CUI TI OCCUPI</button></div>`;
   }
   $("app-main").innerHTML=h;
 }
@@ -1592,13 +1592,13 @@ function lqDettLab(r,per){const op=r.op;const parti=[];if(per!=="persona")parti.
 function lqTabella(q,res){
   const IF="'Inter','Segoe UI',sans-serif";
   if(!res.n)return `<div style="padding:10px;font-size:13px;color:var(--txt2)">Nessun operatore light corrisponde a questi filtri.</div>`;
-  const th="padding:6px 4px;border:1px solid #D8C7A8;text-align:center;font-size:13px";
-  let h=`<div style="overflow-x:auto"><table class="lq-tbl" style="border-collapse:collapse;font-family:${IF};min-width:100%"><thead><tr><th style="${th};text-align:left;background:#B87333;color:#fff;min-width:150px">${esc(lqPerLab(q.per))}</th>`;
-  res.cols.forEach(function(c){h+=`<th style="${th};background:#C6A664;color:#4A3310;min-width:52px">${esc(c.lab)}</th>`});
+  const th="padding:6px 4px;border:1px solid #B5C9E3;text-align:center;font-size:13px";
+  let h=`<div style="overflow-x:auto"><table class="lq-tbl" style="border-collapse:collapse;font-family:${IF};min-width:100%"><thead><tr><th style="${th};text-align:left;background:#154889;color:#fff;min-width:150px">${esc(lqPerLab(q.per))}</th>`;
+  res.cols.forEach(function(c){h+=`<th style="${th};background:#C9DAF0;color:#0E3460;min-width:52px">${esc(c.lab)}</th>`});
   h+=`<th style="${th};background:#E5BE01;color:#3A2E00">TOT</th>`+(q.salt?`<th style="${th};background:#FFEAEA;color:#A32D2D">Saltate</th>`:"")+`</tr></thead><tbody>`;
-  const td="padding:5px 4px;border:1px solid #E6DAC4;text-align:center;font-size:14px";
+  const td="padding:5px 4px;border:1px solid #D3E0F0;text-align:center;font-size:14px";
   res.groups.forEach(function(G){
-    h+=`<tr style="background:#F7F0E2"><td style="${td};text-align:left;font-weight:800;color:#5A3E1B">${esc(G.nome)}</td>`;
+    h+=`<tr style="background:#EAF1F9"><td style="${td};text-align:left;font-weight:800;color:#0E3460">${esc(G.nome)}</td>`;
     G.v.forEach(function(v){h+=`<td style="${td};font-weight:800">${v?fmtDec(v):"—"}</td>`});
     h+=`<td style="${td};font-weight:800;background:#FFF7D6">${fmtDec(G.t)||"0"}</td>`+(q.salt?`<td style="${td};color:#A32D2D;font-weight:700">${fmtDec(G.s)||"0"}</td>`:"")+`</tr>`;
     if(q.dett)G.righe.forEach(function(r){
@@ -1617,9 +1617,9 @@ function lqBox(){
   if(!ls.q)ls.q=lqDef();
   const q=ls.q,ops=ls._ops||[];
   const sel="width:auto;display:inline-block;font-size:14px;padding:7px 8px;border:2px solid #f59e0b;border-radius:6px;background:#FFFDE7;font-family:"+IF;
-  let h=`<div style="margin:10px 8px;padding:10px 12px;border:2px solid #B87333;border-radius:10px;background:#FFFCF5;font-family:${IF}">`;
-  h+=`<div style="font-size:16px;font-weight:900;color:#8A531F;margin-bottom:4px">🔎 Query sulle ore degli operatori light</div>`;
-  h+=`<div style="font-size:13px;color:#5A3E1B;margin-bottom:8px">Scegli i filtri: il risultato si aggiorna da solo. Nessuna spunta in un filtro = tutti. Con <b>📌 Tieni questo risultato</b> lo metti da parte e puoi farne un'altra: le query tenute restano qui sotto, e Stampa A4 ed Excel le portano tutte.</div>`;
+  let h=`<div style="margin:10px 8px;padding:10px 12px;border:2px solid #154889;border-radius:10px;background:#F7FAFD;font-family:${IF}">`;
+  h+=`<div style="font-size:16px;font-weight:900;color:#0E3460;margin-bottom:4px">🔎 Query sulle ore degli operatori light</div>`;
+  h+=`<div style="font-size:13px;color:#0E3460;margin-bottom:8px">Scegli i filtri: il risultato si aggiorna da solo. Nessuna spunta in un filtro = tutti. Con <b>📌 Tieni questo risultato</b> lo metti da parte e puoi farne un'altra: le query tenute restano qui sotto, e Stampa A4 ed Excel le portano tutte.</div>`;
   /* periodo e raggruppamento */
   h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">`;
   h+=`<label style="display:inline-block;width:auto;margin:0;font-size:13px;font-weight:700">Anno:</label><select id="lq-tipo" style="${sel}" onchange="lqSet('tipo',this.value)"><option value="scol"${q.tipo==="scol"?" selected":""}>scolastico</option><option value="civ"${q.tipo==="civ"?" selected":""}>civile</option></select>`;
@@ -1643,20 +1643,20 @@ function lqBox(){
   LQ_CAMPI.forEach(function(c){
     const k=c[0];const vals=[];ops.forEach(function(op){const v=lqVal(op,k);if(vals.indexOf(v)<0)vals.push(v)});vals.sort();ls._lqVals[k]=vals;
     const n=(q.f[k]||[]).length;
-    h+=`<details data-lq="${k}"${ls._lqAperto===k?" open":""} ontoggle="if(this.open)ls._lqAperto='${k}';else if(ls._lqAperto==='${k}')ls._lqAperto=null" style="border:2px solid ${n?"#B87333":"#D8C7A8"};border-radius:8px;background:${n?"#F7F0E2":"#fff"};min-width:170px"><summary style="cursor:pointer;padding:7px 10px;font-size:13px;font-weight:800;color:#5A3E1B">${c[1]}: ${n?n+" scelt"+(n===1?"o":"i"):"tutti"}</summary><div style="padding:4px 10px 8px;max-height:220px;overflow:auto">`;
-    if(n)h+=`<button onclick="lqTutti('${k}')" style="margin:2px 0 6px;padding:5px 10px;font-size:13px;font-weight:700;background:#fff;color:#8A531F;border:1px solid #B87333;border-radius:5px;cursor:pointer">Tutti</button>`;
+    h+=`<details data-lq="${k}"${ls._lqAperto===k?" open":""} ontoggle="if(this.open)ls._lqAperto='${k}';else if(ls._lqAperto==='${k}')ls._lqAperto=null" style="border:2px solid ${n?"#154889":"#B5C9E3"};border-radius:8px;background:${n?"#EAF1F9":"#fff"};min-width:170px"><summary style="cursor:pointer;padding:7px 10px;font-size:13px;font-weight:800;color:#0E3460">${c[1]}: ${n?n+" scelt"+(n===1?"o":"i"):"tutti"}</summary><div style="padding:4px 10px 8px;max-height:220px;overflow:auto">`;
+    if(n)h+=`<button onclick="lqTutti('${k}')" style="margin:2px 0 6px;padding:5px 10px;font-size:13px;font-weight:700;background:#fff;color:#0E3460;border:1px solid #154889;border-radius:5px;cursor:pointer">Tutti</button>`;
     vals.forEach(function(v,i){h+=`<label style="display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;cursor:pointer"><input type="checkbox" data-lqk="${k}" value="${i}" ${(q.f[k]||[]).indexOf(v)>=0?"checked":""} onchange="lqSpunta('${k}',${i},this.checked)" style="width:18px;height:18px">${esc(v)}</label>`});
     h+=`</div></details>`;
   });
   h+=`</div>`;
   h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">`;
   h+=`<button onclick="lqTieni()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#1A6B3C;color:#fff;border:none;border-radius:6px;cursor:pointer">📌 Tieni questo risultato</button>`;
-  h+=`<button onclick="lqAzzera()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#fff;color:#8A531F;border:2px solid #B87333;border-radius:6px;cursor:pointer">↺ Azzera filtri</button>`;
-  h+=`<button onclick="lqStampa()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#8A531F;color:#fff;border:none;border-radius:6px;cursor:pointer">🖨️ Stampa A4</button>`;
-  h+=`<button onclick="lqExcel()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#B87333;color:#fff;border:none;border-radius:6px;cursor:pointer">📥 Excel</button>`;
+  h+=`<button onclick="lqAzzera()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#fff;color:#0E3460;border:2px solid #154889;border-radius:6px;cursor:pointer">↺ Azzera filtri</button>`;
+  h+=`<button onclick="lqStampa()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#0E3460;color:#fff;border:none;border-radius:6px;cursor:pointer">🖨️ Stampa A4</button>`;
+  h+=`<button onclick="lqExcel()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#154889;color:#fff;border:none;border-radius:6px;cursor:pointer">📥 Excel</button>`;
   h+=`</div>`;
   const res=lqCalc(q,ops);
-  h+=`<div id="lq-ris" style="border-top:2px dashed #D8C7A8;padding-top:8px"><div style="font-size:13px;font-weight:800;color:#5A3E1B;margin-bottom:4px">Risultato: ${res.n} rig${res.n===1?"a":"he"} — ${esc(lqDescr(q))}</div>`+lqTabella(q,res)+`</div>`;
+  h+=`<div id="lq-ris" style="border-top:2px dashed #B5C9E3;padding-top:8px"><div style="font-size:13px;font-weight:800;color:#0E3460;margin-bottom:4px">Risultato: ${res.n} rig${res.n===1?"a":"he"} — ${esc(lqDescr(q))}</div>`+lqTabella(q,res)+`</div>`;
   (ls.qPin||[]).forEach(function(pq,i){
     const pr=lqCalc(pq,ops);
     h+=`<div class="lq-pin" style="margin-top:10px;border-top:2px solid #1A6B3C;padding-top:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><span style="font-size:13px;font-weight:800;color:#1A6B3C">📌 Query ${i+1} tenuta: ${pr.n} rig${pr.n===1?"a":"he"} — ${esc(lqDescr(pq))}</span><button onclick="lqTogli(${i})" style="padding:5px 10px;font-size:13px;font-weight:700;background:#fff;color:#A32D2D;border:1px solid #A32D2D;border-radius:5px;cursor:pointer">✕ Togli</button></div>`+lqTabella(pq,pr)+`</div>`;
@@ -1680,7 +1680,7 @@ function lqNomeFile(desc,ext){const now=new Date();const MES=["gen","feb","mar",
 window.lqStampa=function(){
   const ops=ls._ops||[];let body="";
   lqTutte().forEach(function(x){const r=lqCalc(x.q,ops);body+="<h2>"+esc(x.tit)+" — "+r.n+" righe</h2><div class='d'>"+esc(lqDescr(x.q))+"</div>"+lqTabella(x.q,r)});
-  const css="@page{size:A4 landscape;margin:9mm}*{font-family:Calibri,Arial,sans-serif}body{margin:0;color:#111}h1{font-size:19px;margin:0 0 4px;color:#8A531F}h2{font-size:14px;margin:14px 0 2px;color:#5A3E1B}.d{font-size:11px;color:#444;margin-bottom:4px}table{width:100%;border-collapse:collapse}td,th{font-size:10px!important;padding:3px 2px!important}.ft{margin-top:10px;font-size:9px;color:#777}";
+  const css="@page{size:A4 landscape;margin:9mm}*{font-family:Calibri,Arial,sans-serif}body{margin:0;color:#111}h1{font-size:19px;margin:0 0 4px;color:#0E3460}h2{font-size:14px;margin:14px 0 2px;color:#0E3460}.d{font-size:11px;color:#444;margin-bottom:4px}table{width:100%;border-collapse:collapse}td,th{font-size:10px!important;padding:3px 2px!important}.ft{margin-top:10px;font-size:9px;color:#777}";
   const html="<!doctype html><html lang='it'><head><meta charset='utf-8'><title>Query ore light</title><style>"+css+"</style></head><body><h1>Query sulle ore degli operatori light</h1><div class='d'><b>Spazio Ireos</b> Soc. Coop. Sociale · Editor: <b>"+esc((CUD.name||"").toUpperCase())+"</b> · stampato il "+_todayIt()+"</div>"+body+"<div class='ft'>Spazio Ireos Soc. Coop. Sociale — documento interno</div></body></html>";
   const w=window.open("","_blank");if(!w){alert("Per stampare, abilita i popup per questo sito e riprova.");return}
   w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(function(){try{w.print()}catch(e){}},350);
@@ -1701,27 +1701,27 @@ async function renderLightEditor(){
   const uid=CU.uid;const sy=ls.schoolYear;
   const ops=await loadLightOps(uid);ls._ops=ops;/* rev 32: per la query */
   const IF="'Inter','Segoe UI',sans-serif";
-  let h=`<div class="topbar"><div><h1>🗂️ Operatori light</h1><div class="sub">${esc(CUD.name)} — Editor</div></div><div style="display:flex;gap:6px"><button class="btn-o btn-s" style="background:#F7F0E2;color:#8A531F;border:1px solid #D8C7A8" onclick="ws.view='home';renderWorker()">🏠 Home</button><button class="btn-o btn-s" onclick="esci()">Esci</button></div></div>`;
+  let h=`<div class="topbar"><div><h1>🗂️ Operatori light</h1><div class="sub">${esc(CUD.name)} — Editor</div></div><div style="display:flex;gap:6px"><button class="btn-o btn-s" style="background:#EAF1F9;color:#0E3460;border:1px solid #B5C9E3" onclick="ws.view='home';renderWorker()">🏠 Home</button><button class="btn-o btn-s" onclick="esci()">Esci</button></div></div>`;
   h+=`<div style="padding:14px 14px 0;font-family:${IF}">`+instrBox("Qui gestisci gli <b>operatori light</b>: persone che fanno poche ore e non hanno un loro accesso. Premi <b>➕ Aggiungi operatore light</b> per inserirne uno (nome, ruolo, se è pagato o volontario, e il <b>luogo del servizio</b>: comune e sede). Poi scrivi le <b>ore mese per mese</b> nella tabella, a quarti d'ora (0,25 · 0,50 · 0,75 o numeri interi). Puoi inserire la stessa persona più volte se insegna materie diverse.","led")+`</div>`;
   // Controls: solo Anno scolastico + traccia saltate
   h+=`<div style="padding:10px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--brd);background:var(--bg);font-family:${IF}">`;
-  h+=`<label style="font-size:15px;font-weight:800;color:#B87333">📅 Anno scolastico:</label>`;
-  h+=`<select style="font-size:16px;font-weight:800;padding:8px 14px;border:2px solid #B87333;border-radius:8px;color:#B87333;background:#F7F0E2;cursor:pointer;font-family:${IF}" onchange="ls.schoolYear=+this.value;renderLightEditor()">`;
+  h+=`<label style="font-size:15px;font-weight:800;color:#154889">📅 Anno scolastico:</label>`;
+  h+=`<select style="font-size:16px;font-weight:800;padding:8px 14px;border:2px solid #154889;border-radius:8px;color:#154889;background:#EAF1F9;cursor:pointer;font-family:${IF}" onchange="ls.schoolYear=+this.value;renderLightEditor()">`;
   for(let s=2024;s<=2034;s++)h+=`<option value="${s}"${s===sy?" selected":""}>${schoolYearLabel(s)}</option>`;
   h+=`</select>`;
   h+=`<label style="font-size:12px;font-weight:600;margin-left:8px;display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${ls.showSaltate?"checked":""} onchange="ls.showSaltate=this.checked;renderLightEditor()" style="width:16px;height:16px;cursor:pointer">Traccia ore saltate</label>`;
   if(ops.length){
     h+=`<div style="display:flex;gap:6px;align-items:center;margin-left:14px;flex-wrap:wrap">`;
-    h+=`<label style="font-size:12px;font-weight:700;color:#8A531F;font-family:${IF}">Riepilogo:</label>`;
-    h+=`<select id="led-exp-who" style="font-size:12px;padding:6px 8px;border:1.5px solid #B87333;border-radius:6px;background:#fff;font-family:${IF}"><option value="__ALL__">\u2014 Tutti gli operatori \u2014</option>`;
+    h+=`<label style="font-size:12px;font-weight:700;color:#0E3460;font-family:${IF}">Riepilogo:</label>`;
+    h+=`<select id="led-exp-who" style="font-size:12px;padding:6px 8px;border:1.5px solid #154889;border-radius:6px;background:#fff;font-family:${IF}"><option value="__ALL__">\u2014 Tutti gli operatori \u2014</option>`;
     const _seen={};ops.forEach(function(o){const pk=normNome(o.name||"");if(pk&&!_seen[pk]){_seen[pk]=1;h+=`<option value="${esc(pk)}">${esc(pk)}</option>`;}});
     h+=`</select>`;
-    h+=`<button onclick="printLightA4()" style="padding:8px 12px;font-size:12px;font-weight:800;background:#8A531F;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:${IF}">\uD83D\uDDA8\uFE0F Stampa A4</button>`;
-    h+=`<button onclick="exportLightExcel()" style="padding:8px 12px;font-size:12px;font-weight:800;background:#B87333;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:${IF}">\uD83D\uDCE5 Excel</button>`;
+    h+=`<button onclick="printLightA4()" style="padding:8px 12px;font-size:12px;font-weight:800;background:#0E3460;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:${IF}">\uD83D\uDDA8\uFE0F Stampa A4</button>`;
+    h+=`<button onclick="exportLightExcel()" style="padding:8px 12px;font-size:12px;font-weight:800;background:#154889;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:${IF}">\uD83D\uDCE5 Excel</button>`;
     h+=`<button id="led-qbtn" onclick="lqApri()" style="padding:8px 12px;font-size:13px;font-weight:800;background:#1A6B3C;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:${IF}">${ls.qOpen?"✕ Chiudi la query":"🔎 Query"}</button>`;/* rev 32 */
     h+=`</div>`;
   }
-  h+=`<button style="margin-left:auto;padding:10px 20px;font-size:14px;font-weight:800;background:#B87333;color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:${IF}" onclick="ls.addOpen=!ls.addOpen;ls.editId=null;ls._editData=null;ls.lockName=null;renderLightEditor()">${ls.addOpen?"✕ Chiudi":"➕ Aggiungi operatore light"}</button>`;
+  h+=`<button style="margin-left:auto;padding:10px 20px;font-size:14px;font-weight:800;background:#154889;color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:${IF}" onclick="ls.addOpen=!ls.addOpen;ls.editId=null;ls._editData=null;ls.lockName=null;renderLightEditor()">${ls.addOpen?"✕ Chiudi":"➕ Aggiungi operatore light"}</button>`;
   h+=`</div>`;
   // Add form
   if(ls.addOpen){
@@ -1733,8 +1733,8 @@ async function renderLightEditor(){
     const lockName=ls.lockName||null;
     if(lockName&&!ed){const parts=lockName.split(" ");edCog=parts.shift()||"";edNom=parts.join(" ");}
     const nameLocked=!!lockName&&!ed;
-    h+=`<div style="padding:14px;background:#F7F0E2;border-bottom:2px solid #D8C7A8;font-family:${IF}">`;
-    h+=`<h3 style="font-size:15px;margin:0 0 10px;color:#B87333">${ed?"✏️ Modifica operatore light":(nameLocked?"➕ Nuovo servizio o materia per "+esc(lockName):"Nuovo operatore light")}</h3>`;
+    h+=`<div style="padding:14px;background:#EAF1F9;border-bottom:2px solid #B5C9E3;font-family:${IF}">`;
+    h+=`<h3 style="font-size:15px;margin:0 0 10px;color:#154889">${ed?"✏️ Modifica operatore light":(nameLocked?"➕ Nuovo servizio o materia per "+esc(lockName):"Nuovo operatore light")}</h3>`;
     h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">`;
     h+=`<div style="flex:1;min-width:120px"><label style="font-size:11px;color:var(--txt2);font-weight:700;display:block;margin-bottom:2px">1° COGNOME *</label><input id="lo-cognome" value="${(ed||nameLocked)?esc(edCog):""}"${nameLocked?" readonly":""} placeholder="Es: ROSSI" style="width:100%;font-size:13px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase;font-family:${IF}"></div>`;
     h+=`<div style="flex:1;min-width:120px"><label style="font-size:11px;color:var(--txt2);font-weight:700;display:block;margin-bottom:2px">2° NOME *</label><input id="lo-nome" value="${(ed||nameLocked)?esc(edNom):""}"${nameLocked?" readonly":""} placeholder="Es: MARIO" style="width:100%;font-size:13px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase;font-family:${IF}"></div>`;
@@ -1747,7 +1747,7 @@ async function renderLightEditor(){
     h+=`<div style="flex:1;min-width:110px"><label style="font-size:11px;color:var(--txt2);font-weight:700;display:block;margin-bottom:2px">Materia (solo insegnanti)</label><input id="lo-materia" value="${ed?esc(ed.materia||""):""}" placeholder="Es: MUSICA" ${ed&&ed.ruolo==="Insegnante/Istruttore"?"":"disabled"} style="width:100%;font-size:13px;padding:7px 8px;background:${ed&&ed.ruolo==="Insegnante/Istruttore"?"#FFFDE7":"#EEE"};text-transform:uppercase;font-family:${IF}"></div>`;
     h+=`<div style="flex:1;min-width:120px"><label style="font-size:11px;color:var(--txt2);font-weight:700;display:block;margin-bottom:2px">Comune *</label><input id="lo-comune" value="${ed?esc(ed.comune||""):""}" placeholder="Es: MILANO" style="width:100%;font-size:13px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase;font-family:${IF}"></div>`;
     h+=`<div style="flex:1;min-width:140px"><label style="font-size:11px;color:var(--txt2);font-weight:700;display:block;margin-bottom:2px">Sede (via/piazza) *</label><input id="lo-sede" value="${ed?esc(ed.sede||""):""}" placeholder="Es: VIA ROMA 12" style="width:100%;font-size:13px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase;font-family:${IF}"></div>`;
-    h+=`<button style="padding:8px 18px;font-size:14px;font-weight:700;background:#B87333;color:#fff;border:none;border-radius:var(--rad);cursor:pointer;font-family:${IF}" onclick="${ed?"saveEditLightOp()":"addLightOp()"}">💾 ${ed?"Salva modifiche":"Salva"}</button>`;
+    h+=`<button style="padding:8px 18px;font-size:14px;font-weight:700;background:#154889;color:#fff;border:none;border-radius:var(--rad);cursor:pointer;font-family:${IF}" onclick="${ed?"saveEditLightOp()":"addLightOp()"}">💾 ${ed?"Salva modifiche":"Salva"}</button>`;
     h+=`</div></div>`;
   }
   h+=`<div id="led-query">${lqBox()}</div>`;/* rev 32 */
@@ -1757,15 +1757,15 @@ async function renderLightEditor(){
     $("app-main").innerHTML=h;return;
   }
   h+=`<div style="overflow-x:auto;padding:8px"><table style="border-collapse:collapse;font-size:13px;width:100%;font-family:${IF}"><thead><tr>`;
-  h+=`<th rowspan="2" style="padding:9px 8px;text-align:left;position:sticky;left:0;background:#B87333;color:#fff;min-width:120px;font-size:13px">Operatore</th>`;
-  h+=`<th rowspan="2" style="padding:9px 5px;background:#B87333;color:#fff;min-width:78px;font-size:11px">Ruolo</th>`;
-  h+=`<th rowspan="2" style="padding:9px 5px;background:#B87333;color:#fff;min-width:90px;font-size:11px">Comune / Sede</th>`;
-  h+=`<th colspan="${SCHOOL_COLS.length}" style="padding:7px 8px;background:#9C5F28;color:#fff;font-size:14px;font-weight:800;text-align:center;letter-spacing:.3px">ANNO SCOLASTICO ${sy} / ${sy+1}</th>`;
+  h+=`<th rowspan="2" style="padding:9px 8px;text-align:left;position:sticky;left:0;background:#154889;color:#fff;min-width:120px;font-size:13px">Operatore</th>`;
+  h+=`<th rowspan="2" style="padding:9px 5px;background:#154889;color:#fff;min-width:78px;font-size:11px">Ruolo</th>`;
+  h+=`<th rowspan="2" style="padding:9px 5px;background:#154889;color:#fff;min-width:90px;font-size:11px">Comune / Sede</th>`;
+  h+=`<th colspan="${SCHOOL_COLS.length}" style="padding:7px 8px;background:#0E3460;color:#fff;font-size:14px;font-weight:800;text-align:center;letter-spacing:.3px">ANNO SCOLASTICO ${sy} / ${sy+1}</th>`;
   h+=`<th rowspan="2" style="padding:9px 6px;background:#E5BE01;color:#3A2E00;min-width:50px;font-size:13px;font-weight:800">TOT</th>`;
   h+=`</tr><tr>`;
   SCHOOL_COLS.forEach(sc=>{
     const civ=sy+sc.ay;
-    h+=`<th style="padding:9px 4px;background:#C6A664;color:#4A3310;min-width:50px;font-size:19px;font-weight:800;text-align:center;line-height:1.05;border:1px solid #D8C7A8">${LIGHT_MONTHS[sc.ci]}<span style="font-size:11px;font-weight:700;color:#5A3E1B;display:block">${civ}</span></th>`;
+    h+=`<th style="padding:9px 4px;background:#C9DAF0;color:#0E3460;min-width:50px;font-size:19px;font-weight:800;text-align:center;line-height:1.05;border:1px solid #B5C9E3">${LIGHT_MONTHS[sc.ci]}<span style="font-size:11px;font-weight:700;color:#0E3460;display:block">${civ}</span></th>`;
   });
   h+=`</tr></thead><tbody>`;
   const NCOLS=SCHOOL_COLS.length+4; // nome + ruolo + comune + mesi + totale
@@ -1773,7 +1773,7 @@ async function renderLightEditor(){
   let curPerson=null,personTot=0,personKey="";
   function _closePersonTotal(){
     if(curPerson!==null){
-      h+=`<tr style="background:#FEF3C0"><td colspan="${NCOLS-1}" style="padding:8px 10px;text-align:right;font-weight:800;font-size:13px;color:#5A3E1B;position:sticky;left:0;background:#FEF3C0;border-top:3px solid #A52019;border-bottom:3px solid #A52019;border-left:3px solid #A52019">TOTALE ${esc(curPerson)}</td><td id="ptot-${personKey}" style="padding:8px 5px;background:#E5BE01;color:#3A2E00;font-weight:800;text-align:center;font-size:15px;border-top:3px solid #A52019;border-bottom:3px solid #A52019;border-right:3px solid #A52019">${fmtDec(personTot)||"0"}</td></tr>`;
+      h+=`<tr style="background:#FEF3C0"><td colspan="${NCOLS-1}" style="padding:8px 10px;text-align:right;font-weight:800;font-size:13px;color:#0E3460;position:sticky;left:0;background:#FEF3C0;border-top:3px solid #A52019;border-bottom:3px solid #A52019;border-left:3px solid #A52019">TOTALE ${esc(curPerson)}</td><td id="ptot-${personKey}" style="padding:8px 5px;background:#E5BE01;color:#3A2E00;font-weight:800;text-align:center;font-size:15px;border-top:3px solid #A52019;border-bottom:3px solid #A52019;border-right:3px solid #A52019">${fmtDec(personTot)||"0"}</td></tr>`;
     }
   }
   for(const op of ops){
@@ -1786,11 +1786,11 @@ async function renderLightEditor(){
       _closePersonTotal();
       // intestazione nuova persona, con pulsante "aggiungi servizio o materia"
       curPerson=pName;personTot=0;personKey=pKey;
-      h+=`<tr style="background:#B87333"><td colspan="${NCOLS}" style="padding:7px 10px;position:sticky;left:0;background:#B87333;color:#fff;font-weight:800;font-size:14px">👤 ${esc(pName)} <button onclick="addLightServizio('${escJ(pName)}')" style="margin-left:10px;padding:3px 10px;font-size:11px;font-weight:700;background:#fff;color:#8A531F;border:none;border-radius:5px;cursor:pointer">➕ aggiungi servizio o materia</button></td></tr>`;
+      h+=`<tr style="background:#154889"><td colspan="${NCOLS}" style="padding:7px 10px;position:sticky;left:0;background:#154889;color:#fff;font-weight:800;font-size:14px">👤 ${esc(pName)} <button onclick="addLightServizio('${escJ(pName)}')" style="margin-left:10px;padding:3px 10px;font-size:11px;font-weight:700;background:#fff;color:#0E3460;border:none;border-radius:5px;cursor:pointer">➕ aggiungi servizio o materia</button></td></tr>`;
     }
     h+=`<tr style="border-bottom:1px solid var(--brd)">`;
-    h+=`<td style="padding:7px 8px;position:sticky;left:0;background:#F7F0E2;font-weight:600;font-size:11px;line-height:1.15">${op.materia?`<div style="color:#8A531F;font-weight:700">${esc(op.materia)}</div>`:`<span style="color:var(--txt2)">(servizio)</span>`}<div style="margin-top:4px;display:flex;gap:4px"><button title="Modifica anagrafica" onclick="openEditLightOp('${op.id}')" style="padding:3px 8px;font-size:10px;font-weight:700;background:#F7F0E2;color:#8A531F;border:1px solid #B87333;border-radius:5px;cursor:pointer">✏️ Modifica</button><button title="Elimina servizio" onclick="delLightOp('${op.id}','${escJ(op.name||'')}')" style="padding:3px 8px;font-size:10px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:5px;cursor:pointer">🗑</button></div></td>`;
-    h+=`<td style="padding:6px 4px;font-size:10px;color:var(--txt2);line-height:1.2">${esc((op.ruolo||"").replace("Insegnante/Istruttore","Insegn.").replace("Impiegato","Impieg."))}<div style="color:${op.retrib==="Volontario"?"#B87333":"#8A531F"};font-weight:700">${esc((op.retrib||"").replace("Retribuito","Retrib.").replace("Volontario","Volont."))}</div></td>`;
+    h+=`<td style="padding:7px 8px;position:sticky;left:0;background:#EAF1F9;font-weight:600;font-size:11px;line-height:1.15">${op.materia?`<div style="color:#0E3460;font-weight:700">${esc(op.materia)}</div>`:`<span style="color:var(--txt2)">(servizio)</span>`}<div style="margin-top:4px;display:flex;gap:4px"><button title="Modifica anagrafica" onclick="openEditLightOp('${op.id}')" style="padding:3px 8px;font-size:10px;font-weight:700;background:#EAF1F9;color:#0E3460;border:1px solid #154889;border-radius:5px;cursor:pointer">✏️ Modifica</button><button title="Elimina servizio" onclick="delLightOp('${op.id}','${escJ(op.name||'')}')" style="padding:3px 8px;font-size:10px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:5px;cursor:pointer">🗑</button></div></td>`;
+    h+=`<td style="padding:6px 4px;font-size:10px;color:var(--txt2);line-height:1.2">${esc((op.ruolo||"").replace("Insegnante/Istruttore","Insegn.").replace("Impiegato","Impieg."))}<div style="color:${op.retrib==="Volontario"?"#154889":"#0E3460"};font-weight:700">${esc((op.retrib||"").replace("Retribuito","Retrib.").replace("Volontario","Volont."))}</div></td>`;
     h+=`<td style="padding:6px 5px;font-size:10px;color:#444;line-height:1.25">${esc(op.comune||"")}${op.sede?`<div style="color:var(--txt2)">${esc(op.sede)}</div>`:""}</td>`;
     SCHOOL_COLS.forEach(sc=>{
       const civ=sy+sc.ay;const yData=hours[civ]||{};
@@ -1818,7 +1818,7 @@ async function renderLightEditor(){
   }
   _closePersonTotal(); // totale dell'ultima persona
   h+=`</tbody></table></div>`;
-  h+=`<div style="padding:10px 16px;font-size:12px;color:var(--txt2);font-family:${IF}">💡Le ore si inseriscono a quarti d'ora: 0,25 · 0,50 · 0,75 o numeri interi. Le colonne <b style="color:#9C5F28">Set-Dic</b> appartengono all'anno civile ${sy}, <b style="color:#B87333">Gen-Ago</b> al ${sy+1}. Giugno diviso: <b>inv</b> (fino a circa il 15 giugno, scuola normale) · <b>est</b> (dopo circa il 15 giugno, scuola estiva).</div>`;
+  h+=`<div style="padding:10px 16px;font-size:12px;color:var(--txt2);font-family:${IF}">💡Le ore si inseriscono a quarti d'ora: 0,25 · 0,50 · 0,75 o numeri interi. Le colonne <b style="color:#0E3460">Set-Dic</b> appartengono all'anno civile ${sy}, <b style="color:#154889">Gen-Ago</b> al ${sy+1}. Giugno diviso: <b>inv</b> (fino a circa il 15 giugno, scuola normale) · <b>est</b> (dopo circa il 15 giugno, scuola estiva).</div>`;
   $("app-main").innerHTML=h;
 }
 // ===== Riepilogo ore light: helper + Stampa A4 + Export Excel (editor) =====
@@ -2082,7 +2082,7 @@ async function renderWorker(){
   }
   const hasMansione=!!mansione;
   const allReq=hasMansione&&!!sede&&!!dettagli&&!!comune;
-  let h=`<div class="topbar"><div><h1>Spazio Ireos</h1><div class="sub">${esc(CUD.name)}</div></div><div style="display:flex;gap:6px">${CUD.role==="editor"?`<button class="btn-o btn-s" style="background:#B87333;color:#fff;border:none;font-weight:800" onclick="ws.view='light';renderWorker()">🗂️ VAI A OPERATORI LIGHT DI CUI TI OCCUPI</button>`:""}<button class="btn-o btn-s" style="background:#F0D9DC;color:#0047FF;border:1px solid #E0B8BE" onclick="ws.view='riepilogo';renderWorker()">👍 Servizi configurati</button><button class="btn-o btn-s" style="background:#E8F4FD;color:#1565C0;border:1px solid #A3D0F5" onclick="ws.view='home';renderWorker()">🏠 Home</button><button class="btn-o btn-s" onclick="esci()">Esci</button></div></div>`;
+  let h=`<div class="topbar"><div><h1>Spazio Ireos</h1><div class="sub">${esc(CUD.name)}</div></div><div style="display:flex;gap:6px">${CUD.role==="editor"?`<button class="btn-o btn-s" style="background:#154889;color:#fff;border:none;font-weight:800" onclick="ws.view='light';renderWorker()">🗂️ VAI A OPERATORI LIGHT DI CUI TI OCCUPI</button>`:""}<button class="btn-o btn-s" style="background:#F0D9DC;color:#0047FF;border:1px solid #E0B8BE" onclick="ws.view='riepilogo';renderWorker()">👍 Servizi configurati</button><button class="btn-o btn-s" style="background:#E8F4FD;color:#1565C0;border:1px solid #A3D0F5" onclick="ws.view='home';renderWorker()">🏠 Home</button><button class="btn-o btn-s" onclick="esci()">Esci</button></div></div>`;
   h+=`<div style="padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--bg);border-bottom:1px solid var(--brd)">`;
   h+=`<span style="font-size:13px;font-weight:700;color:#333">📅 Stai compilando:</span>`;
   h+=`<select onchange="ws.month=+this.value;renderWorker()" style="font-size:18px;font-weight:800;padding:8px 12px;background:#FFFDE7;border:2px solid #E5BE01;border-radius:8px;cursor:pointer;color:#3A2E00">`;
@@ -4381,14 +4381,14 @@ async function renderAdminLight(){
     for(const k in dupMap){if(dupMap[k].size>1){dupWarn=true;break}}
     h+=`<div style="background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:10px 14px;margin-bottom:8px">`;
     h+=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">`;
-    h+=`<div><span style="font-weight:800;font-size:14px">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#8A531F"}">${esc(op0.retrib||"")}</span></span></div>`;
+    h+=`<div><span style="font-weight:800;font-size:14px">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#0E3460"}">${esc(op0.retrib||"")}</span></span></div>`;
     (function(){
       const luoghi={};list.forEach(op=>{const cm=op.comune||"",sd=op.sede||"";if(cm||sd){luoghi[cm+" · "+sd]=true}});
       const lk=Object.keys(luoghi);
       if(lk.length)h+=`<div style="font-size:11px;color:#555;margin-top:2px">📍 ${lk.map(esc).join(" | ")}</div>`;
     })();
     if(dupWarn)h+=`<div style="margin-top:6px;padding:6px 10px;background:#FFF3CD;border:1px solid #E0A800;border-radius:6px;font-size:11px;color:#7A5C00;font-weight:700">⚠️ Possibile doppio conteggio: stesso luogo, materia e mese imputati da più editor — verifica.</div>`;
-    h+=`<div style="padding:6px 14px;background:#E5BE01;border:2px solid #8A531F;border-radius:8px;font-weight:800;font-size:15px;color:#3A2E00">${fmtDec(total)||"0"} ore</div>`;
+    h+=`<div style="padding:6px 14px;background:#E5BE01;border:2px solid #0E3460;border-radius:8px;font-weight:800;font-size:15px;color:#3A2E00">${fmtDec(total)||"0"} ore</div>`;
     h+=`</div>`;
     // Per-materia breakdown (only if more than 1 materia)
     if(matKeys.length>1){
@@ -4414,7 +4414,7 @@ async function renderAdminLight(){
       const yData=(op.hours||{})[y]||{};const ySkip=(op.skip||{})[y]||{};
       h+=`<div style="border:1px solid var(--brd);border-radius:5px;padding:8px 10px;margin-bottom:6px;background:#FAFAFA">`;
       h+=`<div style="font-size:11px;font-weight:700;color:#555;margin-bottom:5px">📄 ${op.materia?esc(op.materia)+" · ":""}Editor: ${esc(op.editorName||"?")} <span style="font-weight:400;color:#999">— ${fmtDec(sumOp(op,false))||"0"} ore</span> <button style="font-size:10px;padding:3px 8px;font-weight:700;background:#EAF3FB;color:#1565C0;border:1px solid #90CAF9;border-radius:5px;cursor:pointer" onclick="adminEditLightOp('${op.id}')">✏️ Modifica anagrafica</button> <button style="font-size:10px;padding:3px 8px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:5px;cursor:pointer" onclick="adminDelLightOp('${op.id}','${escJ(op.name||'')}')">🗑 Elimina definitivamente</button></div>`;
-      h+=`<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:10px;table-layout:fixed;width:100%;min-width:${(toI-fromI)*56}px"><tr style="background:#B87333;color:#fff">`;
+      h+=`<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:10px;table-layout:fixed;width:100%;min-width:${(toI-fromI)*56}px"><tr style="background:#154889;color:#fff">`;
       for(let ci=fromI;ci<toI;ci++)h+=`<th style="padding:4px 1px;width:38px;font-size:${LIGHT_MONTHS[ci].length>3?"8px":"10px"};line-height:1.2">${LIGHT_MONTHS[ci]}<span style="display:block;font-size:8px;font-weight:400;opacity:.85">${y}</span></th>`;
       h+=`</tr><tr>`;
       for(let ci=fromI;ci<toI;ci++){
@@ -4435,7 +4435,7 @@ async function renderAdminLight(){
     h+=`</div>`;
     h+=`</div>`;
   }
-  h+=`<div style="margin-top:12px;padding:14px 18px;background:#F3E9D6;border:2px solid #B87333;border-radius:var(--rad)"><span style="font-weight:800;font-size:17px;color:#8A531F">TOTALE COMPLESSIVO LIGHT: ${fmtDec(grandTot)||"0"} ore</span></div>`;
+  h+=`<div style="margin-top:12px;padding:14px 18px;background:#EAF1F9;border:2px solid #154889;border-radius:var(--rad)"><span style="font-weight:800;font-size:17px;color:#0E3460">TOTALE COMPLESSIVO LIGHT: ${fmtDec(grandTot)||"0"} ore</span></div>`;
   h+=`</div>`;
   h+=`<div id="al-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center"><div style="background:#fff;border-radius:12px;padding:22px;max-width:460px;width:92%;max-height:90vh;overflow:auto"><h3 style="margin:0 0 14px;font-size:16px;color:#1565C0">✏️ Modifica operatore light</h3><div id="al-body"></div></div></div>`;
   $("app-main").innerHTML=h;
@@ -4456,7 +4456,7 @@ window.adminEditLightOp=async function(opId){
     b+=`<label style="font-size:11px;font-weight:700;color:#555">Materia (solo insegnanti)<input id="al-materia" value="${esc(o.materia||"")}" style="width:100%;font-size:14px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase"></label>`;
     b+=`<label style="font-size:11px;font-weight:700;color:#555">Comune<input id="al-comune" value="${esc(o.comune||"")}" style="width:100%;font-size:14px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase"></label>`;
     b+=`<label style="font-size:11px;font-weight:700;color:#555">Sede (via/piazza)<input id="al-sede" value="${esc(o.sede||"")}" style="width:100%;font-size:14px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase"></label>`;
-    b+=`<div style="display:flex;gap:8px;margin-top:8px"><button onclick="adminSaveLightOp('${opId}')" style="flex:1;padding:9px;font-weight:800;background:#B87333;color:#fff;border:none;border-radius:6px;cursor:pointer">💾 Salva</button><button onclick="document.getElementById('al-modal').style.display='none'" style="flex:1;padding:9px;font-weight:700;background:#eee;border:none;border-radius:6px;cursor:pointer">Annulla</button></div>`;
+    b+=`<div style="display:flex;gap:8px;margin-top:8px"><button onclick="adminSaveLightOp('${opId}')" style="flex:1;padding:9px;font-weight:800;background:#154889;color:#fff;border:none;border-radius:6px;cursor:pointer">💾 Salva</button><button onclick="document.getElementById('al-modal').style.display='none'" style="flex:1;padding:9px;font-weight:700;background:#eee;border:none;border-radius:6px;cursor:pointer">Annulla</button></div>`;
     b+=`</div>`;
     document.getElementById("al-body").innerHTML=b;
     document.getElementById("al-modal").style.display="flex";

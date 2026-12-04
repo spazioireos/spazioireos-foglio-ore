@@ -30,7 +30,15 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 32 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 31).
+  **Attuale: rev 33 · 04dic26 — sul ramo di lavoro, IN ANTEPRIMA (da approvare)** (su `main` la rev 32).
+  🔵 **rev 33 (04/12/2026, Christian: «Usiamo ral 5005 in luogo del marroncino delle schede operatori light»)**: nelle schermate degli operatori
+  light (pagina dell'editor con la sua tabella, il modulo «Aggiungi operatore light» e la «🔎 Query»; i pulsanti «🗂️ VAI A OPERATORI LIGHT DI CUI TI
+  OCCUPI» in home e in testata; la linguetta «⚡ Operatori light» dell'admin) il marroncino diventa **blu RAL 5005 `#154889`**: `#B87333` → `#154889`,
+  scuri `#8A531F`/`#9C5F28`/`#5A3E1B`/`#4A3310` → `#0E3460`, testata dei mesi `#C6A664` → `#C9DAF0`, fondi `#F7F0E2`/`#F3E9D6` → `#EAF1F9`, bordi
+  `#D8C7A8` → `#B5C9E3`. **Restano**: giallo dei totali, cornice rossa dei totali per persona, cornice ambra delle celle (rev 32), rosa delle ore
+  saltate, verde della Stampa A4, e il marroncino nel resto dell'app (foglio ore, pannelli admin). Solo colori. **Provato**: `collaudo/fo-rev33.cjs`
+  **13/0** (confronto con la rev 32 in `/fo32/`; 0 colori marroncini nelle schermate light a 1280 e 390px, foglio del lavoratore identico).
+  Prima: **rev 32 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 31).
   🔎 **rev 32 (04/12/2026, Christian: «negli operatori light consenti di leggere meglio le ore mensili: ingrandisci font, grassettalo ed inoltre
   incornicia con ambra le celle editabili. consenti agli editor di fare molteplici query di ogni tipo» → «Query sui light», «Anche admin»)**:
   1. **Celle delle ore mensili dei light**: nella tabella dell'editor 20px in grassetto (800) con cornice ambra 2px `#f59e0b` (larghe 62px, erano
@@ -41,7 +49,7 @@ c'è solo una scorciatoia per aprirla.
      `lqExcel`; stato `ls.q`, `ls.qOpen`, `ls.qPin`, `ls._ops`). Filtri a scelta multipla (persone, materia/servizio, ruolo, retribuzione,
      comune, sede: nessuna spunta = tutti), anno scolastico o civile, dal/al mese, «Raggruppa per», righe di dettaglio, ore saltate; risultato
      con totali per mese e TOTALE. «📌 Tieni questo risultato» mette da parte la query (si ricalcola sui dati di adesso; «✕ Togli» con
-     conferma) per farne altre e confrontarle; Stampa A4 ed Excel («Query ore light - ggmmmaa - rev32 - HH.MM.xlsx», un foglio per query,
+     conferma) per farne altre e confrontarle; Stampa A4 ed Excel («Query ore light - ggmmmaa - revN - HH.MM.xlsx», un foglio per query,
      autore Christian) le portano tutte. Scrivendo un'ora nella tabella la query si aggiorna da sola. **Sola lettura**: solo i light
      dell'editor, nessuna scrittura (le query tenute stanno in memoria, si perdono ricaricando). ⚠️ Diciture nuove, scritte da Claude: titolo,
      spiegazione, etichette, pulsanti, conferma di «Togli».

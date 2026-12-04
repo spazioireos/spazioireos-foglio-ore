@@ -94,7 +94,7 @@ const gruppi = p => p.evaluate(() => [...document.querySelectorAll('#lq-ris tbod
   const fp = path.join(H.OUT, dl.suggestedFilename()); await dl.saveAs(fp);
   const wb = XLSX.readFile(fp); const sh = wb.SheetNames; const a1 = XLSX.utils.sheet_to_json(wb.Sheets[sh[0]], { header: 1 });
   const ult = a1[a1.length - 1];
-  c('Q10', 'Excel: un foglio per ogni query, nome secondo la convenzione, autore Christian', '2 fogli, «Query ore light - ggmmmaa - rev32 - HH.MM.xlsx», TOTALE ' + it(attH), dl.suggestedFilename() + ' fogli=' + sh.join(',') + ' autore=' + (wb.Props || {}).Author + ' ult=' + JSON.stringify(ult), sh.length === 2 && /^Query ore light - \d\d[a-z]{3}\d\d - rev32 - \d\d\.\d\d\.xlsx$/.test(dl.suggestedFilename()) && (wb.Props || {}).Author === 'Christian' && ult[0] === 'TOTALE' && Math.abs(ult[ult.length - 2] - attH) < 1e-9);
+  c('Q10', 'Excel: un foglio per ogni query, nome secondo la convenzione, autore Christian', '2 fogli, «Query ore light - ggmmmaa - revN - HH.MM.xlsx», TOTALE ' + it(attH), dl.suggestedFilename() + ' fogli=' + sh.join(',') + ' autore=' + (wb.Props || {}).Author + ' ult=' + JSON.stringify(ult), sh.length === 2 && new RegExp('^Query ore light - \\d\\d[a-z]{3}\\d\\d - '+H.REV.replace(/^rev (\d+).*$/,'rev$1')+' - \\d\\d\\.\\d\\d\\.xlsx$').test(dl.suggestedFilename()) && (wb.Props || {}).Author === 'Christian' && ult[0] === 'TOTALE' && Math.abs(ult[ult.length - 2] - attH) < 1e-9);
   /* stampa A4: apre la finestra con le due query */
   const [pop] = await Promise.all([p.waitForEvent('popup'), p.click('#led-query button:has-text("Stampa A4")')]);
   await pop.waitForLoadState(); const ptx = await pop.textContent('body');
