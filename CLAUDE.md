@@ -37,7 +37,14 @@ c'è solo una scorciatoia per aprirla.
   scuri `#8A531F`/`#9C5F28`/`#5A3E1B`/`#4A3310` → `#0E3460`, testata dei mesi `#C6A664` → `#C9DAF0`, fondi `#F7F0E2`/`#F3E9D6` → `#EAF1F9`, bordi
   `#D8C7A8` → `#B5C9E3`. **Restano**: giallo dei totali, cornice rossa dei totali per persona, cornice ambra delle celle (rev 32), rosa delle ore
   saltate, verde della Stampa A4, e il marroncino nel resto dell'app (foglio ore, pannelli admin). Solo colori. **Provato**: `collaudo/fo-rev33.cjs`
-  **13/0** (confronto con la rev 32 in `/fo32/`; 0 colori marroncini nelle schermate light a 1280 e 390px, foglio del lavoratore identico).
+  ➕ **Stessa rev 33** (Christian: «Manca il totale per mese nell'operatore light trattato da più editor, mettilo sotto ogni mese»): nella linguetta
+  «⚡ Operatori light» dell'admin, sotto le schede «Modifica ore» di una persona con **più schede** (più editor o più materie), il riquadro
+  **«Σ Totale per mese — NOME (N schede, M editor)»** (classe `.al-totmese`, celle `.al-tm`) con la stessa griglia dei mesi, così ogni totale sta
+  sotto il suo mese; «—» se nessuna scheda ha ore quel mese; con «Mostra ore saltate» una riga rosa col totale delle saltate. Si aggiorna quando
+  l'admin corregge un'ora. Con una scheda sola non compare (scelta di Claude: sarebbe uguale alla scheda). Solo lettura. ⚠️ Dicitura nuova, scritta
+  da Claude: il titolo del riquadro.
+  **Provato**: `collaudo/fo-rev33.cjs` **20/0** (confronto con la rev 32 in `/fo32/`; 0 colori marroncini nelle schermate light a 1280 e 390px,
+  foglio del lavoratore identico; totali per mese 4,00 · 5,00 · 0,75 allineati alle colonne a 1280 e 390px, saltate, aggiornamento dopo una correzione).
   Prima: **rev 32 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 31).
   🔎 **rev 32 (04/12/2026, Christian: «negli operatori light consenti di leggere meglio le ore mensili: ingrandisci font, grassettalo ed inoltre
   incornicia con ambra le celle editabili. consenti agli editor di fare molteplici query di ogni tipo» → «Query sui light», «Anche admin»)**:

@@ -6,16 +6,19 @@ const { c } = H;
 const U32 = H.URL.replace('/fo/', '/fo32/');
 const ADM = H.u('ADMIN0001', H.ADMIN, 'admin', 'AMMINISTRAZIONE', 'PROVA');
 const ED = H.u('EDT00001', 'editor@esempio.it', 'editor', 'EDITORI', 'ELIO');
+const ED2 = H.u('EDT00002', 'altro@esempio.it', 'editor', 'ALTRI', 'ALDO');
 const W = H.u('WRK00001', 'rossi@esempio.it', 'worker', 'ROSSI', 'MARIO');
 const L = Object.assign({
-  'lightsheets/L1': { editorUid: 'EDT00001', editorName: 'EDITORI ELIO', name: 'ROSSI MARIO', ruolo: 'Insegnante/Istruttore', retrib: 'Retribuito', materia: 'MUSICA', comune: 'MILANO', sede: 'VIA ALFA 1', hours: { 2026: { 9: 2.5, 10: 3 }, 2027: { 0: 4 } }, skip: {} }
+  'lightsheets/L1': { editorUid: 'EDT00001', editorName: 'EDITORI ELIO', name: 'ROSSI MARIO', ruolo: 'Insegnante/Istruttore', retrib: 'Retribuito', materia: 'MUSICA', comune: 'MILANO', sede: 'VIA ALFA 1', hours: { 2026: { 9: 2.5, 10: 3 }, 2027: { 0: 4 } }, skip: { 2026: { 9: 1 } } },
+  'lightsheets/L2': { editorUid: 'EDT00002', editorName: 'ALTRI ALDO', name: 'ROSSI MARIO', ruolo: 'Insegnante/Istruttore', retrib: 'Retribuito', materia: 'ARTE', comune: 'DESIO', sede: 'VIA BETA 2', hours: { 2026: { 9: 1.5, 10: 2, 11: 0.75 } }, skip: { 2026: { 9: 0.5 } } },
+  'lightsheets/L3': { editorUid: 'EDT00001', editorName: 'EDITORI ELIO', name: 'BIANCHI ANNA', ruolo: 'Impiegato', retrib: 'Volontario', materia: '', comune: 'DESIO', sede: 'VIA BETA 2', hours: { 2026: { 9: 6 } }, skip: {} }
 }, H.ts('WRK00001', 2026, 11, 0, { 2: { t1f: '09:00', t1t: '12:00' } }));
 const MARRONI = ['rgb(184, 115, 51)', 'rgb(138, 83, 31)', 'rgb(156, 95, 40)', 'rgb(198, 166, 100)', 'rgb(90, 62, 27)', 'rgb(247, 240, 226)', 'rgb(216, 199, 168)'];
 const colori = (p, sel) => p.evaluate(([sel, M]) => { const root = document.querySelector(sel) || document.body; const out = {}; let marr = 0;
   [root, ...root.querySelectorAll('*')].forEach(e => { const cs = getComputedStyle(e); ['backgroundColor', 'color', 'borderTopColor'].forEach(k => { const v = cs[k]; if (M.includes(v)) marr++; out[v] = (out[v] || 0) + 1; }); });
   return { marr, blu: out['rgb(21, 72, 137)'] || 0 }; }, [sel, MARRONI]);
 async function apri(browser, url, chi, tag, Lw) {
-  const t = await H.apri(browser, H.seme('r33-' + tag, [ADM, ED, W], L), { viewport: { width: Lw || 1280, height: 900 }, url, oggi: '2026-11-20T12:00:00' });
+  const t = await H.apri(browser, H.seme('r33-' + tag, [ADM, ED, ED2, W], L), { viewport: { width: Lw || 1280, height: 900 }, url, oggi: '2026-11-20T12:00:00' });
   await H.entra(t, chi.auth.email); return t;
 }
 async function editorLight(t) { const p = t.page; await p.evaluate(() => { ws.view = 'light'; return renderWorker(); }); await p.waitForSelector('input[data-row]'); await p.click('#led-qbtn'); await p.waitForTimeout(300); }
@@ -42,6 +45,23 @@ async function adminLight(t) { const p = t.page; await p.evaluate(() => { as.vie
     c('C05-' + Lw, Lw + 'px: admin, linguetta «Operatori light» senza marroncino', '0 marroni, blu presente', JSON.stringify(ka), ka.marr === 0 && ka.blu > 0);
     errori = errori.concat(await H.fine(a));
   }
+  /* totale per mese dell'operatore light con più editor (admin) */
+  { const a = await apri(browser, U32, ADM, 'tm32'); await adminLight(a);
+    c('C08', 'rev 32: nessun totale per mese', 'nessuna .al-totmese', await a.page.locator('.al-totmese').count(), (await a.page.locator('.al-totmese').count()) === 0); await H.fine(a); }
+  for (const Lw of [1280, 390]) { const a = await apri(browser, H.URL, ADM, 'tm' + Lw, Lw); const pa = a.page; await adminLight(a);
+    const tm = await pa.evaluate(() => [...document.querySelectorAll('.al-totmese')].map(b => ({ tit: b.querySelector('div').textContent, v: [...b.querySelectorAll('td.al-tm')].map(x => x.textContent.trim()) })));
+    c('C09-' + Lw, Lw + 'px: ROSSI MARIO (2 editor): sotto i mesi il totale; BIANCHI ANNA (1 scheda): niente', '1 riquadro; Set 4,00 · Ott 5,00 · Nov 0,75 · Dic —', JSON.stringify(tm), tm.length === 1 && /ROSSI MARIO \(2 schede, 2 editor\)/.test(tm[0].tit) && tm[0].v[9] === '4,00' && tm[0].v[10] === '5,00' && tm[0].v[11] === '0,75' && tm[0].v[12] === '—' && tm[0].v[0] === '—');
+    const al = await pa.evaluate(() => { const b = document.querySelector('.al-totmese'); const card = b.parentElement; const ins = [...card.querySelectorAll('input')].filter(e => /adminEditLightHour/.test(e.getAttribute('onblur') || '')); const tds = [...b.querySelectorAll('td.al-tm')];
+      return tds.every((td, i) => Math.abs(td.getBoundingClientRect().left - ins[i].getBoundingClientRect().left) < 3); });
+    c('C10-' + Lw, Lw + 'px: ogni totale sta sotto il suo mese', 'stesse colonne delle schede', al, al === true);
+    if (Lw === 1280) { await pa.evaluate(() => { as.lightShowSkip = true; return renderAdmin(); }); await pa.waitForTimeout(1000);
+      const sk = await pa.evaluate(() => [...document.querySelectorAll('.al-totmese tr')].pop().querySelectorAll('td')[9].textContent.trim());
+      c('C11', 'con «Mostra ore saltate» anche il totale delle saltate', 'Set 1,50', sk, sk === '1,50');
+      const inp = pa.locator('input[onblur*="adminEditLightHour(\'L2\'"]').nth(10); await inp.fill('4'); await inp.press('Tab'); await pa.waitForTimeout(1500);
+      const v = await pa.evaluate(() => document.querySelectorAll('.al-totmese td.al-tm')[10].textContent.trim());
+      c('C12', 'cambiando un\'ora di una scheda il totale del mese si aggiorna', 'Ott 3 + 4 = 7,00', v, v === '7,00'); }
+    if (process.env.SCATTI) await pa.locator('.al-totmese').first().screenshot({ path: process.env.SCATTI + '/r33-totmese' + Lw + '.png' });
+    errori = errori.concat(await H.fine(a)); }
   /* il resto dell'app NON cambia: foglio del lavoratore identico alla rev 32 */
   const fogl = async url => { const t = await apri(browser, url, W, 'w' + url.length); await H.apriFoglio(t, 2026, 11, 0); const k = await colori(t.page, '#app-main'); errori = errori.concat(await H.fine(t)); return k; };
   const f32 = await fogl(U32), f33 = await fogl(H.URL);
