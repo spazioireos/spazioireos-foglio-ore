@@ -30,7 +30,23 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 31 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 30).
+  **Attuale: rev 32 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 31).
+  🔎 **rev 32 (04/12/2026, Christian: «negli operatori light consenti di leggere meglio le ore mensili: ingrandisci font, grassettalo ed inoltre
+  incornicia con ambra le celle editabili. consenti agli editor di fare molteplici query di ogni tipo» → «Query sui light», «Anche admin»)**:
+  1. **Celle delle ore mensili dei light**: nella tabella dell'editor 20px in grassetto (800) con cornice ambra 2px `#f59e0b` (larghe 62px, erano
+     52px a 17px/600 col bordo giallo); nelle schede «Modifica ore» dell'admin 16px grassetto con la stessa cornice (erano 10px), tabella con
+     larghezza minima 56px a mese che scorre nel suo riquadro. ⚠️ Le celle delle **ore saltate** restano col bordo rosa (distinguono le saltate).
+  2. **«🔎 Query» dell'editor** (pagina degli operatori light, accanto a Stampa A4 / Excel): riquadro `#led-query` (`lqBox`, `renderLightQuery`,
+     funzioni `lqCalc`, `lqCols`, `lqVal`, `lqDescr`, `lqTabella`, `lqSet`, `lqSpunta`, `lqTutti`, `lqAzzera`, `lqTieni`, `lqTogli`, `lqStampa`,
+     `lqExcel`; stato `ls.q`, `ls.qOpen`, `ls.qPin`, `ls._ops`). Filtri a scelta multipla (persone, materia/servizio, ruolo, retribuzione,
+     comune, sede: nessuna spunta = tutti), anno scolastico o civile, dal/al mese, «Raggruppa per», righe di dettaglio, ore saltate; risultato
+     con totali per mese e TOTALE. «📌 Tieni questo risultato» mette da parte la query (si ricalcola sui dati di adesso; «✕ Togli» con
+     conferma) per farne altre e confrontarle; Stampa A4 ed Excel («Query ore light - ggmmmaa - rev32 - HH.MM.xlsx», un foglio per query,
+     autore Christian) le portano tutte. Scrivendo un'ora nella tabella la query si aggiorna da sola. **Sola lettura**: solo i light
+     dell'editor, nessuna scrittura (le query tenute stanno in memoria, si perdono ricaricando). ⚠️ Diciture nuove, scritte da Claude: titolo,
+     spiegazione, etichette, pulsanti, conferma di «Togli».
+  **Provato**: `collaudo/fo-rev32.cjs` **21/0** (confronto con la rev 31 in `/fo31/`; filtri singoli e multipli, raggruppamenti, Set-Dic, anno civile con saltate, Excel letto, Stampa, «Togli», 0 scritture, ora scritta che aggiorna la query, editor 1280 e 390px, admin 1280 e 390px). Batteria sulla rev 32 a zero falliti: `fo-a01`…`a07`, `fo-rev25`…`rev31`, `vfa-unit`, `vfa-e2e`, `fo-audit-a/b/tour`.
+  Prima: **rev 31 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 30).
   📏 **rev 31 (04/12/2026, Christian sul rilievo (i) dell'audit: «cerca di togliere il disguido»)**: le bande fisse in basso (ORE e ASSENZA
   rosse, LETTURA blu) potevano coprire il pulsante in fondo alla pagina (per esempio «✅ Autorizzo e chiudo il mese»). Ora `bandeImpila()` mette
   in fondo al `body` uno spazio alto quanto le bande accese (+8px, `paddingBottom`); bande spente o chiuse con la ✕ → spazio tolto. Testi, colori
