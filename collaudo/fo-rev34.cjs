@@ -47,7 +47,7 @@ const scrivi = async (t, riga, a, b) => { const r = t.page.locator('.tbl tbody t
       err.push(...(await H.fine(t))); }
     // 1. rev 34: la chiusura salta il servizio già chiuso e si completa
     { const t = await apriC(browser, 'r34-1', { cfg: { deny: DENY } }); await H.entra(t, WM.auth.email); await t.page.waitForTimeout(900);
-      c('Q01', 'Targhetta rev 34', H.REV, await t.page.evaluate(() => FO_REV), /rev 34/.test(H.REV) && await t.page.evaluate(() => FO_REV) === H.REV);
+      c('Q01', 'Targhetta (letta dal file)', H.REV, await t.page.evaluate(() => FO_REV), /rev 3[4-9]/.test(H.REV) && await t.page.evaluate(() => FO_REV) === H.REV);
       c('Q02', 'Il riquadro di chiusura di novembre compare (il mese non è chiuso del tutto)', 'visibile', String(await velo(t)), await velo(t));
       await chiudi(t); const d1 = await doc(t, K(WM, 1)), d0 = await doc(t, K(WM, 0));
       const upd0 = (await H.scritture(t)).filter(x => x.path === K(WM, 0)).length;

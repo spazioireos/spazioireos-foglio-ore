@@ -454,6 +454,7 @@ details.come-comp>summary{cursor:pointer;padding:4px 0}
 .btn-solo{padding:6px 12px;border-radius:8px;border:1.5px solid #1565C0;background:#fff;color:#1565C0;font-weight:700;font-size:13px;cursor:pointer}
 .btn-solo.on{background:#1565C0;color:#fff}
 .solo-nota{margin:-6px 14px 8px;font-size:12.5px;color:#475569;font-style:italic}
+#fo-stato{position:fixed;left:8px;bottom:6px;z-index:9998;color:#fff;font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.25);max-width:calc(100% - 110px);line-height:1.3;pointer-events:none}
 </style>
 </head>
 <body>
@@ -519,7 +520,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 34 · 09dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 35 · 09dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -539,7 +540,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 34 \u00b7 09dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 35 \u00b7 09dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -808,15 +809,15 @@ const _suAuth=async u=>{
        `users` (registrazione interrotta a metà) viene battezzato qui con la propria mail.
        Segnalato a Christian, non corretto: servirebbe decidere cosa fare di quegli account. */
     else{CUD={name:u.email,email:u.email,role:u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase()?"admin":"worker"};try{await db.collection("users").doc(u.uid).set({...CUD,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){console.error(e);_authCaduta(u);return}/* rev 21: anche questa scrittura può cadere (registrazione rimasta a metà) */}}if(nomeDaSistemare(CUD,u)){try{await chiediNomeCognome(u)}catch(_cn){console.error(_cn)}}   /* rev 15 (punto 14) */
-  $("loading").classList.add("hide");$("app-login").classList.add("hide");$("app-main").classList.remove("hide");document.body.classList.toggle("admin-mode",CUD.role==="admin"||CUD.role==="viewer");chiuTogli();_chiuPend=null;if(CUD.role==="admin")renderAdmin();else if(CUD.role==="viewer")renderViewer();else{_chiuLogin=true;renderWorker()}}
+  $("loading").classList.add("hide");$("app-login").classList.add("hide");$("app-main").classList.remove("hide");document.body.classList.toggle("admin-mode",CUD.role==="admin"||CUD.role==="viewer");chiuTogli();_chiuPend=null;if(CUD.role==="admin")renderAdmin();else if(CUD.role==="viewer")renderViewer();else{_chiuLogin=true;renderWorker();setTimeout(giornaleRecupera,1500)}statoAgg()}
   else{try{clearTimeout(svTimer);clearTimeout(snTimer);for(const t in fuT)clearTimeout(fuT[t]);}catch(e){}
     _daSalvare={};_pendingSave=null;
     ws={year:new Date().getFullYear(),month:new Date().getMonth()+1,si:0,view:"home",addingService:false,fuExtra:{}};/* rev 21 */
-    CU=null;CUD=null;chiuTogli();_chiuPend=null;_chiuLogin=false;_chiuDip={};$("loading").classList.add("hide");$("app-login").classList.remove("hide");$("app-main").classList.add("hide");document.body.classList.remove("admin-mode");$("auth-btn").disabled=false;$("auth-btn").textContent=isReg?"Crea account":"Accedi"}
+    CU=null;CUD=null;statoAgg();chiuTogli();_chiuPend=null;_chiuLogin=false;_chiuDip={};$("loading").classList.add("hide");$("app-login").classList.remove("hide");$("app-main").classList.add("hide");document.body.classList.remove("admin-mode");$("auth-btn").disabled=false;$("auth-btn").textContent=isReg?"Crea account":"Accedi"}
 };
 auth.onAuthStateChanged(_suAuth);
 
-async function loadTS(uid,y,m,si){const k=tsId(uid,y,m,si);if(cache[k]!==undefined)return cache[k];try{const d=await db.collection("timesheets").doc(k).get();if(_bandaLettOn)bandaLettura(false);/* rev 15: la lettura funziona di nuovo */if(d.exists){cache[k]=d.data();return d.data()}else{cache[k]=null;return null}}catch(e){bandaLettura(true);/* rev 15 (punto 15): il mese può sembrare vuoto, e va detto */return null}}
+async function loadTS(uid,y,m,si){const k=tsId(uid,y,m,si);if(cache[k]!==undefined)return cache[k];try{const d=await db.collection("timesheets").doc(k).get();if(_bandaLettOn)bandaLettura(false);/* rev 15: la lettura funziona di nuovo */if(d.exists){cache[k]=d.data();_dbSnap(k,cache[k]);return d.data()}else{cache[k]=null;return null}}catch(e){bandaLettura(true);/* rev 15 (punto 15): il mese può sembrare vuoto, e va detto */return null}}
 // Carica una lista di timesheet a BATCH limitati (evita di saturare Firestore con migliaia di richieste
 // simultanee, che restano pendenti e bloccano la vista senza dare errore). keys: [[uid,y,m,si],...]
 async function preloadTSBatched(keys,batchSize){
@@ -827,7 +828,113 @@ async function preloadTSBatched(keys,batchSize){
   }
 }
 let _daSalvare={};   /* rev 18 */
-async function saveTS(uid,y,m,si,days,mansione,sede,dettagli,comune,alunno,wName){const k=tsId(uid,y,m,si);
+/* ===== rev 35 (09/12/2026, Christian: «INTERVENTO PRIORITARIO – … SALVATAGGIO DEI FOGLI ORE … NESSUN DIPENDENTE DEVE RISCHIARE DI PERDERE
+   SILENZIOSAMENTE LE ORE»). Tre protezioni, sopra quelle che c'erano (salvataggio 600 ms dopo la casella, coda di Firestore «persistence»):
+   1) GIORNALE LOCALE: ogni giorno scritto e non ancora CONFERMATO dal database resta in questo dispositivo (localStorage «fo_pend_<uid>»,
+      solo per quell'account) finché il database non conferma. Se la pagina si chiude, l'accesso scade o si esce «lo stesso», al prossimo
+      accesso da qui l'app lo RIMANDA (se nel frattempo quel giorno non è stato cambiato altrove; se sì, chiede quale tenere).
+   2) STATO DEL SALVATAGGIO sempre visibile (riquadrino in basso a sinistra): da salvare · in corso · in attesa di conferma · tutto salvato
+      · errore · senza linea · recupero.
+   3) NUOVI TENTATIVI da soli quando torna la linea e ogni 20 s finché resta qualcosa di non salvato (non sui fogli chiusi: lì riprovare è inutile). */
+function _ora(){try{return performance.now()}catch(e){return Date.now()}}   /* tempi brevi: orologio che non dipende dalla data */
+let _inVolo=0,_voloDa=0,_ultimoOk=null,_negati={},_dbDays={},_recupero=false,_ultimaMod=0;
+function _js(v){if(v===undefined)v=null;if(v===null||typeof v!=="object")return JSON.stringify(v);if(Array.isArray(v))return "["+v.map(_js).join(",")+"]";return "{"+Object.keys(v).sort().filter(function(x){return v[x]!==undefined}).map(function(x){return JSON.stringify(x)+":"+_js(v[x])}).join(",")+"}"}
+function _dbSnap(k,data){try{const o={};const ds=(data&&data.days)||{};for(const d in ds)o[d]=_js(ds[d]);_dbDays[k]=o}catch(e){}}
+function _gK(uid){return "fo_pend_"+uid}
+function _gLeggi(uid){try{return JSON.parse(localStorage.getItem(_gK(uid))||"{}")||{}}catch(e){return {}}}
+function _gScrivi(uid,g){try{for(const k of Object.keys(g)){if(!g[k]||!g[k].giorni||!Object.keys(g[k].giorni).length)delete g[k]}if(Object.keys(g).length)localStorage.setItem(_gK(uid),JSON.stringify(g));else localStorage.removeItem(_gK(uid))}catch(e){}}
+function giornaleSync(){
+  try{if(!CU)return;const uid=CU.uid;const g=_gLeggi(uid);let cambia=false;
+    for(const k in _daSalvare){const q=_daSalvare[k];if(!q||q.uid!==uid)continue;const ts=cache[k];if(!ts)continue;
+      const e=g[k]||(g[k]={y:q.y,m:q.m,si:q.si,giorni:{}});
+      e.an={mansione:ts.mansione||"",sede:ts.sede||"",dettagli:ts.dettagli||"",comune:ts.comune||"",alunno:ts.alunno||""};
+      for(const d in q.giorni){const val=(ts.days&&ts.days[d]&&typeof ts.days[d]==="object")?JSON.parse(JSON.stringify(ts.days[d])):null;const pr=e.giorni[d];
+        const b=pr?pr.b:(_dbDays[k]?(_dbDays[k][d]||"null"):"?");
+        if(!pr||_js(pr.v)!==_js(val)){e.giorni[d]={v:val,b:b,t:Date.now()};cambia=true}}}
+    if(cambia)_gScrivi(uid,g)}catch(e){}
+}
+function giornaleTogli(uid,k,giorni,t0){try{const g=_gLeggi(uid);const e=g[k];if(!e)return;for(const d of giorni){const j=e.giorni[d];if(j&&(j.t||0)<=t0)delete e.giorni[d]}_gScrivi(uid,g)}catch(e){}}
+function _gDel(uid,k,d){try{const g=_gLeggi(uid);if(g[k]&&g[k].giorni){delete g[k].giorni[d];_gScrivi(uid,g)}}catch(e){}}
+function _gTxt(e){if(!e||typeof e!=="object")return "vuoto";if(e.absence)return e.absence;const f=[];for(const n of [1,2,3,4]){if(e["t"+n+"f"]||e["t"+n+"t"])f.push((e["t"+n+"f"]||"?")+"-"+(e["t"+n+"t"]||"?"))}if(e.iF||e.iT)f.push("ind. "+(e.iF||"?")+"-"+(e.iT||"?"));if(e.perm)f.push("permesso "+e.perm);return f.length?f.join(", "):"vuoto"}
+function _gDove(e,d){return MONTHS[e.m-1]+" "+e.y+", "+SVC_LABELS[e.si]+", giorno "+d}
+function statoAgg(){
+  try{let b=document.getElementById("fo-stato");
+    const vis=!!(CU&&CUD&&(CUD.role==="worker"||CUD.role==="editor"));
+    if(!vis){if(b)b.style.display="none";return}
+    if(!b){b=document.createElement("div");b.id="fo-stato";b.setAttribute("role","status");document.body.appendChild(b)}
+    const pend=Object.keys(_daSalvare).some(function(k){const q=_daSalvare[k];return q&&q.uid===CU.uid&&Object.keys(q.giorni||{}).length});
+    let t,c;
+    if(_recupero){t="🔄 Recupero delle ore rimaste non salvate…";c="#1D5F8A"}
+    else if(navigator.onLine===false&&(pend||_inVolo)){t="📵 Connessione assente: le ore restano su questo dispositivo e partono quando torna la linea";c="#B45309"}
+    else if(navigator.onLine===false){t="📵 Connessione assente";c="#B45309"}
+    else if(_bandaOn&&(pend||_inVolo)){t="⚠️ Errore di salvataggio: leggi la banda rossa";c="#B91C1C"}
+    else if(_inVolo&&_ora()-_voloDa>8000){t="⏳ Il database non ha ancora confermato: non chiudere la pagina";c="#B45309"}
+    else if(_inVolo){t="⏳ Salvataggio in corso…";c="#1D5F8A"}
+    else if(pend){t="✏️ Modifiche da salvare…";c="#1D5F8A"}
+    else{const o=_ultimoOk?new Date(_ultimoOk):null;t="✓ Tutto salvato"+(o?" (alle "+String(o.getHours()).padStart(2,"0")+"."+String(o.getMinutes()).padStart(2,"0")+")":"");c="#15803D"}
+    if(b.textContent!==t)b.textContent=t;b.style.background=c;b.style.display="block";
+  }catch(e){}
+}
+async function giornaleRecupera(){
+  if(!CU||!CUD||!(CUD.role==="worker"||CUD.role==="editor"))return;
+  const uid=CU.uid,g=_gLeggi(uid),ks=Object.keys(g);if(!ks.length)return;
+  _recupero=true;statoAgg();
+  const fatti=[],chiusi=[],conflitti=[],nonOk=[];
+  const applica=async function(k,e,doc,giorni){
+    cache[k]=doc?JSON.parse(JSON.stringify(doc)):{days:{},mansione:(e.an||{}).mansione||"",sede:(e.an||{}).sede||"",dettagli:(e.an||{}).dettagli||"",comune:(e.an||{}).comune||"",alunno:(e.an||{}).alunno||"",workerUid:uid,workerName:CUD.name,year:e.y,month:e.m,serviceIdx:e.si};
+    if(!doc)cache[k]._nuovoRec=true;
+    const ts=cache[k];if(!ts.days)ts.days={};
+    for(const d of giorni){const v=e.giorni[d].v;if(v&&typeof v==="object")ts.days[d]=v;else delete ts.days[d];segnaDaSalvare(uid,e.y,e.m,e.si,d)}
+    const ok=await saveTS(uid,e.y,e.m,e.si,ts.days,ts.mansione||"",ts.sede||"",ts.dettagli||"",ts.comune||"",ts.alunno||"",CUD.name);
+    for(const d of giorni){if(ok===true)fatti.push(_gDove(e,d)+": "+_gTxt(e.giorni[d].v));else nonOk.push(_gDove(e,d))}
+  };
+  try{
+    for(const k of ks){const e=g[k];if(!e||!e.giorni)continue;let snap;
+      try{snap=await db.collection("timesheets").doc(k).get()}catch(x){nonOk.push(MONTHS[e.m-1]+" "+e.y+", "+SVC_LABELS[e.si]);continue}
+      const doc=snap.exists?snap.data():null;let bloc=!!(doc&&doc.meseChiuso===true);try{if(!bloc)bloc=await isMonthLocked(e.y,e.m)}catch(x){}
+      const dbDays=(doc&&doc.days)||{};const daFare=[];
+      for(const d of Object.keys(e.giorni)){const j=e.giorni[d];const jv=_js(j.v),dv=_js(dbDays[d]===undefined?null:dbDays[d]);
+        if(jv===dv){_gDel(uid,k,d);continue}
+        if(bloc){chiusi.push(_gDove(e,d)+": "+_gTxt(j.v));continue}
+        if(j.b==="?"||j.b===dv)daFare.push(d);else conflitti.push({k:k,e:e,d:d,j:j,dbv:dbDays[d],doc:doc})}
+      if(daFare.length)await applica(k,e,doc,daFare);
+    }
+    if(conflitti.length){
+      const txt=conflitti.map(function(c){return "• "+_gDove(c.e,c.d)+": nel database «"+_gTxt(c.dbv)+"», su questo dispositivo «"+_gTxt(c.j.v)+"»"}).join("\n");
+      if(confirm("⚠️ Su questo dispositivo ci sono ore che non erano arrivate nel database, ma nel frattempo quei giorni sono stati cambiati (forse da un altro dispositivo):\n\n"+txt+"\n\nOK = metto quelle di questo dispositivo\nAnnulla = tengo quelle del database")){
+        const per={};conflitti.forEach(function(c){(per[c.k]=per[c.k]||{e:c.e,doc:c.doc,d:[]}).d.push(c.d)});
+        for(const k in per)await applica(k,per[k].e,per[k].doc,per[k].d);
+      }else conflitti.forEach(function(c){_gDel(uid,c.k,c.d)});
+    }
+  }catch(e){console.error(e)}
+  finally{_recupero=false;statoAgg()}
+  if(fatti.length)alert("✅ Ho ritrovato su questo dispositivo ore che non erano arrivate nel database e le ho salvate adesso:\n\n"+fatti.map(function(x){return "• "+x}).join("\n"));
+  if(chiusi.length)alert("⚠️ Su questo dispositivo ci sono ore che non sono mai arrivate nel database, ma quel mese è chiuso (o bloccato):\n\n"+chiusi.map(function(x){return "• "+x}).join("\n")+"\n\nNon le cancello: chiedi all'amministratore di riaprire il mese e al prossimo accesso da qui le rimando.");
+  if(nonOk.length)alert("⚠️ Su questo dispositivo ci sono ore non ancora arrivate nel database e adesso non riesco a mandarle:\n\n"+nonOk.map(function(x){return "• "+x}).join("\n")+"\n\nRestano qui: riprovo da solo quando torna la linea e al prossimo accesso.");
+  if(fatti.length||conflitti.length){try{if(ws.view==="unico"||ws.view==="foglio")renderWorker();}catch(x){}}
+}
+function riprova(){
+  try{if(!CU||!CUD||_recupero||navigator.onLine===false||_inVolo)return;if(_ora()-_ultimaMod<2500)return;
+    for(const k of Object.keys(_daSalvare)){if(_negati[k])continue;const q=_daSalvare[k],ts=cache[k];if(!q||q.uid!==CU.uid||!ts||!Object.keys(q.giorni||{}).length)continue;
+      saveTS(q.uid,q.y,q.m,q.si,ts.days||{},ts.mansione||"",ts.sede||"",ts.dettagli||"",ts.comune||"",ts.alunno||"",CUD.name)}}catch(e){}
+}
+let _riprCont=0;
+setInterval(function(){statoAgg();_riprCont++;if(_riprCont%10===0&&_bandaOn)riprova()},2000);
+try{window.addEventListener("online",function(){statoAgg();setTimeout(riprova,1500)});window.addEventListener("offline",statoAgg)}catch(e){}
+try{window.addEventListener("beforeunload",function(ev){try{giornaleSync()}catch(e){}
+  const pend=CU&&Object.keys(_daSalvare).some(function(k){const q=_daSalvare[k];return q&&q.uid===CU.uid&&Object.keys(q.giorni||{}).length});
+  if(pend||_inVolo){ev.preventDefault();ev.returnValue="";return ""}})}catch(e){}
+async function saveTS(uid,y,m,si,days,mansione,sede,dettagli,comune,alunno,wName){
+  /* rev 35: involucro di _saveTS0 (che resta identica): conta i salvataggi in corso, tiene il giornale e lo stato */
+  const k=tsId(uid,y,m,si);const _g=_daSalvare[k]?Object.keys(_daSalvare[k].giorni||{}):[];const t0=Date.now();
+  if(cache[k]&&cache[k]._nuovoRec)delete cache[k]._nuovoRec;   /* documento che non c'era: _saveTS0 prova update, poi «not-found» → set intero */
+  _inVolo++;_voloDa=_ora();statoAgg();let r=false;
+  try{r=await _saveTS0(uid,y,m,si,days,mansione,sede,dettagli,comune,alunno,wName)}finally{_inVolo=Math.max(0,_inVolo-1)}
+  if(r===true){_ultimoOk=Date.now();delete _negati[k];if(!_dbDays[k])_dbDays[k]={};for(const d of _g){_dbDays[k][d]=_js((days&&days[d]&&typeof days[d]==="object")?days[d]:null)}if(CU&&uid===CU.uid)giornaleTogli(uid,k,_g,t0)}
+  else{if(_bandaPerm)_negati[k]=true;try{_erroriLog.push({t:new Date().toISOString(),k:k,perm:!!_bandaPerm});if(_erroriLog.length>30)_erroriLog.shift();localStorage.setItem("fo_errlog",JSON.stringify(_erroriLog))}catch(e){}giornaleSync()}
+  statoAgg();return r}
+let _erroriLog=(function(){try{return JSON.parse(localStorage.getItem("fo_errlog")||"[]")||[]}catch(e){return []}})();
+async function _saveTS0(uid,y,m,si,days,mansione,sede,dettagli,comune,alunno,wName){const k=tsId(uid,y,m,si);
   const _nuovo=(cache[k]===null);   /* rev 18: una lettura ha appena detto che il documento NON c'è: si crea intero, come prima */
   // Riscrittura pulita: normalizza gli orari storici (900->09:00) prima di salvare.
   // Cosi' il database si normalizza da solo, senza interventi massivi.
@@ -858,13 +965,20 @@ async function saveTS(uid,y,m,si,days,mansione,sede,dettagli,comune,alunno,wName
   try{const ref=db.collection("timesheets").doc(k);
     const up={};for(const c in p){if(c!=="days")up[c]=p[c]}
     for(const g of _giorni){const e=days?days[g]:undefined;up["days."+g]=(e&&typeof e==="object")?e:firebase.firestore.FieldValue.delete()}
-    if(_nuovo)await ref.set(p);else{try{await ref.update(up)}catch(e1){if(e1&&e1.code==="not-found")await ref.set(p);else throw e1}}
+    if(_nuovo)await ref.set(p);else{try{await ref.update(up)}catch(e1){
+      /* rev 35 (09/12/2026, CAUSA VERA del caso FERRARI, verificata con l'emulatore ufficiale): con le regole pubblicate il 03/12 un update su
+         un foglio che NON esiste ancora non risponde più «not-found» ma «permission-denied» (la regola legge resource.data, che è nullo).
+         Il primo foglio di un MESE NUOVO (creato copiando il servizio dal mese prima) non veniva quindi MAI creato: ogni ora scritta era
+         rifiutata, con la banda «il collegamento è caduto». Ora, se l'update è rifiutato e il foglio non c'è, lo si crea intero, come prima. */
+      let _manca=e1&&e1.code==="not-found";
+      if(!_manca&&e1&&e1.code==="permission-denied"){try{const _sn=await ref.get();_manca=!_sn.exists}catch(e2){}}
+      if(_manca)await ref.set(p);else throw e1}}
     _bandaPerm=false;bandaSalvataggio(false);return true}catch(e){console.error(e);_bandaPerm=erroreChiuso(e);
     const s2=_daSalvare[k]||(_daSalvare[k]={uid:uid,y:y,m:m,si:si,giorni:{}});for(const g of _giorni)s2.giorni[g]=true;
     bandaSalvataggio(true);return false}}
 /* rev 18: che cosa resta da scrivere, per foglio: {uid,y,m,si,giorni:{<giorno>:true}}. Serve a
    saveTS (scrive solo quei giorni) e a «Esci» (scrive tutto quello che è in sospeso prima di uscire). */
-function segnaDaSalvare(uid,y,m,si,d){const k=tsId(uid,y,m,si);const s=_daSalvare[k]||(_daSalvare[k]={uid:uid,y:y,m:m,si:si,giorni:{}});if(d!==null&&d!==undefined)s.giorni[d]=true}
+function segnaDaSalvare(uid,y,m,si,d){const k=tsId(uid,y,m,si);const s=_daSalvare[k]||(_daSalvare[k]={uid:uid,y:y,m:m,si:si,giorni:{}});if(d!==null&&d!==undefined)s.giorni[d]=true;_ultimaMod=_ora();setTimeout(giornaleSync,0);statoAgg()}
 /* rev 10 (07/11/2026). Prima qui c'era   catch(e){console.error(e)}   e basta: l'errore
    veniva ingoiato, quindi il "catch" di manualSave/manualSaveU non poteva mai scattare e il
    pulsante diceva "Salvato!" anche quando la scrittura NON era arrivata. Fogli ore non tiene
@@ -1009,6 +1123,7 @@ function bandeImpila(){
        (+8px), cosi' scorrendo fino in fondo si vede e si tocca tutto; spente le bande, lo spazio sparisce. */
     const hTot=hSalv+hAss+alt("banda-lett");
     document.body.style.paddingBottom=hTot>0?(hTot+8)+"px":"";
+    const st=document.getElementById("fo-stato");if(st)st.style.bottom=(hTot+6)+"px";   /* rev 35 */
   }catch(e){}
 }
 try{ window.addEventListener("resize",bandeImpila); }catch(e){}
@@ -2207,7 +2322,7 @@ async function preloadAllTS(uid){
   if(_preloadDone[uid])return;
   try{
     const snap=await db.collection("timesheets").where("workerUid","==",uid).get();
-    snap.forEach(doc=>{cache[doc.id]=doc.data()});
+    snap.forEach(doc=>{cache[doc.id]=doc.data();_dbSnap(doc.id,cache[doc.id])});
     _preloadDone[uid]=true;
     // Marco come "letti e vuoti" i mesi correnti/vicini dei 20 servizi non presenti,
     // cosi' loadTS non rifara' una lettura Firebase per ogni casella vuota.
@@ -2534,7 +2649,8 @@ window.esci=async function(){
     }
     if(!ok||_bandaOn){
       bandaSalvataggio(true);
-      if(!confirm("\u26a0\ufe0f ORE NON SALVATE: il collegamento \u00e8 caduto e le ultime ore scritte NON sono arrivate.\n\nSe esci adesso le PERDI.\nPremi ANNULLA, aspetta che torni la linea e premi \ud83d\udcbe Salva.\n\nVuoi uscire lo stesso?"))return;
+      giornaleSync();   /* rev 35 */
+      if(!confirm("\u26a0\ufe0f ORE NON SALVATE: le ultime ore scritte NON sono arrivate nel database.\n\nSe esci adesso restano solo su questo dispositivo: te le rimando al prossimo accesso da qui.\nPremi ANNULLA, aspetta che torni la linea e premi \ud83d\udcbe Salva.\n\nVuoi uscire lo stesso?"))return;
       _daSalvare={};bandaSalvataggio(false);
     }
   }catch(e){console.error(e)}

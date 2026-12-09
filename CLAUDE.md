@@ -30,7 +30,41 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 34 · 09dic26 — sul ramo di lavoro, in attesa del «main» di Christian** (su `main` la rev 33).
+  **Attuale: rev 35 · 09dic26 — sul ramo di lavoro, in attesa del «main» di Christian** (su `main` la rev 33; comprende la rev 34).
+  🔴 **rev 35 (09/12/2026, «INTERVENTO PRIORITARIO – VERIFICA E MESSA IN SICUREZZA DEL SALVATAGGIO DEI FOGLI ORE»; backup vero delle 21.51)**:
+  **CAUSA VERA DEL CASO FERRARI**, verificata col backup e con l'**emulatore ufficiale** (`regole-03dic26.rules`): il novembre dell'operatrice
+  era chiuso **su tutti e due i servizi** (04/12 16.59) e **nessun suo foglio di dicembre esisteva**. Con le regole pubblicate il 03/12 un
+  `update` su un foglio che **non esiste** risponde **«permission-denied»** («Null value error»: la regola legge `resource.data`), non più
+  «not-found»; `saveTS` creava il foglio (`set`) solo dopo un «not-found», quindi il **primo foglio di un mese nuovo** (nato copiando il
+  servizio dal mese prima: la cache non è `null`, si passa da `update`) **non veniva mai creato**. Ogni ora scritta era rifiutata, con la banda
+  «il collegamento è caduto»; uscire e rientrare non serviva. Misurato sul backup: nessun foglio di dicembre creato dopo il 03/12; a rischio
+  anche chi non ha ancora chiuso novembre (lo incontrerà aprendo dicembre) e **tutti a gennaio**. Correzione in `_saveTS0`: se l'`update` è
+  rifiutato, si legge il foglio e, **se non c'è**, lo si crea intero (`set`), come fino al 03/12. Regole non toccate.
+  ➕ **Protezioni contro la perdita silenziosa** (stessa rev):
+  1. **Giornale locale** (`localStorage` «fo_pend_<uid>», solo per quell'account, fuori dai dati): ogni giorno scritto e non ancora confermato
+     dal database resta sul dispositivo; al **prossimo accesso da qui** (`giornaleRecupera`, 1,5 s dopo l'ingresso) l'app lo **rimanda** se quel
+     giorno nel database è ancora quello di prima («base»), altrimenti **chiede** quale tenere; per un mese chiuso o bloccato **non cancella**
+     e dice di chiedere la riapertura; senza linea riprova al prossimo accesso. Funzioni `giornaleSync`, `giornaleTogli`, `_gDel`, `_dbSnap`,
+     `_js` (confronto stabile), variabile `_dbDays`.
+  2. **Stato del salvataggio sempre visibile** (`#fo-stato`, in basso a sinistra sopra le bande, solo per worker/editor; `statoAgg`): «✏️ Modifiche
+     da salvare…», «⏳ Salvataggio in corso…», «⏳ Il database non ha ancora confermato: non chiudere la pagina» (dopo 8 s), «✓ Tutto salvato
+     (alle HH.MM)», «⚠️ Errore di salvataggio: leggi la banda rossa», «📵 Connessione assente…», «🔄 Recupero delle ore rimaste non salvate…».
+     ⚠️ «Salvato» solo dopo la conferma del database (la promessa di Firestore si risolve all'arrivo sul server).
+  3. **Nuovi tentativi da soli** (`riprova`): quando torna la linea (evento `online`) e ogni 20 s finché la banda rossa è accesa; non sui fogli
+     rifiutati per mese chiuso (`_negati`).
+  4. **Chiusura della pagina** con ore non confermate: il browser chiede conferma (`beforeunload`); «Esci lo stesso» non le perde più: la domanda
+     ora dice «restano solo su questo dispositivo: te le rimando al prossimo accesso da qui».
+  5. **Registro degli errori** di salvataggio sul dispositivo (`localStorage` «fo_errlog», ultimi 30).
+  `saveTS` è ora un involucro (contatore dei salvataggi in corso, giornale, stato) di `_saveTS0`, che resta quella di prima salvo la correzione.
+  ⚠️ Diciture nuove, scritte da Claude: tutti i testi dello stato, dei tre avvisi del recupero, della domanda sul conflitto e la frase di «Esci».
+  **Provato**: `collaudo/fo-rev35.cjs` **25/0** con la finta Firestore che ora imita le regole vere (`updateMissing:'denied'` in `fakefb.js`):
+  il caso reale (rev 33 e rev 34: il foglio di dicembre non nasce mai; rev 35: nasce e il giorno è nel database), compilazione progressiva,
+  modifica, salvataggi ravvicinati, indirette col motivo, assenza su due servizi, ricaricamento, nuova scheda, linea caduta e ripresa da sola,
+  database lento (11 s), ricaricamento con ore pendenti (recuperate), sessione chiusa da fuori (recuperate), «Esci lo stesso» (recuperate),
+  due sessioni sullo stesso giorno (domanda), mese chiuso (non cancella), 390 px, 0 errori; confronto con la rev 34 (S00: ore perse).
+  ⚠️ Non verificato con Firebase vero né su telefoni veri. I dati di dicembre già scritti da FERRARI e mai arrivati **non sono recuperabili**
+  dal database (non ci sono mai entrati); restano solo se la sua pagina è ancora aperta.
+  Prima: **rev 34 · 09dic26** (sul ramo, mai su `main`):
   🔓 **rev 34 (09/12/2026, caso reale di un'operatrice: «riesco a scrivere le ore ma il sistema non me le salva, mi appare ORE NON SALVATE - il
   collegamento è caduto … e io la linea ce l'ho»; Christian: «Nu\*» per prepararla)**: dal 03/12 le regole (`regole-03dic26.rules`) rifiutano
   le modifiche dell'operatore a un foglio con `meseChiuso:true`. Se un mese risultava chiuso **solo su alcuni servizi** (chiusura rimasta a metà,
