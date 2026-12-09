@@ -45,10 +45,23 @@ c'è solo una scorciatoia per aprirla.
   4. Banda e avviso: un rifiuto del database (`permission-denied`, funzione `erroreChiuso`, variabili `_bandaPerm`/`_bandaPermAss`) dice
      «⚠️ ORE NON SALVATE — questo foglio è già chiuso (mese chiuso o bloccato): non si può più modificare. Se serve, chiedi all'amministratore di
      riaprirlo.» (e la variante per l'assenza); la linea caduta dice come prima «il collegamento è caduto».
+  5. **Secondo innesco trovato** (Christian: «Non deve più accadere che un dipendente mi scriva quanto dice Ferrari»): in «I miei servizi» il pulsante
+     **«Applica a tutti i mesi»** (`applyServiceToAllMonths`) saltava solo i mesi bloccati dall'admin e riscriveva anche quelli **chiusi** dal
+     lavoratore: rifiuto del database, banda «collegamento caduto» e intanto «Fatto! Dati aggiornati su N mesi». Ora salta anche i mesi con
+     `meseChiuso:true` (contati fra i «saltati perché chiusi») e guarda l'esito di ogni scrittura: se qualcuna non arriva lo dice («⚠️ Dati
+     aggiornati su X mese/i su N: … NON salvato/i»).
+  6. **Assenza** in un mese con un servizio già chiuso: l'assenza va su tutti i servizi del giorno, quindi non si può scrivere; ora l'app lo dice
+     subito («⚠️ Non posso segnare l'assenza del giorno … è già chiuso e autorizzato … chiedi all'amministratore di riaprirlo.») e non scrive niente.
+  7. **«↩ Riapri» dell'amministratore riapre TUTTI i servizi chiusi del mese** di quel lavoratore (un batch), non più il solo servizio premuto: era
+     così che nasceva il mese «chiuso a metà» (lo dimostra la prova rev 19, R23-R26: l'admin riapriva il servizio 0, il servizio 1 restava chiuso e,
+     con le regole vere, la richiusura sarebbe stata rifiutata). ⚠️ Dicitura della conferma adattata, scritta da Claude: «Riaprire il mese chiuso dal
+     lavoratore? Si riaprono tutti i servizi chiusi di questo mese (N): …».
+  **Controllo di tutte le scritture del lavoratore sui fogli** (saveTS e i suoi 23 punti, assenza, chiusura, «Applica a tutti i mesi», elimina
+  servizio, configurazione del servizio): ognuna ora rispetta le stesse condizioni delle regole (mese bloccato, mese chiuso, foglio proprio).
   Regole Firestore **non toccate**. ⚠️ Diciture nuove, scritte da Claude: le due fasce verdi e i testi del rifiuto. ⚠️ Limite: un'assenza scelta
   su un servizio aperto, in un giorno in cui un altro servizio è già chiuso, resta rifiutata (scrive su tutti i servizi del giorno); ora lo dice.
-  **Provato**: `collaudo/fo-rev34.cjs` **13/0** con la finta Firestore che imita la regola (confronto con la rev 33 in `/fo33/`: lì la chiusura
-  fallisce sempre con «Non c'è collegamento»). ⚠️ Non verificato con Firebase vero: per sbloccare subito l'operatrice basta che l'admin riapra il
+  **Provato**: `collaudo/fo-rev34.cjs` **17/0** con la finta Firestore che imita la regola (confronto con la rev 33 in `/fo33/`: lì la chiusura
+  fallisce sempre con «Non c'è collegamento» e «Applica a tutti i mesi» accende la banda della linea caduta). ⚠️ Non verificato con Firebase vero: per sbloccare subito l'operatrice basta che l'admin riapra il
   servizio rimasto chiuso («↩ Riapri»).
   Prima: **rev 33 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* per tutto»)** (prima su `main` la rev 32).
   🔵 **rev 33 (04/12/2026, Christian: «Usiamo ral 5005 in luogo del marroncino delle schede operatori light»)**: nelle schermate degli operatori

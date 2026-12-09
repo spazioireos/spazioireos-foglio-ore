@@ -17,7 +17,7 @@ const SEC = { mansione: 'Insegnante/Istruttore', sede: 'Casa di quartiere', dett
 const CH = { workerConfirmed: true, workerConfirmedAt: '2026-12-01T10:00:00.000Z', meseChiuso: true, meseChiusoAt: '2026-12-01T10:00:00.000Z' };
 function fogli(w, y, m, ex0) { const uid = w.auth.uid, n = w.doc.name; const a = H.ts(uid, y, m, 0, D(), { workerName: n }), b = H.ts(uid, y, m, 1, D(), Object.assign({ workerName: n }, SEC));
   Object.assign(a[Object.keys(a)[0]], ex0 || {}); return Object.assign(a, b); }
-const seme = id => H.seme(id, [ADM, WM, WN, WL], Object.assign({}, fogli(WM, 2026, 11, CH), fogli(WN, 2026, 11), fogli(WL, 2026, 11)));
+const seme = id => H.seme(id, [ADM, WM, WN, WL], Object.assign({}, fogli(WM, 2026, 10), fogli(WM, 2026, 11, CH), fogli(WN, 2026, 11), fogli(WL, 2026, 11)));
 const K = (w, si, m) => 'timesheets/' + w.auth.uid + '__2026_' + (m || 11) + '_' + si;
 const DENY = [{ path: K(WM, 0), op: 'write' }];   // = regola: foglio con meseChiuso:true non modificabile dall'operatore
 async function apriC(browser, id, opz) {
@@ -79,6 +79,27 @@ const scrivi = async (t, riga, a, b) => { const r = t.page.locator('.tbl tbody t
     { const t = await apriC(browser, 'r34-5', {}); await H.entra(t, WN.auth.email); await t.page.waitForTimeout(900); await chiudi(t);
       const a = await doc(t, K(WN, 0)), b = await doc(t, K(WN, 1));
       c('Q10', 'Chiusura normale (nessun servizio già chiuso): tutti e due chiusi come prima', 'meseChiuso true · true', a.meseChiuso + ' · ' + b.meseChiuso, a.meseChiuso === true && b.meseChiuso === true && !(await velo(t)));
+      err.push(...(await H.fine(t))); }
+    // 6. «Applica a tutti i mesi» (I miei servizi) e assenza in un mese chiuso a metà
+    for (const [url, tag] of [[U33, 'rev 33 (confronto)'], [U34, 'rev 34']]) {
+      const t = await apriC(browser, 'r34-7' + tag.length, { url, cfg: { deny: DENY }, data: new Date('2026-11-20T09:00:00') }); await H.entra(t, WM.auth.email); await t.page.waitForTimeout(900);
+      await t.page.evaluate(() => renderMieiServizi()); await t.page.waitForTimeout(900);
+      await t.page.evaluate(() => { const e = document.getElementById('ms-det-0'); if (e) e.value = 'VIA NUOVA 9'; });
+      await t.page.evaluate(() => applyServiceToAllMonths(0)); await t.page.waitForTimeout(1800);
+      const dlg = t.dialoghi.filter(x => /Dati aggiornati|Fatto!/.test(x)).pop() || ''; const b = await banda(t); const s0 = (await H.scritture(t)).filter(x => x.path === K(WM, 0)).length;
+      const ott = await doc(t, K(WM, 0, 10));
+      if (tag === 'rev 33 (confronto)') c('Q13', tag + ': «Applica a tutti i mesi» prova a riscrivere novembre (chiuso), dice «Fatto!» e accende la banda della linea caduta', 'banda «collegamento caduto»', b.slice(0, 60) + ' · ' + dlg.slice(0, 50), /collegamento è caduto/.test(b));
+      else c('Q14', tag + ': «Applica a tutti i mesi» salta novembre (chiuso), aggiorna ottobre, nessuna banda', 'ottobre VIA NUOVA 9 · 0 scritture su novembre s0 · «1 mese/i saltato/i»', ott.dettagli + ' · ' + s0 + ' · ' + dlg.replace(/\n/g, ' ') + ' · banda=' + b, ott.dettagli === 'VIA NUOVA 9' && s0 === 0 && /saltato/.test(dlg) && !b);
+      if (tag === 'rev 34') { await vista(t, 2026, 11, 'foglio', 1); const n0 = (await H.scritture(t)).length;
+        await t.page.evaluate(() => onAbs(12, 'FERIE')); await t.page.waitForTimeout(1200);
+        const a = t.dialoghi.filter(x => /Non posso segnare l'assenza/.test(x)).pop() || ''; const n1 = (await H.scritture(t)).length;
+        c('Q15', 'rev 34: assenza su un servizio aperto in un mese chiuso a metà: lo dice subito e non scrive niente', '«Non posso segnare l\'assenza … già chiuso» · 0 scritture', a.slice(0, 90) + ' · scritture=' + (n1 - n0), /Non posso segnare l'assenza del giorno 12/.test(a) && n1 === n0); }
+      err.push(...(await H.fine(t))); }
+    // 7. riapertura dell'admin: riapre TUTTI i servizi chiusi del mese (niente più mesi «chiusi a metà»)
+    { const t = await apriC(browser, 'r34-8', { data: new Date('2026-12-09T09:00:00') }); await H.entra(t, H.ADMIN); await t.page.waitForTimeout(1200);
+      await t.page.evaluate(([uid]) => { as.year = 2026; as.month = 11; return adminReopenMonth(uid, 1); }, [WM.auth.uid]); await t.page.waitForTimeout(1200);
+      const a = await doc(t, K(WM, 0)), b = await doc(t, K(WM, 1)); const q = t.dialoghi.filter(x => /Riaprire il mese/.test(x)).pop() || '';
+      c('Q16', 'Admin: «↩ Riapri» su un servizio riapre anche l\'altro servizio chiuso del mese', 's0 meseChiuso=false · «Si riaprono tutti i servizi chiusi di questo mese (2)»', 's0=' + a.meseChiuso + ' wc=' + a.workerConfirmed + ' · s1=' + b.meseChiuso + ' · ' + q.replace(/\n/g, ' ').slice(0, 90), a.meseChiuso === false && a.workerConfirmed === false && a.completamento === undefined && /Si riaprono tutti i servizi chiusi di questo mese \(2\)/.test(q));
       err.push(...(await H.fine(t))); }
     // 5. 390 px
     { const t = await apriC(browser, 'r34-6', { cfg: { deny: DENY }, data: new Date('2026-11-20T09:00:00'), viewport: { width: 390, height: 800 } }); await H.entra(t, WM.auth.email); await t.page.waitForTimeout(900);

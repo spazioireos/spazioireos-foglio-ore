@@ -1517,13 +1517,16 @@ window.applyServiceToAllMonths=async function(i){
     if(ts&&ts.mansione){
       const[yy,mm]=coords[idx];
       const locked=await isMonthLocked(yy,mm);
-      if(locked){skipped++;continue}
+      if(locked||ts.meseChiuso===true){skipped++;continue}   /* rev 34: anche i mesi CHIUSI dal lavoratore (le regole non li accettano piu') */
       saveJobs.push(saveTS(uid,yy,mm,i,ts.days||{},mansione,sede,dettagli,comune,alunno,CUD.name));
       count++;
     }
   }
-  await Promise.all(saveJobs);
+  const _esiti=await Promise.all(saveJobs);
+  const _nonOk=_esiti.filter(function(r){return r===false}).length;   /* rev 34: prima diceva «Fatto!» anche se una scrittura non arrivava */
   _preloadDone[uid]=false; // forza il ricaricamento dopo l'applicazione multipla
+  if(_nonOk>0){alert("\u26a0\ufe0f Dati aggiornati su "+(count-_nonOk)+" mese/i su "+count+": "+_nonOk+" mese/i NON salvato/i (guarda la banda rossa in basso)."+(skipped>0?"\n"+skipped+" mese/i saltato/i perché chiuso/i.":""));renderMieiServizi();return}
+  bandaSalvataggio(false);
   alert("Fatto! Dati aggiornati su "+count+" mese/i."+(skipped>0?"\n"+skipped+" mese/i saltato/i perché chiuso/i.":""));
   renderMieiServizi();
 };
@@ -2563,10 +2566,18 @@ window.confirmMonth=async function(si){
     (ws.view==="unico")?renderFoglioUnico():renderWorker();
   }
 };
-window.adminReopenMonth=function(uid,si){
-  const y=as.year,m=as.month,k=tsId(uid,y,m,si);
-  if(!confirm("Riaprire il mese chiuso dal lavoratore per questo servizio?\n\nL'autorizzazione del lavoratore verra' rimossa; potra' re-inserire e richiudere.")) return;
-  db.collection("timesheets").doc(k).update({workerConfirmed:false,workerConfirmedAt:null,meseChiuso:false,meseChiusoAt:null,completamento:firebase.firestore.FieldValue.delete()}).then(function(){if(cache[k]){cache[k].workerConfirmed=false;cache[k].workerConfirmedAt=null;cache[k].meseChiuso=false;cache[k].meseChiusoAt=null;delete cache[k].completamento;}renderAdmin();}).catch(function(e){alert("Errore nel riaprire: "+(e&&e.message?e.message:e));});
+window.adminReopenMonth=async function(uid,si){
+  /* rev 34 (09/12/2026, Christian: «Non deve più accadere che un dipendente mi scriva quanto dice Ferrari»). PRIMA si riapriva il SOLO servizio
+     premuto: gli altri servizi del mese restavano con meseChiuso:true, le regole (03/12) non li lasciano più toccare al lavoratore e il mese
+     «chiuso a metà» lo bloccava (ore rifiutate, chiusura impossibile). ORA si riaprono, in un colpo solo, il servizio premuto e TUTTI gli altri
+     servizi chiusi di quel mese per quel lavoratore. */
+  const y=as.year,m=as.month,k0=tsId(uid,y,m,si);
+  const ks=[k0];
+  try{for(let i=0;i<20;i++){if(i===si)continue;const t=await loadTS(uid,y,m,i);if(t&&(t.meseChiuso===true||t.workerConfirmed===true||t.completamento!==undefined))ks.push(tsId(uid,y,m,i))}}catch(e){}
+  if(!confirm("Riaprire il mese chiuso dal lavoratore?\n\nSi riaprono tutti i servizi chiusi di questo mese ("+ks.length+"): l'autorizzazione del lavoratore verra' rimossa; potra' re-inserire e richiudere.")) return;
+  const up={workerConfirmed:false,workerConfirmedAt:null,meseChiuso:false,meseChiusoAt:null,completamento:firebase.firestore.FieldValue.delete()};
+  const batch=db.batch();ks.forEach(function(k){batch.update(db.collection("timesheets").doc(k),up)});
+  batch.commit().then(function(){ks.forEach(function(k){if(cache[k]){cache[k].workerConfirmed=false;cache[k].workerConfirmedAt=null;cache[k].meseChiuso=false;cache[k].meseChiusoAt=null;delete cache[k].completamento;}});renderAdmin();}).catch(function(e){alert("Errore nel riaprire: "+(e&&e.message?e.message:e));});
 };
 window.reopenMonth=function(si){
   /* rev 19 (Christian: «dopo la chiusura riapre solo l'admin»): il lavoratore non riapre più da sé */
@@ -3024,6 +3035,9 @@ async function applyAbsGiornata(d,v){
   if(v&&diffType.length){
     alert("⚠️ Il giorno "+d+" aveva un'assenza diversa (\""+diffType[0]+"\") su un altro servizio.\nL'assenza vale per tutta la giornata: ora sarà \""+v+"\" su tutti i servizi.");
   }
+  /* rev 34: se un servizio di questo mese e' gia' chiuso, l'assenza (che va su tutti i servizi del giorno) non si puo' scrivere: lo si dice prima, senza scrivere niente */
+  if(chiuRuolo()&&chiuN(y,m)>=chiuN(CHIUSURA_DAL.y,CHIUSURA_DAL.m)){const _chi=[];for(const i of conf){const t=await loadTS(uid,y,m,i);if(t&&t.meseChiuso===true)_chi.push(SVC_LABELS[i])}
+    if(_chi.length){alert("\u26a0\ufe0f Non posso segnare l'assenza del giorno "+d+": in questo mese "+_chi.join(", ")+(_chi.length>1?" sono già chiusi":" è già chiuso")+" e autorizzato, e l'assenza vale per tutti i servizi della giornata.\nSe serve, chiedi all'amministratore di riaprirlo.");return false}}
   // Applico a tutti i servizi configurati con UN BATCH ATOMICO:
   // o tutte le scritture vanno a buon fine, o nessuna (niente stato "a metà").
   const batch=db.batch();
