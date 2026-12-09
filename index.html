@@ -519,7 +519,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 33 · 04dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 34 · 09dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -539,7 +539,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 33 \u00b7 04dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 34 \u00b7 09dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -859,7 +859,7 @@ async function saveTS(uid,y,m,si,days,mansione,sede,dettagli,comune,alunno,wName
     const up={};for(const c in p){if(c!=="days")up[c]=p[c]}
     for(const g of _giorni){const e=days?days[g]:undefined;up["days."+g]=(e&&typeof e==="object")?e:firebase.firestore.FieldValue.delete()}
     if(_nuovo)await ref.set(p);else{try{await ref.update(up)}catch(e1){if(e1&&e1.code==="not-found")await ref.set(p);else throw e1}}
-    bandaSalvataggio(false);return true}catch(e){console.error(e);
+    _bandaPerm=false;bandaSalvataggio(false);return true}catch(e){console.error(e);_bandaPerm=erroreChiuso(e);
     const s2=_daSalvare[k]||(_daSalvare[k]={uid:uid,y:y,m:m,si:si,giorni:{}});for(const g of _giorni)s2.giorni[g]=true;
     bandaSalvataggio(true);return false}}
 /* rev 18: che cosa resta da scrivere, per foglio: {uid,y,m,si,giorni:{<giorno>:true}}. Serve a
@@ -886,6 +886,11 @@ let _bandaOn=false;
    ⚠️ La FIRMA della funzione non cambia (`tipo` resta il secondo parametro facoltativo),
    quindi i punti che la chiamano restano identici; cambia solo SU QUALE banda scrive.
    ⚠️ I DUE TESTI sono rimasti identici, carattere per carattere, a quelli della rev 15. */
+/* rev 34 (09/12/2026, caso FERRARI: «riesco a scrivere le ore ma il sistema non me le salva … e io la linea ce l'ho»).
+   Dal 03/12 le regole rifiutano le modifiche a un foglio di un mese CHIUSO (meseChiuso) o BLOCCATO: quel rifiuto
+   («permission-denied») finiva nella stessa banda della linea caduta. Ora la banda dice la causa vera. */
+let _bandaPerm=false,_bandaPermAss=false;
+function erroreChiuso(e){return !!(e&&(e.code==="permission-denied"||/permission/i.test(String(e.message||""))))}
 function bandaSalvataggio(mostra,tipo){
   try{
     const ass=(tipo==="assenza");
@@ -900,8 +905,8 @@ function bandaSalvataggio(mostra,tipo){
     if(mostra){
       const t=document.getElementById(id+"-txt");
       if(t)t.innerHTML=ass
-        ? '\u26a0\ufe0f <b>ASSENZA NON SALVATA</b> \u2014 il collegamento \u00e8 caduto. Il <b>\ud83d\udcbe Salva</b> non la rimette: quando torna la linea <b>riscegli l\'assenza dalla tendina</b>.'
-        : '\u26a0\ufe0f <b>ORE NON SALVATE</b> \u2014 il collegamento \u00e8 caduto. Non chiudere la pagina: quando torna la linea premi <b>\ud83d\udcbe Salva</b>.';
+        ? (_bandaPermAss?'\u26a0\ufe0f <b>ASSENZA NON SALVATA</b> \u2014 un foglio di questo giorno \u00e8 gi\u00e0 chiuso (mese chiuso o bloccato): non si pu\u00f2 pi\u00f9 modificare. Se serve, chiedi all\'amministratore di riaprirlo.':'\u26a0\ufe0f <b>ASSENZA NON SALVATA</b> \u2014 il collegamento \u00e8 caduto. Il <b>\ud83d\udcbe Salva</b> non la rimette: quando torna la linea <b>riscegli l\'assenza dalla tendina</b>.')
+        : (_bandaPerm?'\u26a0\ufe0f <b>ORE NON SALVATE</b> \u2014 questo foglio \u00e8 gi\u00e0 chiuso (mese chiuso o bloccato): non si pu\u00f2 pi\u00f9 modificare. Se serve, chiedi all\'amministratore di riaprirlo.':'\u26a0\ufe0f <b>ORE NON SALVATE</b> \u2014 il collegamento \u00e8 caduto. Non chiudere la pagina: quando torna la linea premi <b>\ud83d\udcbe Salva</b>.');
     }
     b.style.display=mostra?"flex":"none";
     if(!ass)_bandaOn=!!mostra;
@@ -1167,12 +1172,14 @@ window.chiudiMese=async function(){
     /* prima le ore ancora in sospeso (come «Esci», rev 18) */
     clearTimeout(svTimer);clearTimeout(snTimer);for(const t in fuT)clearTimeout(fuT[t]);_pendingSave=null;
     for(const k of Object.keys(_daSalvare)){const q=_daSalvare[k],ts=cache[k];if(!q||q.uid!==CU.uid||!ts)continue;
+      if(ts.meseChiuso===true&&q.y===P.y&&q.m===P.m)continue;   /* rev 34: foglio gia' chiuso, il database non lo accetta piu' */
       const r=await Promise.race([saveTS(q.uid,q.y,q.m,q.si,ts.days||{},ts.mansione||"",ts.sede||"",ts.dettagli||"",ts.comune||"",ts.alunno||"",CUD.name),attesa(8000)]);
       if(r!==true)ok=false}
     if(ok){
       const iso=new Date().toISOString();
       const st=await chiuStato(CU.uid,P.y,P.m,true);
       for(const i of st.daScrivere){const k=tsId(CU.uid,P.y,P.m,i);
+        if(st.docs[i]&&st.docs[i].meseChiuso===true)continue;   /* rev 34: servizio gia' chiuso (chiusura rimasta a meta' o riapertura di un solo servizio): non si riscrive, le regole lo rifiutano */
         const up={workerConfirmed:true,workerConfirmedAt:iso,meseChiuso:true,meseChiusoAt:iso};
         if(P.dip===true)up.completamento=comp;
         const r=await Promise.race([db.collection("timesheets").doc(k).update(up).then(()=>true,e=>{console.error(e);return false}),attesa(8000)]);
@@ -2055,6 +2062,9 @@ async function renderWorker(){
   const anagTabs=SVC.map((_,i)=>loadSvcAnagCached(uid,y,m,i));
   const names=anagTabs.map(d=>d&&d.mansione?(d.mansione+(d.sede?" / "+d.sede:"")+(d.dettagli?" - "+d.dettagli:"")+(d.comune?" ("+d.comune+")":"")+(d.alunno?" ["+d.alunno+"]":"")).toUpperCase():"");
   let ts=allTabs[si];
+  /* rev 34: servizio gia' chiuso in un mese non ancora chiuso del tutto = sola lettura (le regole non lo accettano piu') */
+  const _svcChiuso=!monthLocked&&chiuRuolo()&&chiuN(y,m)>=chiuN(CHIUSURA_DAL.y,CHIUSURA_DAL.m)&&!!(ts&&ts.meseChiuso===true);
+  if(_svcChiuso)monthLocked=true;
   // Auto-copy mansione/sede/dettagli from previous month if empty (skip if locked)
   if(!monthLocked&&(!ts||!ts.mansione)){
     const prev=await findAnyMonthAnag(uid,y,m,si);
@@ -2123,6 +2133,8 @@ async function renderWorker(){
   }else if(_chiusoW){
     const _risp=chiuRispostaRiga(await chiuRisposta(uid,y,m));   /* rev 27 */
     h+=`<div style="padding:10px 14px;background:#EAF7EC;border-bottom:2px solid #2E7D32;text-align:center;font-weight:700;color:#1B5E20;font-size:13px">🔒 Mese chiuso e autorizzato — per modificarlo chiedi all'amministratore di riaprirlo.${_risp}</div>`;
+  }else if(_svcChiuso){
+    h+=`<div style="padding:10px 14px;background:#EAF7EC;border-bottom:2px solid #2E7D32;text-align:center;font-weight:700;color:#1B5E20;font-size:13px">🔒 Questo servizio è già chiuso e autorizzato — per modificarlo chiedi all'amministratore di riaprirlo.</div>`;
   }
   const lkd=monthLocked?"disabled":"";
   const svcBg=SVC_COLORS[si]||"var(--bg)";
@@ -2605,6 +2617,9 @@ async function renderFoglioUnico(){
   fuAnags=anags;
   const conf=[];for(let i=0;i<20;i++)if(anags[i]&&anags[i].mansione)conf.push(i);
   const docs=await Promise.all(SVC.map((_,i)=>loadTS(uid,y,m,i)));
+  /* rev 34: mese chiuso solo su alcuni servizi = foglio unico in sola lettura (scriverebbe anche sui fogli chiusi) */
+  const _parzChiuso=!monthLocked&&chiuRuolo()&&chiuN(y,m)>=chiuN(CHIUSURA_DAL.y,CHIUSURA_DAL.m)&&docs.some(d=>d&&d.meseChiuso===true);
+  if(_parzChiuso)monthLocked=true;
   // Fasce da mostrare nel foglio unico (Opzione 1): max tra usate in qualsiasi servizio e aperte manualmente
   let fuUsedDir=1,fuUsedInd=1;
   for(let i=0;i<20;i++){const dd=docs[i];if(dd&&dd.days){fuUsedDir=Math.max(fuUsedDir,countFasceDirUsate(dd.days,nd));fuUsedInd=Math.max(fuUsedInd,countFasceIndUsate(dd.days,nd))}}
@@ -2635,6 +2650,7 @@ async function renderFoglioUnico(){
   if(_lockAdm)h+=`<div style="margin:10px 14px;padding:10px 14px;background:#FEF6F6;border:2px solid var(--red);border-radius:8px;font-size:13px;font-weight:700;color:#A32D2D">🔒 Questo mese è stato chiuso dall'amministratore: puoi solo consultarlo.</div>`;
   else if(_chiusoW){const _risp=chiuRispostaRiga(await chiuRisposta(uid,y,m));   /* rev 27 */
     h+=`<div style="margin:10px 14px;padding:10px 14px;background:#EAF7EC;border:2px solid #2E7D32;border-radius:8px;font-size:13px;font-weight:700;color:#1B5E20">🔒 Mese chiuso e autorizzato — per modificarlo chiedi all'amministratore di riaprirlo.${_risp}</div>`;}
+  else if(_parzChiuso)h+=`<div style="margin:10px 14px;padding:10px 14px;background:#EAF7EC;border:2px solid #2E7D32;border-radius:8px;font-size:13px;font-weight:700;color:#1B5E20">🔒 Alcuni servizi di questo mese sono già chiusi e autorizzati: qui puoi solo consultare. Gli altri servizi si compilano dal foglio del servizio («I miei servizi»).</div>`;
   h+=`<div style="padding:14px 14px 0">`+instrBox("Qui scrivi le ore di tutti i tuoi servizi in <b>una sola tabella</b>. Per ogni giorno scegli il <b>servizio</b> nella tendina colorata e scrivi gli orari. <b>Non serve mettere i due punti</b>: scrivi l'ora con <b>4 cifre</b> e il programma la sistema da sola. Per esempio <b>0900</b> diventa 09:00, <b>0930</b> diventa 09:30, <b>1430</b> diventa 14:30. Ricordati lo <b>zero davanti</b> per le ore prima delle 10 (es. 0800 per le otto). Se in un giorno hai lavorato su <b>più servizi</b>, premi il pulsantino <b>➕</b> accanto al giorno: si aggiunge un'altra riga. Se spezzi la giornata in <b>più fasce</b>, usa i pulsantini <b>➕</b> sopra le colonne \"Ore dirette\" e \"Ore indirette\". L'<b>assenza</b> vale per tutta la giornata: la trovi una volta sola per giorno. Alla fine premi il pulsante <b>💾 Salva</b>.","fun")+`</div>`;
   h+=await buildResiduoAnnuoPanel(uid);
   h+=await buildOperatorCapPanel(uid);
@@ -3058,12 +3074,13 @@ async function applyAbsGiornata(d,v){
     catch(e){
       console.error(e);
       for(const kk of toccate) delete cache[kk];
+      _bandaPermAss=erroreChiuso(e);   /* rev 34 */
       bandaSalvataggio(true,"assenza");   /* rev 15 */
-      try{ alert("\u26a0\ufe0f L'assenza NON \u00e8 stata salvata: il collegamento \u00e8 caduto.\nRiprova quando torna la linea."); }catch(e2){}
+      try{ alert(_bandaPermAss?"\u26a0\ufe0f L'assenza NON \u00e8 stata salvata: un foglio di questo giorno \u00e8 gi\u00e0 chiuso (mese chiuso o bloccato).\nSe serve, chiedi all'amministratore di riaprirlo.":"\u26a0\ufe0f L'assenza NON \u00e8 stata salvata: il collegamento \u00e8 caduto.\nRiprova quando torna la linea."); }catch(e2){}
       return false;
     }
   }
-  bandaSalvataggio(false,"assenza");   /* rev 17: chiude la banda DELL'ASSENZA, non quella delle ore */
+  _bandaPermAss=false;bandaSalvataggio(false,"assenza");   /* rev 17: chiude la banda DELL'ASSENZA, non quella delle ore */
   return true;
 }
 window.onAbs=async function(d,v){

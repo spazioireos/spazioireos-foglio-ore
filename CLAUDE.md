@@ -30,7 +30,27 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 33 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* per tutto»)** (prima su `main` la rev 32).
+  **Attuale: rev 34 · 09dic26 — sul ramo di lavoro, in attesa del «main» di Christian** (su `main` la rev 33).
+  🔓 **rev 34 (09/12/2026, caso reale di un'operatrice: «riesco a scrivere le ore ma il sistema non me le salva, mi appare ORE NON SALVATE - il
+  collegamento è caduto … e io la linea ce l'ho»; Christian: «Nu\*» per prepararla)**: dal 03/12 le regole (`regole-03dic26.rules`) rifiutano
+  le modifiche dell'operatore a un foglio con `meseChiuso:true`. Se un mese risultava chiuso **solo su alcuni servizi** (chiusura rimasta a metà,
+  o riapertura dell'admin di un servizio solo: `adminReopenMonth` è per servizio) l'app lo considerava aperto: (a) le ore scritte sul foglio già
+  chiuso venivano rifiutate e la banda diceva «il collegamento è caduto»; (b) «✔ Autorizzo le ore e chiudo» riscriveva anche il foglio già chiuso,
+  veniva rifiutata e diceva «Non c'è collegamento»: **operatrice bloccata per sempre**, da ogni dispositivo. Correzioni:
+  1. `chiudiMese` **salta i fogli già chiusi** (sia le ore in sospeso sia la scrittura della chiusura): una chiusura rimasta a metà si completa.
+  2. Foglio del servizio: un servizio con `meseChiuso:true` in un mese non chiuso del tutto è in **sola lettura** (`_svcChiuso`) con la fascia
+     verde «🔒 Questo servizio è già chiuso e autorizzato — per modificarlo chiedi all'amministratore di riaprirlo.»
+  3. Foglio unico: se qualche servizio del mese è già chiuso, **sola lettura** (`_parzChiuso`) con «🔒 Alcuni servizi di questo mese sono già
+     chiusi e autorizzati: qui puoi solo consultare. Gli altri servizi si compilano dal foglio del servizio («I miei servizi»).»
+  4. Banda e avviso: un rifiuto del database (`permission-denied`, funzione `erroreChiuso`, variabili `_bandaPerm`/`_bandaPermAss`) dice
+     «⚠️ ORE NON SALVATE — questo foglio è già chiuso (mese chiuso o bloccato): non si può più modificare. Se serve, chiedi all'amministratore di
+     riaprirlo.» (e la variante per l'assenza); la linea caduta dice come prima «il collegamento è caduto».
+  Regole Firestore **non toccate**. ⚠️ Diciture nuove, scritte da Claude: le due fasce verdi e i testi del rifiuto. ⚠️ Limite: un'assenza scelta
+  su un servizio aperto, in un giorno in cui un altro servizio è già chiuso, resta rifiutata (scrive su tutti i servizi del giorno); ora lo dice.
+  **Provato**: `collaudo/fo-rev34.cjs` **13/0** con la finta Firestore che imita la regola (confronto con la rev 33 in `/fo33/`: lì la chiusura
+  fallisce sempre con «Non c'è collegamento»). ⚠️ Non verificato con Firebase vero: per sbloccare subito l'operatrice basta che l'admin riapra il
+  servizio rimasto chiuso («↩ Riapri»).
+  Prima: **rev 33 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* per tutto»)** (prima su `main` la rev 32).
   🔵 **rev 33 (04/12/2026, Christian: «Usiamo ral 5005 in luogo del marroncino delle schede operatori light»)**: nelle schermate degli operatori
   light (pagina dell'editor con la sua tabella, il modulo «Aggiungi operatore light» e la «🔎 Query»; i pulsanti «🗂️ VAI A OPERATORI LIGHT DI CUI TI
   OCCUPI» in home e in testata; la linguetta «⚡ Operatori light» dell'admin) il marroncino diventa **blu RAL 5005 `#154889`**: `#B87333` → `#154889`,
