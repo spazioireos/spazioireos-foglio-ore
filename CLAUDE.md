@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 35 · 09dic26 — sul ramo di lavoro, in attesa del «main» di Christian** (su `main` la rev 33; comprende la rev 34).
+  **Attuale: rev 35 · 09dic26 — approvata da Christian e portata su `main` il 09/12/2026 («Porta»)** (prima su `main` la rev 33; comprende la rev 34).
   🔴 **rev 35 (09/12/2026, «INTERVENTO PRIORITARIO – VERIFICA E MESSA IN SICUREZZA DEL SALVATAGGIO DEI FOGLI ORE»; backup vero delle 21.51)**:
   **CAUSA VERA DEL CASO FERRARI**, verificata col backup e con l'**emulatore ufficiale** (`regole-03dic26.rules`): il novembre dell'operatrice
   era chiuso **su tutti e due i servizi** (04/12 16.59) e **nessun suo foglio di dicembre esisteva**. Con le regole pubblicate il 03/12 un
