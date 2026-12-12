@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 36 · 12dic26 — sul ramo di lavoro, in attesa del «Nu\*» di Christian** (su `main` la rev 35).
+  **Attuale: rev 36 · 12dic26 — approvata da Christian e portata su `main` il 12/12/2026 («Nu\*»)** (prima su `main` la rev 35).
   💶 **rev 36 (12/12/2026, Christian: «nei box delle ore compilate dagli editor inserisci anche una cella Importo orario lordo (se conosciuto). Importo
   forfettario lordo (se conosciuto) Altre note (se valide per tutto il periodo). Gli importi li voglio formato valuta con due decimali, mentre le altre note
   con campo testo max 200 caratteri» → «Anno scolastico», «Riga editor + admin»)**: operatori light. Dato nuovo nella scheda `lightsheets`:
