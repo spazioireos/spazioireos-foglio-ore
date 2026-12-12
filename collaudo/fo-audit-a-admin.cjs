@@ -80,7 +80,7 @@ const OUT = H.OUT + '/flussi'; try { fs.mkdirSync(OUT, { recursive: true }); } c
       const fogli = Object.keys(z.files).filter(n => /worksheets\/sheet/.test(n));
       const ss = await z.files['xl/workbook.xml'].async('string');
       const sh = await z.files['xl/worksheets/sheet1.xml'].async('string');
-      const u35 = (sh.match(/<c r="U35"[^>]*><v>([^<]*)/) || [])[1];
+      const u35 = (() => { const X = require(require('path').join('/home/user/rendicontazione-usoint/collaudo/comune/.strumenti/node_modules/xlsx')); const w = X.read(buf); const a = X.utils.sheet_to_json(w.Sheets[w.SheetNames[0]], { header: 1 }); const r = a.find(x => x[1] === 'TOTALI'); return r ? String(r[20]) : undefined; })();   // rev 38: la riga TOTALI non è più alla riga 35 (attesa aggiornata)
       const core = z.files['docProps/core.xml'] ? await z.files['docProps/core.xml'].async('string') : '';
       c('A10', 'Backup Excel', 'vero .xlsx, nome con la convenzione, autore Christian, foglio ROSSI col totale 16', dl.suggestedFilename() + ' · ' + buf.length + ' byte · fogli ' + fogli.length + ' · foglio ROSSI ' + /ROSSI MARIO/.test(ss) + ' · totale ' + u35 + ' · autore ' + ((core.match(/<dc:creator>([^<]*)/) || [])[1]),
         buf.slice(0, 2).toString() === 'PK' && /ROSSI MARIO/.test(ss) && u35 === '16' && /Christian/.test(core) && / - rev\d+ - \d\d\.\d\d\.xlsx$/.test(dl.suggestedFilename()));

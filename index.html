@@ -522,7 +522,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 37 · 12dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 38 · 12dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -542,7 +542,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 37 \u00b7 12dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 38 \u00b7 12dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -1827,7 +1827,7 @@ window.lqExcel=async function(){
       if(q.dett)G.righe.forEach(function(rr){const d=["\u21b3 "+lqDettLab(rr,q.per)];rr.v.forEach(function(v){d.push(v===null?null:R2(v))});d.push(R2(rr.t));if(q.salt)d.push(R2(rr.s));righe.push({c:d})})});
     const t=["TOTALE"];r.tot.v.forEach(function(v){t.push(R2(v))});t.push(R2(r.tot.t));if(q.salt)t.push(R2(r.tot.s));righe.push({t:"totale",c:t});
     fogli.push({nome:x.tit,colonne:cols,righe:righe,sottotitolo:x.tit+" \u2014 "+r.n+" righe \u2014 "+lqDescr(q)})});
-  try{await xa4Report({file:lqNomeFile("Filtri ore light","xlsx"),titolo:"Filtri sulle ore degli operatori light",rif:"Editor: "+(CUD.name||"").toUpperCase()+" \u00b7 dati al "+_todayIt(),soggetto:"Ore operatori light",fogli:fogli})}
+  try{await xa4Report({file:lqNomeFile("Filtri ore light","xlsx"),titolo:"Filtri sulle ore degli operatori light",rif:"Editor: "+(CUD.name||"").toUpperCase()+" \u00b7 dati al "+xa4Oggi(),soggetto:"Ore operatori light",fogli:fogli})}
   catch(e){console.error(e);alert("\u26a0\ufe0f Report excel non creato: "+(e&&e.message?e.message:e))}
 };
 async function renderLightEditor(){
@@ -1968,7 +1968,7 @@ function xa4Carica(){
   _xa4P=new Promise(function(ok,ko){var s=document.createElement("script");s.src=XA4_URL;s.onload=function(){window.ExcelJS?ok(window.ExcelJS):ko(new Error("ExcelJS non caricata"))};s.onerror=function(){_xa4P=null;ko(new Error("Non riesco a scaricare la libreria Excel: controlla la linea e riprova."))};document.head.appendChild(s)});
   return _xa4P;
 }
-var XA4_FMT={testo:"@",ore:"#,##0.00",euro:"€ #,##0.00",perc:"0.00%",intero:"#,##0",data:"dd/mm/yyyy",dec3:"#,##0.000"};
+var XA4_FMT={testo:"@",ore:"#,##0.00",euro:"€ #,##0.00",perc:"0.00%",intero:"#,##0",data:"dd/mm/yy",dec3:"#,##0.000"};
 var XA4_COL={blu:"FF1F4E82",bluChiaro:"FFEAF1F9",alt:"FFF5F8FC",gruppo:"FFDCE7F5",subtot:"FFEEF3FA",tot:"FFFFF2C2",bordo:"FFB5C9E3",bordoTot:"FF1F4E82",tit:"FF0E3460",grigio:"FF475569"};
 /* opz: {file, titolo, sottotitolo, rif (data di riferimento), soggetto, fogli:[{nome, orient ("auto"|"portrait"|"landscape"), colonne:[{tit, larg, tipo, al}], righe:[{c:[...], t:"dato"|"gruppo"|"subtot"|"totale"|"nota"}], note:[testi]}]} */
 function xa4Report(opz){
@@ -2005,18 +2005,20 @@ function xa4Foglio(wb,opz,F){
   r++;var alt=0;
   (F.righe||[]).forEach(function(R){
     var row=ws.getRow(r);var t=R.t||"dato";
-    var fill=null;if(t==="dato"){fill=(alt%2)?XA4_COL.alt:null;alt++}else if(t==="gruppo")fill=XA4_COL.gruppo;else if(t==="subtot")fill=XA4_COL.subtot;else if(t==="totale")fill=XA4_COL.tot;else alt=0;
+    if(R.salto&&r>hr+1){try{ws.getRow(r-1).addPageBreak()}catch(e){}}   /* rev 38: nuova pagina prima di questa riga */
+    var fill=null;if(t==="dato"){fill=R.fondo||((alt%2)?XA4_COL.alt:null);alt++}else if(t==="gruppo")fill=XA4_COL.gruppo;else if(t==="subtot")fill=XA4_COL.subtot;else if(t==="totale")fill=XA4_COL.tot;else alt=0;
     if(t==="gruppo"||t==="totale"||t==="subtot")alt=0;
     for(var i=0;i<nc;i++){var c=cols[i]||{};var v=R.c[i];var cell=row.getCell(i+1);
       if(v===undefined||v===null||v==="")cell.value=null;else cell.value=v;
       var tipo=c.tipo||"testo";
       if(typeof v==="number"&&XA4_FMT[tipo])cell.numFmt=XA4_FMT[tipo];
-      cell.font={name:"Calibri",size:10,bold:(t!=="dato"&&t!=="nota"),italic:(t==="nota"),color:{argb:t==="totale"?"FF3A2E00":(t==="nota"?XA4_COL.grigio:"FF111111")}};
-      cell.alignment={vertical:"top",wrapText:(tipo==="testo"),horizontal:c.al||((tipo==="testo")?"left":"right")};
+      cell.font={name:"Calibri",size:(F.compatta?9:10),bold:(t!=="dato"&&t!=="nota"),italic:(t==="nota"),color:{argb:t==="totale"?"FF3A2E00":(t==="nota"?XA4_COL.grigio:"FF111111")}};
+      cell.alignment=(t!=="dato"&&typeof v==="string")?{vertical:"middle",wrapText:false,horizontal:"left"}:{vertical:"top",wrapText:(tipo==="testo"),horizontal:c.al||((tipo==="testo")?"left":"right")};   /* rev 38: le scritte di gruppi e totali a sinistra, su una riga */
       if(fill)cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:fill}};
       cell.border=(t==="totale")?{top:{style:"medium",color:{argb:XA4_COL.bordoTot}},bottom:{style:"medium",color:{argb:XA4_COL.bordoTot}},left:{style:"thin",color:{argb:XA4_COL.bordo}},right:{style:"thin",color:{argb:XA4_COL.bordo}}}:xa4Bordi(XA4_COL.bordo);
     }
-    if(t==="gruppo"&&R.unisci){ws.mergeCells(r,1,r,nc)}
+    if((t==="gruppo"||t==="subtot")&&R.unisci){ws.mergeCells(r,1,r,nc)}
+    if(F.compatta&&t==="dato")row.height=13;   /* rev 38: righe basse per i fogli lunghi (Backup) */
     r++;
   });
   if(F.note&&F.note.length){r++;F.note.forEach(function(n){var nr=ws.getRow(r);nr.getCell(1).value=n;nr.getCell(1).font={name:"Calibri",size:9,italic:true,color:{argb:XA4_COL.grigio}};nr.getCell(1).alignment={wrapText:true,vertical:"top"};ws.mergeCells(r,1,r,nc);nr.height=Math.max(14,13*Math.ceil(String(n).length/Math.max(40,largTot*1.1)));r++})}
@@ -2026,7 +2028,7 @@ function xa4Foglio(wb,opz,F){
 function xa4Righe(cols){var m=1;cols.forEach(function(c){var w=Math.max(4,(c.larg||12)-1);var n=Math.ceil(String(c.tit||"").length/w);if(n>m)m=n});return Math.min(m,4)}
 function xa4Bordi(col){var b={style:"thin",color:{argb:col}};return {top:b,left:b,bottom:b,right:b}}
 function xa4Lettera(n){var s="";while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
-function xa4Oggi(){var d=new Date();function p(n){return (n<10?"0":"")+n}return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}
+function xa4Oggi(){var d=new Date();function p(n){return (n<10?"0":"")+n}return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(-2)}   /* gg/mm/aa: kng di Christian, punto 8 */
 /* ===== fine Report Excel A4 ===== */
 
 // ===== Riepilogo ore light: helper + Stampa A4 + Export Excel (editor) =====
@@ -2108,7 +2110,7 @@ window.exportLightExcel=async function(){
   var who=_lightExpWho();var chi=(who==="__ALL__")?"tutti":who;
   try{
     await xa4Report({file:lqNomeFile("Report ore light - "+chi+" - as "+sy+"-"+(sy+1),"xlsx"),titolo:"Riepilogo ore operatori light",
-      sottotitolo:schoolYearLabel(sy)+" \u00b7 Editor: "+(CUD.name||"").toUpperCase()+(who==="__ALL__"?"":" \u00b7 Operatore: "+who),rif:"Dati al "+_todayIt(),soggetto:"Ore operatori light",
+      sottotitolo:schoolYearLabel(sy)+" \u00b7 Editor: "+(CUD.name||"").toUpperCase()+(who==="__ALL__"?"":" \u00b7 Operatore: "+who),rif:"Dati al "+xa4Oggi(),soggetto:"Ore operatori light",
       fogli:[{nome:"Ore light",colonne:cols,righe:righe,note:["Ore in ore e centesimi (2,50 = due ore e mezza). Le celle vuote sono mesi senza ore scritte."]},
              {nome:"Importi e note",colonne:[{tit:"Operatore",larg:24},{tit:"Materia / servizio",larg:20},{tit:"Importo orario lordo",larg:13,tipo:"euro"},{tit:"Importo forfettario lordo",larg:14,tipo:"euro"},{tit:"Altre note",larg:38}],righe:imp,sottotitolo:"Importi e note \u2014 "+schoolYearLabel(sy)}]});
   }catch(e){console.error(e);alert("\u26a0\ufe0f Report excel non creato: "+(e&&e.message?e.message:e))}
@@ -3773,20 +3775,30 @@ async function renderAdminInsieme(){
   h+=`</div>`;
   $("app-main").innerHTML=h;
 }
-window.exportInsieme=function(){
+window.exportInsieme=async function(){
+  /* rev 38: Report excel nello standard A4 di Christian (ExcelJS): due fogli, «Ore per mese» e «Voci del periodo», con i totali per operatore e generale */
   if(!viRows.length){alert("Nessun dato da esportare");return}
-  const head=["Operatore","Servizio","Mansione","Sede","Via/Piazza","Comune","Alunno"].concat(viCols).concat(["Ordinarie","Indirette","Assenze (gg)","Permessi (h)","Spole (n.)","Pause pranzo (n.)","Non imput. (gg)","TOTALE ORE"]);
-  const rows=[head];
-  for(const g of viRows){
-    const r=[g.name,SVC_LABELS[g.si],(g.mans||"").toUpperCase(),(g.sede||"").toUpperCase(),(g.dett||"").toUpperCase(),(g.com||"").toUpperCase(),(g.alun||"").toUpperCase()];
-    viPeriods.forEach(p=>{const v=g.perMese[p[0]+"_"+p[1]]||0;r.push(v>0?R2(v):"")});
-    r.push(R2(g.O),R2(g.I),g.A||"",R2(g.P)||"",g.Sp||"",g.Pause||"",g.NI||"",R2((g.O+g.I)));
-    rows.push(r);
+  const luogo=g=>[(g.mans||"").toUpperCase(),(g.sede||"").toUpperCase(),(g.dett||"").toUpperCase(),(g.com||"").toUpperCase(),(g.alun||"").toUpperCase()].filter(Boolean).join(" · ");
+  const c1=[{tit:"Operatore",larg:20},{tit:"Servizio",larg:9},{tit:"Mansione e luogo",larg:28}];
+  const cM=c1.concat(viCols.map(x=>({tit:x,larg:7.5,tipo:"ore"}))).concat([{tit:"TOTALE ORE",larg:9.5,tipo:"ore"}]);
+  const cV=c1.concat([{tit:"Ordinarie",larg:9.5,tipo:"ore"},{tit:"Indirette",larg:9.5,tipo:"ore"},{tit:"TOTALE ORE",larg:9.5,tipo:"ore"},{tit:"Assenze (gg)",larg:8.5,tipo:"intero"},{tit:"Permessi (h)",larg:8.5,tipo:"ore"},{tit:"Spole (n.)",larg:7.5,tipo:"intero"},{tit:"Pause pranzo (n.)",larg:8.5,tipo:"intero"},{tit:"Non imput. (gg)",larg:8.5,tipo:"intero"}]);
+  const nz=v=>(v?R2(v):null);
+  const rM=[],rV=[];const genM=viPeriods.map(()=>0);const genV=[0,0,0,0,0,0,0,0];
+  let i=0;
+  while(i<viRows.length){const nome=viRows[i].name;const grp=[];while(i<viRows.length&&viRows[i].name===nome)grp.push(viRows[i++]);
+    const subM=viPeriods.map(()=>0);const subV=[0,0,0,0,0,0,0,0];
+    grp.forEach(g=>{const rm=[g.name,SVC_LABELS[g.si],luogo(g)];
+      viPeriods.forEach((p,k)=>{const v=g.perMese[p[0]+"_"+p[1]]||0;rm.push(nz(v));subM[k]+=v;genM[k]+=v});rm.push(R2(g.O+g.I));rM.push({c:rm});
+      const vv=[g.O,g.I,g.O+g.I,g.A||0,g.P||0,g.Sp||0,g.Pause||0,g.NI||0];vv.forEach((v,k)=>{subV[k]+=v;genV[k]+=v});
+      rV.push({c:[g.name,SVC_LABELS[g.si],luogo(g)].concat(vv.map((v,k)=>k<3?R2(v):nz(v)))});});
+    if(grp.length>1){rM.push({t:"subtot",c:["Totale "+nome,"",""].concat(subM.map(nz)).concat([R2(subV[2])])});rV.push({t:"subtot",c:["Totale "+nome,"",""].concat(subV.map((v,k)=>k<3?R2(v):nz(v)))})}
   }
-  const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(rows);
-  XLSX.utils.book_append_sheet(wb,ws,"Vista d'insieme");
-  wb.Props={Title:"Vista d'insieme - "+viLabel,Author:"Christian",Company:"Spazio Ireos Società Cooperativa Sociale"};
-  XLSX.writeFile(wb,"Spazio Ireos Vista d'insieme "+viLabel.replace(/[\/ ]/g,"-")+".xlsx");
+  rM.push({t:"totale",c:["TOTALE GENERALE","",""].concat(genM.map(nz)).concat([R2(genV[2])])});
+  rV.push({t:"totale",c:["TOTALE GENERALE","",""].concat(genV.map((v,k)=>k<3?R2(v):nz(v)))});
+  try{await xa4Report({file:lqNomeFile("Vista d'insieme - "+viLabel.replace(/\//g,"-"),"xlsx"),titolo:"Vista d'insieme — "+viLabel,sottotitolo:"Tutti gli operatori × tutti i servizi",rif:"Dati al "+xa4Oggi(),soggetto:"Fogli ore",
+    fogli:[{nome:"Ore per mese",colonne:cM,righe:rM,note:["Ore in ore e centesimi (dirette + indirette). Le celle vuote sono mesi senza ore."]},
+           {nome:"Voci del periodo",colonne:cV,righe:rV,note:["Le assenze di un operatore stanno nella riga del suo primo servizio, così non si contano più volte."]}]})}
+  catch(e){console.error(e);alert("⚠️ Report excel non creato: "+(e&&e.message?e.message:e))}
 };
 function adminTabs(active){
   return `<div class="tabs-admin">
@@ -5166,84 +5178,56 @@ window.importJSONFile=async function(inp){
 };
 
 window.exportExcel=async function(){
+  /* rev 38: Backup Excel nello standard A4 di Christian (ExcelJS): un foglio per operatore, ogni mese su una pagina nuova, intestazione ripetuta */
+  const btn=(typeof event!=="undefined"&&event&&event.target)?event.target:null;
+  const fine=function(){if(btn){btn.disabled=false;btn.textContent="📥 Backup Excel"}};
   try{
-    const btn=event.target;btn.disabled=true;btn.textContent="Esportazione...";
+    if(btn){btn.disabled=true;btn.textContent="Esportazione..."}
     const workers=await getWorkers();
-    const wb=XLSX.utils.book_new();
-    const MOT_LABELS=["","Formazione","Preparazione materiali","Raccordo con coordinatore/equipe","Raccordo con genitore/i","Raccordo con insegnante/i","Raccordo con Servizi specialistici","Redazione documenti/report/relazioni","Riunione esterna","Supervisione con esperti","Visita medica","Altro"];
-
+    const DOW=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+    const cols=[{tit:"G",larg:4,tipo:"intero",al:"center"},{tit:"Giorno",larg:5.5,al:"center"},{tit:"1ª dalle",larg:6,al:"center"},{tit:"1ª alle",larg:6,al:"center"},{tit:"2ª dalle",larg:6,al:"center"},{tit:"2ª alle",larg:6,al:"center"},{tit:"3ª dalle",larg:6,al:"center"},{tit:"3ª alle",larg:6,al:"center"},{tit:"4ª dalle",larg:6,al:"center"},{tit:"4ª alle",larg:6,al:"center"},
+      {tit:"Ind.1 dalle",larg:6.5,al:"center"},{tit:"Ind.1 alle",larg:6.5,al:"center"},{tit:"Motivazione 1",larg:15},{tit:"Ind.2 dalle",larg:6.5,al:"center"},{tit:"Ind.2 alle",larg:6.5,al:"center"},{tit:"Motivazione 2",larg:15},{tit:"Assenza",larg:11},{tit:"Permesso",larg:8,al:"center"},{tit:"Spole",larg:6,al:"center"},{tit:"Non imp.",larg:7,al:"center"},{tit:"Tot",larg:7.5,tipo:"ore"}];
+    const fogli=[];const usati={};
     for(const w of workers){
-      // Collect all year/month combos with data
       const tsSnap=await db.collection("timesheets").where("workerUid","==",w.id).get();
       const docs=[];tsSnap.forEach(d=>docs.push(d.data()));
       if(!docs.length)continue;
-
-      // Find year range
-      let minY=9999,maxY=0;
-      docs.forEach(d=>{if(d.year<minY)minY=d.year;if(d.year>maxY)maxY=d.year});
-
-      const rows=[];
-      for(let y=minY;y<=maxY;y++){
-        for(let m=1;m<=12;m++){
-          // Check if any service has data this month
-          let anyData=false;
-          for(let si=0;si<20;si++){
-            const ts=docs.find(d=>d.year===y&&d.month===m&&d.serviceIdx===si);
-            if(ts&&ts.days){for(const d in ts.days){if(ts.days[d]){anyData=true;break}}}
-            if(anyData)break;
+      let minY=9999,maxY=0;docs.forEach(d=>{if(d.year<minY)minY=d.year;if(d.year>maxY)maxY=d.year});
+      const righe=[];
+      for(let y=minY;y<=maxY;y++)for(let m=1;m<=12;m++){
+        let anyData=false;
+        for(let si=0;si<20&&!anyData;si++){const ts=docs.find(d=>d.year===y&&d.month===m&&d.serviceIdx===si);if(ts&&ts.days){for(const d in ts.days){if(ts.days[d]){anyData=true;break}}}}
+        if(!anyData)continue;
+        for(let si=0;si<20;si++){
+          const ts=docs.find(d=>d.year===y&&d.month===m&&d.serviceIdx===si);
+          if(!ts||!ts.days)continue;
+          let hasD=false;const nd=daysIn(m,y);for(let d=1;d<=nd;d++){if(ts.days[d]){hasD=true;break}}
+          if(!hasD)continue;
+          const svcLabel=(ts.mansione||"Serv."+SVC[si])+(ts.sede?" / "+ts.sede:"")+(ts.dettagli?" - "+ts.dettagli:"")+(ts.comune?" ("+ts.comune+")":"")+(ts.alunno?" ["+ts.alunno+"]":"");
+          righe.push({t:"gruppo",unisci:true,salto:righe.length>0,c:[MONTHS[m-1]+" "+y+" \u00b7 "+SVC_LABELS[si]+" \u2014 "+svcLabel]});
+          let tO=0,tI=0,tA=0,tP=0,tS=0,tNI=0;
+          for(let d=1;d<=nd;d++){
+            const e=ts.days[d];const dw=new Date(y,m-1,d).getDay();const dow=DOW[dw];const fondo=(dw===0||isHoliday(d,m,y))?"FFFDECEC":null;
+            if(!e){righe.push({fondo:fondo,c:[d,dow]});continue}
+            const ord=calcOrd(e);const ind=calcInd(e);const tot=e.absence?0:ord+ind;
+            if(e.absence)tA++;else{tO+=ord;tI+=ind}
+            if(e.perm){const pv=parseFloat(String(e.perm).replace(",",".").replace("h",""));if(!isNaN(pv))tP+=pv}
+            if(e.spole)tS+=parseInt(e.spole)||0;
+            if(e.nonImp&&!e.absence)tNI++;
+            righe.push({fondo:fondo,c:[d,dow,e.t1f||"",e.t1t||"",e.t2f||"",e.t2t||"",e.t3f||"",e.t3t||"",e.t4f||"",e.t4t||"",e.iF||"",e.iT||"",motNorm(e.mot||""),e.iF2||"",e.iT2||"",motNorm(e.mot2||""),e.absence||"",e.perm||"",e.spole||"",e.nonImp||"",tot>0?R2(tot):null]});
           }
-          if(!anyData)continue;
-
-          // Header row for this month
-          rows.push([]);
-          rows.push(["═══ "+MONTHS[m-1]+" "+y+" ═══"]);
-
-          for(let si=0;si<20;si++){
-            const ts=docs.find(d=>d.year===y&&d.month===m&&d.serviceIdx===si);
-            if(!ts||!ts.days)continue;
-            let hasD=false;const nd=daysIn(m,y);
-            for(let d=1;d<=nd;d++){if(ts.days[d]){hasD=true;break}}
-            if(!hasD)continue;
-
-            const svcLabel=(ts.mansione||"Serv."+SVC[si])+(ts.sede?" / "+ts.sede:"")+(ts.dettagli?" - "+ts.dettagli:"")+(ts.comune?" ("+ts.comune+")":"")+(ts.alunno?" ["+ts.alunno+"]":"");
-            rows.push(["  "+SVC_LABELS[si]+" — "+svcLabel]);
-            rows.push(["G","Giorno","1a dalle","1a alle","2a dalle","2a alle","3a dalle","3a alle","4a dalle","4a alle","Ind.1 dalle","Ind.1 alle","Motivazione 1","Ind.2 dalle","Ind.2 alle","Motivazione 2","Assenza","Permesso","Spole","Non imp.","Tot"]);
-
-            let tO=0,tI=0,tA=0,tP=0,tS=0,tNI=0;
-            const DOW=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
-            for(let d=1;d<=nd;d++){
-              const e=ts.days[d];
-              const dow=DOW[new Date(y,m-1,d).getDay()];
-              if(!e){rows.push([d,dow,"","","","","","","","","","","","","","","","","","",""]);continue}
-              const ord=calcOrd(e);const ind=calcInd(e);
-              const tot=e.absence?0:ord+ind;
-              if(e.absence)tA++;else{tO+=ord;tI+=ind}
-              if(e.perm){const pv=parseFloat(String(e.perm).replace(",",".").replace("h",""));if(!isNaN(pv))tP+=pv}
-              if(e.spole)tS+=parseInt(e.spole)||0;
-              if(e.nonImp&&!e.absence)tNI++;
-              rows.push([d,dow,e.t1f||"",e.t1t||"",e.t2f||"",e.t2t||"",e.t3f||"",e.t3t||"",e.t4f||"",e.t4t||"",e.iF||"",e.iT||"",motNorm(e.mot||""),e.iF2||"",e.iT2||"",motNorm(e.mot2||""),e.absence||"",e.perm||"",e.spole||"",e.nonImp||"",tot>0?R2(tot):""]);
-            }
-            rows.push(["","TOTALI","","","","","","","","","","","","","","",tA>0?tA+"gg":"",tP>0?String(tP).replace(".",",")+"h":"",tS||"",tNI||"",R2((tO+tI))]);
-            rows.push([]);
-          }
+          righe.push({t:"totale",c:["","TOTALI","","","","","","","","","","","","","","",tA>0?tA+"gg":"",tP>0?String(tP).replace(".",",")+"h":"",tS||"",tNI||"",R2((tO+tI))]});
         }
       }
-      if(!rows.length)continue;
-      const ws=XLSX.utils.aoa_to_sheet(rows);
-      // Set column widths
-      ws["!cols"]=[{wch:4},{wch:6},{wch:7},{wch:7},{wch:7},{wch:7},{wch:7},{wch:7},{wch:28},{wch:16},{wch:10},{wch:6},{wch:8}];
-      // Sheet name max 31 chars
-      let sName=w.name.substring(0,31).replace(/[\\\/\?\*\[\]]/g,"");
-      XLSX.utils.book_append_sheet(wb,ws,sName);
+      if(!righe.length)continue;
+      let sName=w.name.substring(0,31).replace(/[\\\/\?\*\[\]:]/g,"");let n=2;while(usati[sName.toUpperCase()]){sName=w.name.substring(0,27).replace(/[\\\/\?\*\[\]:]/g,"")+" ("+(n++)+")"}usati[sName.toUpperCase()]=1;
+      fogli.push({nome:sName,colonne:cols,righe:righe,orient:"landscape",compatta:true,sottotitolo:"Operatore: "+(w.name||"").toUpperCase(),note:["Ore in ore e centesimi. In rosa le domeniche e i festivi. Ogni mese e ogni servizio partono su una pagina nuova."]});
     }
-
-    if(!wb.SheetNames.length){alert("Nessun dato da esportare");btn.disabled=false;btn.textContent="📥 Backup Excel";return}
-    wb.Props={Author:"Christian",Company:"Spazio Ireos soc. Cooperativa sociale"};
-    const now=new Date();const dd=String(now.getDate()).padStart(2,"0");const MESI_ABR=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];const mmm=MESI_ABR[now.getMonth()];const yy2=String(now.getFullYear()).slice(-2);const hh=String(now.getHours()).padStart(2,"0");const mi=String(now.getMinutes()).padStart(2,"0");
-    XLSX.writeFile(wb,"Foglio Ore - "+dd+mmm+yy2+" - "+FO_REV.replace(/^rev (\d+).*$/,"rev$1")+" - "+hh+"."+mi+".xlsx");/* rev 21: convenzione dei nomi, la revisione letta da FO_REV */
-    btn.disabled=false;btn.textContent="📥 Backup Excel";
+    if(!fogli.length){alert("Nessun dato da esportare");fine();return}
+    await xa4Report({file:lqNomeFile("Foglio Ore","xlsx"),titolo:"Fogli ore — backup in Excel",rif:"Dati al "+xa4Oggi(),soggetto:"Fogli ore",fogli:fogli});
+    fine();
     alert("Backup Excel scaricato con successo!");
-  }catch(e){console.error(e);alert("Errore export: "+e.message)}
+  }catch(e){console.error(e);fine();alert("Errore export: "+e.message)}
 };
 </script>
 </body>

@@ -105,8 +105,8 @@ const num = s => s === '—' || s === '' || s == null ? '' : s.trim();
   { const XLSX = require('/home/user/ore-mensili-dipendenti/collaudo/.strumenti/node_modules/xlsx');
     await vai({ view: 'insieme', viPer: 'civile', year: 2026, month: 11 }, 'TOTALE ANNO');
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.evaluate(() => exportInsieme())]);
-    const f = H.OUT + '/vfa-insieme.xlsx'; await dl.saveAs(f); const wb = XLSX.readFile(f); const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
-    const hd = aoa[0], iTot = hd.indexOf('TOTALE ORE'), iP = hd.indexOf('Permessi (h)'), iO = hd.indexOf('Ordinarie'); let bad = [];
+    const f = H.OUT + '/vfa-insieme.xlsx'; await dl.saveAs(f); const wb = XLSX.readFile(f); const aoa = XLSX.utils.sheet_to_json(wb.Sheets['Voci del periodo'] || wb.Sheets[wb.SheetNames[0]], { header: 1 });   // rev 38: foglio «Voci del periodo», intestazione sotto il titolo (attesa aggiornata)
+    const hd = aoa.find(x => x && x.includes('TOTALE ORE')) || aoa[0], iTot = hd.indexOf('TOTALE ORE'), iP = hd.indexOf('Permessi (h)'), iO = hd.indexOf('Ordinarie'); let bad = [];
     for (const [uid, cg, nm, ns] of W) for (let si = 0; si < ns; si++) { const r = aoa.find(x => x[0] === cg + ' ' + nm && x[1] === ['1°', '2°', '3°'][si] + ' servizio') || aoa.find(x => x[0] === cg + ' ' + nm && String(x[1]).startsWith(String(si + 1)));
       const tot = civ.reduce((t2, [y, m]) => t2 + OI(ATT[uid][y + '_' + m].svc[si]), 0), pe = civ.reduce((t2, [y, m]) => t2 + ATT[uid][y + '_' + m].svc[si].perm, 0);
       if (!r) { bad.push(cg + ' ' + (si + 1) + '° riga manca'); continue; }
@@ -117,8 +117,7 @@ const num = s => s === '—' || s === '' || s == null ? '' : s.trim();
     const f2 = H.OUT + '/vfa-backup.xlsx'; await dl2.saveAs(f2); const wb2 = XLSX.readFile(f2); let bad2 = [], nTot = 0;
     for (const [uid, cg, nm, ns] of W) { const sh = wb2.Sheets[cg + ' ' + nm]; if (!sh) { bad2.push(cg + ' foglio manca'); continue; } const a = XLSX.utils.sheet_to_json(sh, { header: 1 });
       let mese = null, si = -1;
-      for (const r of a) { const t0 = String(r[0] || ''); const mm = t0.match(/═══ (\w+) (\d{4}) ═══/); if (mm) { mese = [+mm[2], ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'].indexOf(mm[1]) + 1]; continue; }
-        const sm = t0.match(/^\s+(\d+)°/); if (sm) { si = +sm[1] - 1; continue; }
+      for (const r of a) { const t0 = String(r[0] || ''); const mm = t0.match(/^(\w+) (\d{4}) · (\d+)°/); if (mm) { mese = [+mm[2], ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'].indexOf(mm[1]) + 1]; si = +mm[3] - 1; continue; }   // rev 38: «Mese anno · N° servizio — …» (attesa aggiornata)
         if (r[1] === 'TOTALI' && mese && ATT[uid][mese.join('_')]) { nTot++; const S = ATT[uid][mese.join('_')].svc[si]; if (!S) continue; const tot = r[r.length - 1];
           if (Math.abs(tot - cent(OI(S)) / 100) > 1e-9) bad2.push(cg + ' ' + mese.join('/') + ' ' + (si + 1) + '°: ' + tot + '≠' + cent(OI(S)) / 100); } } }
     c('E-xls-backup', 'Backup Excel: riga TOTALI di ogni mese e servizio', 'uguali al ricalcolo (al centesimo)', bad2.length + ' su ' + nTot + ' ' + bad2.slice(0, 3).join(' · '), bad2.length === 0 && nTot > 0); }

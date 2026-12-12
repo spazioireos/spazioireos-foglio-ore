@@ -30,7 +30,28 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 37 · 12dic26 — approvata da Christian e portata su `main` il 12/12/2026 («Nu\*»)** (prima su `main` la rev 36).
+  **Attuale: rev 38 · 12dic26 — sul ramo di lavoro, in attesa del «Nu\*» di Christian** (su `main` la rev 37).
+  📊 **rev 38 (12/12/2026, Christian: «Parti» sull'adeguamento di tutti gli Excel allo standard A4 del §10.9, e la kng punto 8: date gg/mm/aa, importi
+  in € con due decimali)**: gli altri due Excel di Fogli ore passano a ExcelJS (`xa4Report`). **Nessun numero cambia** (misurato contro la rev 37).
+  1. **«⬇️ Scarica Excel» della Vista d'insieme** (`exportInsieme`): «Vista d'insieme - ‹periodo› - ggmmmaa - rev38 - HH.MM.xlsx» (prima «Spazio Ireos
+     Vista d'insieme ‹periodo›.xlsx», senza data, revisione e ora). Due fogli: **«Ore per mese»** (operatore, servizio, «Mansione e luogo» = mansione ·
+     sede · via · comune · alunno in una colonna che va a capo, un mese per colonna, TOTALE ORE) e **«Voci del periodo»** (ordinarie, indirette, totale,
+     assenze gg, permessi h, spole, pause, non imputabili). Prima era un foglio solo largo 27 colonne: stampato su una pagina in larghezza sarebbe stato
+     illeggibile. In più, per chi ha **più servizi**, la riga «Totale ‹NOME›», e il **TOTALE GENERALE** (le assenze stanno nella riga del primo servizio,
+     come a video, quindi i totali non le contano due volte). Titolo «Vista d'insieme — ‹periodo›», A4 secondo la larghezza (anno civile o scolastico:
+     orizzontale), intestazione ripetuta, note in fondo.
+  2. **«📥 Backup Excel»** (`exportExcel`): stesso nome «Foglio Ore - ggmmmaa - rev38 - HH.MM.xlsx», un foglio per operatore (nome del foglio senza «:»,
+     doppioni numerati), stesse 21 colonne (G, Giorno, fasce, indirette con motivazione, assenza, permesso, spole, non imp., Tot), A4 orizzontale, una
+     pagina in larghezza, righe basse (9 pt, `compatta`), **ogni mese e ogni servizio su una pagina nuova** (riga «‹Mese anno› · ‹N° servizio› — ‹mansione
+     / sede …›», al posto delle due righe «═══ Mese ═══» e «  N° servizio — …»), domeniche e festivi in rosa, riga TOTALI evidenziata.
+  3. Modulo `xa4`: date in **gg/mm/aa** (`XA4_FMT.data`, `xa4Oggi`; «Dati al 12/12/26»), righe con fondo proprio (`fondo`), salto pagina (`salto`), righe
+     basse (`compatta`), scritte di gruppi e totali a sinistra su una riga. Vale anche per i due Report excel della rev 37 («Dati al» ora in gg/mm/aa).
+  ⚠️ Diciture nuove, scritte da Claude: titoli, nomi dei fogli, «Mansione e luogo», «Totale ‹NOME›», «TOTALE GENERALE», le note in fondo. **Provato**:
+  `collaudo/fo-rev38.cjs` **13/0** (confronto con la rev 37 in `/fo37/`: «Voci del periodo» con gli stessi numeri della rev 37 in 8 colonne per ogni
+  operatore e servizio; totali = somme; Backup con le stesse righe TOTALI; 2 salti pagina; tutti i file convertiti in PDF con LibreOffice: A4, colonne intere,
+  12 mesi su una pagina in larghezza; date gg/mm/aa; 0 errori). ⚠️ Attese aggiornate, non aggirate: `vfa-e2e` (legge il foglio «Voci del periodo» e la riga
+  «Mese anno · N° servizio»), `fo-audit-a-admin` A10 (cerca la riga TOTALI invece della cella U35), `fo-rev37` J14/J19 (revisione letta dal file).
+  Prima: **rev 37 · 12dic26 — su `main` dal 12/12/2026 («Nu\*»)**.
   💾 **rev 37 (12/12/2026, Christian: «Gli editor come salvano?» → «Serve far salvare, serve che il pulsante excel si chiami Report excel, serve che
   Query si chiami Filtri» → «Pulsante 💾 + stato», «Ovunque nei light»; «Allerta se escono senza salvare»; e sull'export «2, si»)**: pagina degli
   operatori light dell'editor.
@@ -1396,6 +1417,8 @@ disposizioni di Christian, **da verificare ogni volta**. Ogni file deve essere g
 6. **Stampa**: margini adatti, area di stampa, centratura orizzontale, **intestazioni ripetute** su ogni pagina, piè di
    pagina con «Pagina N di M».
 7. **Numeri e date**: formati coerenti per date, importi (€ con due decimali), percentuali e totali; numeri veri, non testo.
+   **Date dentro i file in gg/mm/aa** e **importi sempre in € con due decimali**, per poterli ordinare (kng di Christian, punto 8,
+   12/12/2026: «salvo mia diversa disposizione»).
 8. **Controllo finale obbligatorio**: generare il file e verificarne **l'anteprima di stampa / il PDF** (al banco:
    LibreOffice → PDF, `pdfinfo` e immagine delle pagine): niente pagine vuote, righe spezzate male, colonne troncate o
    testo illeggibile.

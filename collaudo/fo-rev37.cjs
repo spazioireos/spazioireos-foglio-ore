@@ -81,7 +81,7 @@ function pdf(file) {
     // Report excel del riepilogo
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('button:has-text("📥 Report excel") >> nth=0')]);
     const fx = path.join(OUT, dl.suggestedFilename()); await dl.saveAs(fx);
-    c('J14', 'Nome del Report excel secondo la convenzione', 'Report ore light - tutti - as 2026-2027 - 12dic26 - rev37 - HH.MM.xlsx', dl.suggestedFilename(), /^Report ore light - tutti - as 2026-2027 - 12dic26 - rev37 - \d\d\.\d\d\.xlsx$/.test(dl.suggestedFilename()));
+    c('J14', 'Nome del Report excel secondo la convenzione', 'Report ore light - tutti - as 2026-2027 - 12dic26 - rev37 - HH.MM.xlsx', dl.suggestedFilename(), new RegExp('^Report ore light - tutti - as 2026-2027 - 12dic26 - ' + H.REV.replace(/^rev (\d+).*$/, 'rev$1') + ' - \\d\\d\\.\\d\\d\\.xlsx$').test(dl.suggestedFilename()));
     const wb = new EJ.Workbook(); await wb.xlsx.readFile(fx); const w1 = wb.getWorksheet('Ore light'), w2 = wb.getWorksheet('Importi e note');
     const ps = w1 && w1.pageSetup;
     c('J15', 'Impostazioni di stampa: A4 orizzontale, 1 pagina in larghezza, intestazione ripetuta, centrato; autore Christian', '9 · landscape · 1×0 · righe intestazione · centrato · Christian',
@@ -101,7 +101,7 @@ function pdf(file) {
     const wb2 = new EJ.Workbook(); await wb2.xlsx.readFile(fx2); const s2 = wb2.worksheets[0];
     const P2 = pdf(fx2);
     c('J19', 'Report excel dei filtri: nome, foglio «Filtri in corso», A4 e totale', 'Filtri ore light - 12dic26 - rev37 - HH.MM.xlsx · Filtri in corso · A4 · TOTALE',
-      dl2.suggestedFilename() + ' · ' + s2.name + ' · ' + P2.formato + ' · ' + P2.pagine + ' p.', /^Filtri ore light - 12dic26 - rev37 - \d\d\.\d\d\.xlsx$/.test(dl2.suggestedFilename()) && s2.name === 'Filtri in corso' && s2.pageSetup.paperSize === 9 && s2.pageSetup.fitToWidth === 1 && /A4/.test(P2.formato) && /TOTALE/.test(P2.txt) && /Filtri sulle ore degli operatori light/.test(P2.txt));
+      dl2.suggestedFilename() + ' · ' + s2.name + ' · ' + P2.formato + ' · ' + P2.pagine + ' p.', new RegExp('^Filtri ore light - 12dic26 - ' + H.REV.replace(/^rev (\d+).*$/, 'rev$1') + ' - \\d\\d\\.\\d\\d\\.xlsx$').test(dl2.suggestedFilename()) && s2.name === 'Filtri in corso' && s2.pageSetup.paperSize === 9 && s2.pageSetup.fitToWidth === 1 && /A4/.test(P2.formato) && /TOTALE/.test(P2.txt) && /Filtri sulle ore degli operatori light/.test(P2.txt));
     // Stampa A4 con importi e note
     const [pop] = await Promise.all([p.waitForEvent('popup'), p.evaluate(() => { window.print = () => {}; return printLightA4(); })]);
     await pop.waitForLoadState(); const st = await pop.evaluate(() => document.body.innerText); await pop.close().catch(() => {});

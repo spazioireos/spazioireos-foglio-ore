@@ -130,3 +130,8 @@ Report excel nello standard A4 (ExcelJS) con importi e note, importi e note nell
 (`localizza.py` della rev 36 in `comune/.banco/fo36/index.html`). Serve **ExcelJS** al banco comune (`prepara-comune.sh` la installa e la copia in
 `lib/exceljs.js`; `localizza.py` sostituisce l'indirizzo jsDelivr) e **LibreOffice** + `pdfinfo`/`pdftotext` per controllare i file come pagine stampate.
 Esito: **25/0**. File e PDF in `collaudo/out/rev37/`.
+
+## Rev 38 (12/12/2026): `fo-rev38.cjs`
+
+Excel della Vista d'insieme e Backup Excel nello standard A4 (ExcelJS). Confronto con la rev 37 servita in `/fo37/` (`localizza.py` della rev 37 in
+`comune/.banco/fo37/index.html`): stessi numeri, formato nuovo; PDF con LibreOffice. Serve anche `unzip` (salti pagina nell'XML). Esito: **13/0**.
