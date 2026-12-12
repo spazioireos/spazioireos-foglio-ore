@@ -122,3 +122,11 @@ ricaricamento, lavoratore col foglio intero, 1280 e 390px, 0 scritture, 0 errori
 `fo-rev36.cjs` (banco comune 8340; confronto con la rev 35 in `/fo35/`, che si costruisce con `localizza.py` dalla rev 35): importi e note per anno
 scolastico negli operatori light, riga dell'editor e scheda «Modifica ore» dell'admin. Esito **27 / 0**. Sulla rev 36: `fo-a01`…`a07`, `fo-rev32`,
 `fo-rev33`, `fo-rev35` (S01 legge la targhetta dal file: attesa aggiornata, non aggirata), `vfa-unit`, `vfa-e2e` a zero falliti.
+
+## Rev 37 (12/12/2026): `fo-rev37.cjs`
+
+Operatori light dell'editor: «💾 Salva le ore» e stato del salvataggio, avviso uscendo («Esci», chiusura della pagina), «📥 Report excel» e «🔎 Filtri»,
+Report excel nello standard A4 (ExcelJS) con importi e note, importi e note nella Stampa A4. Confronto con la rev 36 servita in `/fo36/`
+(`localizza.py` della rev 36 in `comune/.banco/fo36/index.html`). Serve **ExcelJS** al banco comune (`prepara-comune.sh` la installa e la copia in
+`lib/exceljs.js`; `localizza.py` sostituisce l'indirizzo jsDelivr) e **LibreOffice** + `pdfinfo`/`pdftotext` per controllare i file come pagine stampate.
+Esito: **25/0**. File e PDF in `collaudo/out/rev37/`.

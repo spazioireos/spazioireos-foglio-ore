@@ -34,16 +34,16 @@ c'è solo una scorciatoia per aprirla.
   💾 **rev 37 (12/12/2026, Christian: «Gli editor come salvano?» → «Serve far salvare, serve che il pulsante excel si chiami Report excel, serve che
   Query si chiami Filtri» → «Pulsante 💾 + stato», «Ovunque nei light»; «Allerta se escono senza salvare»; e sull'export «2, si»)**: pagina degli
   operatori light dell'editor.
-  1. **Salvataggio**: resta quello all'uscita dalla casella, in più il pulsante verde **«💾 Salva»** nella testata (`lightSalva`: chiude la casella in
+  1. **Salvataggio**: resta quello all'uscita dalla casella, in più il pulsante verde **«💾 Salva le ore»** nella testata (non «💾 Salva»: con il modulo «Aggiungi operatore light» aperto c'è già il suo «💾 Salva») (`lightSalva`: chiude la casella in
      scrittura, aspetta il suo salvataggio e rimanda le ore non arrivate; poi «✅ Tutto salvato.» oppure «⚠️ N ore NON salvate: non c'è collegamento…»)
      e la riga di stato sotto la testata (`.ls-stato-in`, stessi testi e colori di `#fo-stato`, aggiornata da `statoAgg`). Le ore e le saltate passano da
      **`_lightScrivi`** (conta i salvataggi in corso in `_inVolo`; le ore non arrivate restano in **`_lpend`**, chiave `opId|tipo|anno|ci`, e a video con la
      **cornice rossa**, anche ridisegnando la pagina); nuovi tentativi da soli ogni 20 s e al ritorno della linea (`lpRiprova`); `_lsDirty` = casella in
-     scrittura («✏️ Modifiche da salvare…»). Stato nuovo «⚠️ Ore NON salvate: premi 💾 Salva» (senza linea «📵 Connessione assente: ore NON salvate. Non
-     chiudere la pagina: premi 💾 Salva quando torna la linea»). Importi e note (`saveLightImp`) contano anch'essi fra i salvataggi in corso.
+     scrittura («✏️ Modifiche da salvare…»). Stato nuovo «⚠️ Ore NON salvate: premi 💾 Salva le ore» (senza linea «📵 Connessione assente: ore NON salvate. Non
+     chiudere la pagina: premi 💾 Salva le ore quando torna la linea»). Importi e note (`saveLightImp`) contano anch'essi fra i salvataggi in corso.
   2. **Uscita**: chiudendo la pagina con ore non arrivate o una casella in scrittura il browser chiede conferma (`beforeunload`); **«Esci»** salva la
      casella in scrittura, riprova le ore non arrivate (al più 8 s) e, se restano, chiede «⚠️ ORE NON SALVATE (operatori light): N ore non sono arrivate
-     nel database. Se esci adesso LE PERDI. Premi ANNULLA, aspetta che torni la linea e premi 💾 Salva. Vuoi uscire lo stesso?». ⚠️ Le ore light **non**
+     nel database. Se esci adesso LE PERDI. Premi ANNULLA, aspetta che torni la linea e premi 💾 Salva le ore. Vuoi uscire lo stesso?». ⚠️ Le ore light **non**
      hanno il giornale sul dispositivo della rev 35: uscendo lo stesso si perdono (lo dice la domanda). Il passaggio a 🏠 Home non perde niente (la
      pagina resta aperta e riprova).
   3. **Nomi**: «📥 Excel» → **«📥 Report excel»** (anche dentro il riquadro dei filtri), «🔎 Query» → **«🔎 Filtri»**, «✕ Chiudi la query» → «✕ Chiudi i
@@ -58,11 +58,13 @@ c'è solo una scorciatoia per aprirla.
      light - ‹chi› - AS …xlsx» (senza data, revisione e ora) e aveva i totali per persona senza i mesi: ora c'è anche il totale generale.
   5. **Stampa A4** dell'editor: sotto la tabella delle ore la tabella **«Importi e note — Anno scolastico …»** (`_lightImpHtml`; `_lightReportPersons` porta
      anche `imp`).
-  ⚠️ Diciture nuove, scritte da Claude: «💾 Salva» (tua la parola «salvare»), gli stati e gli avvisi del salvataggio, la domanda di «Esci», le scritte dei
+  ⚠️ Diciture nuove, scritte da Claude: «💾 Salva le ore» (tua la parola «salvare»), gli stati e gli avvisi del salvataggio, la domanda di «Esci», le scritte dei
   Report excel (titoli, nota delle ore, nomi dei fogli), il titolo della tabella degli importi nella Stampa. «Report excel» e «Filtri» sono tuoi. Regole Firestore e
   dati non toccati; nessun calcolo delle ore cambia. **Provato**: `collaudo/fo-rev37.cjs` **25/0** (confronto con la rev 36 in `/fo36/`: salvataggio col 💾,
   linea caduta, ridisegno, chiusura della pagina, «Esci» con ANNULLA e con OK, ripresa da sola, Report excel letti con ExcelJS e convertiti in PDF con
-  LibreOffice (A4, 1 pagina in larghezza, intestazioni, totali), Stampa A4 con gli importi, 390px, 0 errori).
+  LibreOffice (A4, 1 pagina in larghezza, intestazioni, totali), Stampa A4 con gli importi, 390px, 0 errori). Batteria sulla rev 37 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 ·
+  `a06` 10 · `a07` 8 · `fo-rev32` 21 · `rev33` 26 · `rev35` 25 · `rev36` 27 · `vfa-unit` 13 · `vfa-e2e` 13. ⚠️ Attese aggiornate, non aggirate: `fo-rev32` (Query → Filtri,
+  «📥 Report excel», nome del file «Filtri ore light»), `fo-a05` D15 (il «💾 Salva» del modulo si cerca col testo esatto).
   💶 **rev 36 (12/12/2026, Christian: «nei box delle ore compilate dagli editor inserisci anche una cella Importo orario lordo (se conosciuto). Importo
   forfettario lordo (se conosciuto) Altre note (se valide per tutto il periodo). Gli importi li voglio formato valuta con due decimali, mentre le altre note
   con campo testo max 200 caratteri» → «Anno scolastico», «Riga editor + admin»)**: operatori light. Dato nuovo nella scheda `lightsheets`:

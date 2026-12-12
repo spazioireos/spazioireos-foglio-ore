@@ -34,7 +34,7 @@ function pdf(file) {
 (async () => {
   const browser = await H.chromium.launch(); let errori = [];
   { const t = await apri(browser, U36, 'e36'); await editorLight(t); const r = await t.page.evaluate(() => document.body.innerText);
-    c('J00', 'rev 36: nessun 💾 Salva nella pagina light; pulsanti «📥 Excel» e «🔎 Query»', 'senza 💾 · Excel · Query', (/💾 Salva/.test(r) ? '💾' : 'senza 💾') + ' · ' + (/📥 Excel/.test(r) ? 'Excel' : '-') + ' · ' + (/🔎 Query/.test(r) ? 'Query' : '-'), !/💾 Salva/.test(r) && /📥 Excel/.test(r) && /🔎 Query/.test(r));
+    c('J00', 'rev 36: nessun 💾 Salva nella pagina light; pulsanti «📥 Excel» e «🔎 Query»', 'senza 💾 · Excel · Query', (/💾 Salva le ore/.test(r) ? '💾' : 'senza 💾') + ' · ' + (/📥 Excel/.test(r) ? 'Excel' : '-') + ' · ' + (/🔎 Query/.test(r) ? 'Query' : '-'), !/💾 Salva le ore/.test(r) && /📥 Excel/.test(r) && /🔎 Query/.test(r));
     errori = errori.concat(await H.fine(t)); }
   { const t = await apri(browser, H.URL, 'e'); const p = t.page; await editorLight(t);
     const r = await p.evaluate(() => document.body.innerText);
@@ -43,13 +43,13 @@ function pdf(file) {
     await p.click('#led-qbtn'); await p.waitForTimeout(300);
     const q = await p.evaluate(() => document.getElementById('led-query').innerText + ' | ' + document.getElementById('led-qbtn').textContent);
     c('J03', 'Riquadro dei filtri: titolo, pulsante di chiusura e Report excel', '🔎 Filtri sulle ore… · ✕ Chiudi i filtri · 📥 Report excel', q.slice(0, 80) + ' … ' + q.slice(-20), /🔎 Filtri sulle ore degli operatori light/.test(q) && /✕ Chiudi i filtri/.test(q) && /📥 Report excel/.test(q) && !/query/i.test(q));
-    const sb = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === '💾 Salva'); if (!b) return null; const r = b.getBoundingClientRect(), cs = getComputedStyle(b); return cs.backgroundColor + ' ' + Math.round(r.height); });
-    c('J04', 'Pulsante «💾 Salva» verde nella testata, stato «✓ Tutto salvato»', 'rgb(21, 128, 61) · ✓ Tutto salvato', sb + ' · ' + await stato(p), sb && /rgb\(21, 128, 61\)/.test(sb) && /✓ Tutto salvato/.test(await stato(p)));
+    const sb = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === '💾 Salva le ore'); if (!b) return null; const r = b.getBoundingClientRect(), cs = getComputedStyle(b); return cs.backgroundColor + ' ' + Math.round(r.height); });
+    c('J04', 'Pulsante «💾 Salva le ore» verde nella testata, stato «✓ Tutto salvato»', 'rgb(21, 128, 61) · ✓ Tutto salvato', sb + ' · ' + await stato(p), sb && /rgb\(21, 128, 61\)/.test(sb) && /✓ Tutto salvato/.test(await stato(p)));
     // BIANCHI è la prima riga (ordine alfabetico): SET 2026 = colonna 0
     await cella(p, 1).click(); await p.keyboard.press('Control+A'); await p.keyboard.type('7'); await p.waitForTimeout(2300);
     const s1 = await stato(p);
     t.risposte.push(true); const d0 = t.dialoghi.length;
-    await p.click('button:has-text("💾 Salva")'); await p.waitForTimeout(900);
+    await p.click('button:text-is("💾 Salva le ore")'); await p.waitForTimeout(900);
     let h = await ore(t, 'L2');
     c('J05', 'Mentre scrive: «✏️ Modifiche da salvare…»; 💾 Salva → salvato, «✅ Tutto salvato.»', '✏️… · 7 · ✅', s1 + ' · ' + JSON.stringify(h) + ' · ' + t.dialoghi.slice(d0).map(x => x.msg).join('|'), /Modifiche da salvare/.test(s1) && h[2026][10] === 7 && t.dialoghi.slice(d0).some(x => /Tutto salvato/.test(x.msg)) && /✓ Tutto salvato \(alle/.test(await stato(p)));
     await guasto(p, true);
@@ -67,7 +67,7 @@ function pdf(file) {
     const dm = t.dialoghi.slice(d2).map(x => x.msg).join('|');
     c('J09', '«Esci» con ore non salvate: domanda «ORE NON SALVATE (operatori light)… LE PERDI»; ANNULLA resta dentro', 'domanda · dentro', dm.slice(0, 70) + ' · ' + (dentro ? 'dentro' : 'uscito'), /ORE NON SALVATE \(operatori light\)/.test(dm) && /LE PERDI/.test(dm) && dentro);
     await guasto(p, false); const d3 = t.dialoghi.length;
-    await p.click('button:has-text("💾 Salva")'); await p.waitForTimeout(900);
+    await p.click('button:text-is("💾 Salva le ore")'); await p.waitForTimeout(900);
     h = await ore(t, 'L2'); const bs2 = await cella(p, 2).evaluate(x => x.style.boxShadow);
     c('J10', 'Tornata la linea, 💾 Salva rimanda l\'ora: nel database, cornice tolta, «✅ Tutto salvato.»', '2.5 · senza cornice · ✅', JSON.stringify(h[2026]) + ' · ' + (bs2 || 'nessuna') + ' · ' + t.dialoghi.slice(d3).map(x => x.msg).join('|'), h[2026][11] === 2.5 && !bs2 && t.dialoghi.slice(d3).some(x => /Tutto salvato/.test(x.msg)));
     await guasto(p, true); await cella(p, 3).click(); await p.keyboard.press('Control+A'); await p.keyboard.type('1'); await p.keyboard.press('Tab'); await p.waitForTimeout(700);
@@ -119,7 +119,7 @@ function pdf(file) {
     c('J22', '«Esci» con ore non salvate e OK: esce (scelta dell\'utente)', 'uscito', fuori ? 'uscito' : 'dentro', fuori);
     errori = errori.concat(await H.fine(t)); }
   { const t = await apri(browser, H.URL, 'tel', 390); const p = t.page; await editorLight(t);
-    const m = await p.evaluate(() => ({ w: document.documentElement.scrollWidth, s: [...document.querySelectorAll('button')].some(b => b.textContent.trim() === '💾 Salva' && b.getBoundingClientRect().right <= 390), st: !!document.querySelector('.ls-stato-in') }));
+    const m = await p.evaluate(() => ({ w: document.documentElement.scrollWidth, s: [...document.querySelectorAll('button')].some(b => b.textContent.trim() === '💾 Salva le ore' && b.getBoundingClientRect().right <= 390), st: !!document.querySelector('.ls-stato-in') }));
     await p.screenshot({ path: path.join(OUT, 'editor-390.png'), fullPage: false });
     c('J23', '390px: niente scorrimento laterale della pagina, 💾 Salva e stato visibili', '390 · sì · sì', m.w + ' · ' + m.s + ' · ' + m.st, m.w <= 390 && m.s && m.st);
     errori = errori.concat(await H.fine(t)); }

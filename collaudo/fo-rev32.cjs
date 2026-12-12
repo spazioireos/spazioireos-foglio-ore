@@ -1,4 +1,5 @@
 // fo-rev32 — operatori light (Christian, 04/12/2026): «ingrandisci font, grassettalo ed inoltre incornicia con ambra le celle
+// (rev 37: «Query» → «Filtri», «📥 Excel» → «📥 Report excel»: attese aggiornate, non aggirate)
 // editabili» (editor e admin) e «consenti agli editor di fare molteplici query di ogni tipo» (scelta: «Query sui light»).
 // Confronto con la rev 31 in /fo31/. SOLO DATI INVENTATI.
 // Uso: NODE_PATH=/opt/node-tools/node_modules node collaudo/fo-rev32.cjs
@@ -78,7 +79,7 @@ const gruppi = p => p.evaluate(() => [...document.querySelectorAll('#lq-ris tbod
   const cols4 = scol(2026).slice(0, 4);
   c('Q07', 'seconda query: solo volontari, da Set a Dic 2026', 'TOTALE ' + it(somma(['L3'], 'hours', cols4)) + ', 4 mesi', tq, tq.split('|')[0] === it(somma(['L3'], 'hours', cols4)) && tq.split('|')[1].split(';').length === 6);
   const pin = await p.evaluate(() => [...document.querySelectorAll('.lq-pin')].map(x => x.querySelector('span').textContent));
-  c('Q08', 'la prima query resta tenuta sotto', '1 query tenuta, raggruppata per materia', pin.join(' | '), pin.length === 1 && /Query 1 tenuta/.test(pin[0]) && /materia/.test(pin[0]));
+  c('Q08', 'la prima query resta tenuta sotto', '1 query tenuta, raggruppata per materia', pin.join(' | '), pin.length === 1 && /Filtri 1 tenuti/.test(pin[0]) && /materia/.test(pin[0]));
   /* anno civile 2027 con le ore saltate */
   await p.click('button:has-text("↺ Azzera filtri")'); await p.waitForTimeout(200);
   await p.selectOption('#lq-tipo', 'civ'); await p.waitForTimeout(200);
@@ -90,15 +91,15 @@ const gruppi = p => p.evaluate(() => [...document.querySelectorAll('#lq-ris tbod
   const parti = tq.split('|')[1].split(';');
   c('Q09', 'anno civile 2027 con le ore saltate', 'TOT ' + it(attH) + ', saltate ' + it(attS) + ', 13 colonne di mesi', tq, parti[parti.length - 2] === it(attH) && parti[parti.length - 1] === it(attS) && parti.length === 16);
   /* Excel: tutte le query */
-  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#led-query button:has-text("📥 Excel")')]);
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#led-query button:has-text("📥 Report excel")')]);
   const fp = path.join(H.OUT, dl.suggestedFilename()); await dl.saveAs(fp);
   const wb = XLSX.readFile(fp); const sh = wb.SheetNames; const a1 = XLSX.utils.sheet_to_json(wb.Sheets[sh[0]], { header: 1 });
   const ult = a1[a1.length - 1];
-  c('Q10', 'Excel: un foglio per ogni query, nome secondo la convenzione, autore Christian', '2 fogli, «Query ore light - ggmmmaa - revN - HH.MM.xlsx», TOTALE ' + it(attH), dl.suggestedFilename() + ' fogli=' + sh.join(',') + ' autore=' + (wb.Props || {}).Author + ' ult=' + JSON.stringify(ult), sh.length === 2 && new RegExp('^Query ore light - \\d\\d[a-z]{3}\\d\\d - '+H.REV.replace(/^rev (\d+).*$/,'rev$1')+' - \\d\\d\\.\\d\\d\\.xlsx$').test(dl.suggestedFilename()) && (wb.Props || {}).Author === 'Christian' && ult[0] === 'TOTALE' && Math.abs(ult[ult.length - 2] - attH) < 1e-9);
+  c('Q10', 'Excel: un foglio per ogni query, nome secondo la convenzione, autore Christian', '2 fogli, «Filtri ore light - ggmmmaa - revN - HH.MM.xlsx», TOTALE ' + it(attH), dl.suggestedFilename() + ' fogli=' + sh.join(',') + ' autore=' + (wb.Props || {}).Author + ' ult=' + JSON.stringify(ult), sh.length === 2 && new RegExp('^Filtri ore light - \\d\\d[a-z]{3}\\d\\d - '+H.REV.replace(/^rev (\d+).*$/,'rev$1')+' - \\d\\d\\.\\d\\d\\.xlsx$').test(dl.suggestedFilename()) && (wb.Props || {}).Author === 'Christian' && ult[0] === 'TOTALE' && Math.abs(ult[ult.length - 2] - attH) < 1e-9);
   /* stampa A4: apre la finestra con le due query */
   const [pop] = await Promise.all([p.waitForEvent('popup'), p.click('#led-query button:has-text("Stampa A4")')]);
   await pop.waitForLoadState(); const ptx = await pop.textContent('body');
-  c('Q11', 'Stampa A4: la query in corso e quella tenuta', 'tutte e due nel foglio', ptx.slice(0, 160).replace(/\s+/g, ' '), /Query in corso/.test(ptx) && /Query 1 tenuta/.test(ptx));
+  c('Q11', 'Stampa A4: la query in corso e quella tenuta', 'tutte e due nel foglio', ptx.slice(0, 160).replace(/\s+/g, ' '), /Filtri in corso/.test(ptx) && /Filtri 1 tenuti/.test(ptx));
   await pop.close();
   /* togli la query tenuta: chiede conferma */
   t.risposte.push(false); await p.click('.lq-pin button:has-text("Togli")'); await p.waitForTimeout(200);

@@ -870,7 +870,7 @@ function statoAgg(){
     const lp=lpFallite().length>0;
     let t,c;
     if(_recupero){t="🔄 Recupero delle ore rimaste non salvate…";c="#1D5F8A"}
-    else if(lp&&!_inVolo){t=navigator.onLine===false?"📵 Connessione assente: ore NON salvate. Non chiudere la pagina: premi 💾 Salva quando torna la linea":"⚠️ Ore NON salvate: premi 💾 Salva";c="#B91C1C"}
+    else if(lp&&!_inVolo){t=navigator.onLine===false?"📵 Connessione assente: ore NON salvate. Non chiudere la pagina: premi 💾 Salva le ore quando torna la linea":"⚠️ Ore NON salvate: premi 💾 Salva le ore";c="#B91C1C"}
     else if(navigator.onLine===false&&(pend||_inVolo)){t="📵 Connessione assente: le ore restano su questo dispositivo e partono quando torna la linea";c="#B45309"}
     else if(navigator.onLine===false){t="📵 Connessione assente";c="#B45309"}
     else if(_bandaOn&&(pend||_inVolo)){t="⚠️ Errore di salvataggio: leggi la banda rossa";c="#B91C1C"}
@@ -1834,7 +1834,7 @@ async function renderLightEditor(){
   const uid=CU.uid;const sy=ls.schoolYear;
   const ops=await loadLightOps(uid);ls._ops=ops;/* rev 32: per la query */
   const IF="'Inter','Segoe UI',sans-serif";
-  let h=`<div class="topbar"><div><h1>🗂️ Operatori light</h1><div class="sub">${esc(CUD.name)} — Editor</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="btn-s" style="background:#15803D;color:#fff;border:none;font-weight:800" onclick="lightSalva()" title="Salva le ore scritte e rimanda quelle non arrivate nel database">💾 Salva</button><button class="btn-o btn-s" style="background:#EAF1F9;color:#0E3460;border:1px solid #B5C9E3" onclick="ws.view='home';renderWorker()">🏠 Home</button><button class="btn-o btn-s" onclick="esci()">Esci</button></div></div>`;
+  let h=`<div class="topbar"><div><h1>🗂️ Operatori light</h1><div class="sub">${esc(CUD.name)} — Editor</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="btn-s" style="background:#15803D;color:#fff;border:none;font-weight:800" onclick="lightSalva()" title="Salva le ore scritte e rimanda quelle non arrivate nel database">💾 Salva le ore</button><button class="btn-o btn-s" style="background:#EAF1F9;color:#0E3460;border:1px solid #B5C9E3" onclick="ws.view='home';renderWorker()">🏠 Home</button><button class="btn-o btn-s" onclick="esci()">Esci</button></div></div>`;
   h+=`<div style="padding:14px 14px 0;font-family:${IF}">`+instrBox("Qui gestisci gli <b>operatori light</b>: persone che fanno poche ore e non hanno un loro accesso. Premi <b>➕ Aggiungi operatore light</b> per inserirne uno (nome, ruolo, se è pagato o volontario, e il <b>luogo del servizio</b>: comune e sede). Poi scrivi le <b>ore mese per mese</b> nella tabella, a quarti d'ora (0,25 · 0,50 · 0,75 o numeri interi). Puoi inserire la stessa persona più volte se insegna materie diverse.","led")+`</div>`;
   h+=`<div style="padding:6px 14px 0"><span class="ls-stato-in" role="status" style="display:inline-block;color:#fff;font-size:13px;font-weight:800;padding:4px 10px;border-radius:12px;background:#15803D;font-family:${IF}">✓ Tutto salvato</span></div>`;   /* rev 37 */
   // Controls: solo Anno scolastico + traccia saltate
@@ -2295,7 +2295,7 @@ window.lightSalva=async function(){
   await Promise.race([lpRiprova(),new Promise(function(r){setTimeout(r,8000)})]);
   statoAgg();
   const n=lpFallite().length;
-  if(n)alert("⚠️ "+n+" "+(n===1?"ora NON salvata":"ore NON salvate")+": non c'è collegamento. Non chiudere la pagina: quando torna la linea premi di nuovo 💾 Salva (riprovo anche da solo).");
+  if(n)alert("⚠️ "+n+" "+(n===1?"ora NON salvata":"ore NON salvate")+": non c'è collegamento. Non chiudere la pagina: quando torna la linea premi di nuovo 💾 Salva le ore (riprovo anche da solo).");
   else if(_inVolo)alert("⏳ Il database non ha ancora confermato: non chiudere la pagina e riprova fra poco.");
   else alert("✅ Tutto salvato.");
 };
@@ -2802,7 +2802,7 @@ window.esci=async function(){
       try{if(_lsProm)await Promise.race([_lsProm,new Promise(function(r){setTimeout(r,8000)})])}catch(e){}
       if(lpFallite().length)await Promise.race([lpRiprova(),new Promise(function(r){setTimeout(r,8000)})]);
       const nl=lpFallite().length;
-      if(nl){statoAgg();if(!confirm("\u26a0\ufe0f ORE NON SALVATE (operatori light): "+nl+" "+(nl===1?"ora non \u00e8 arrivata":"ore non sono arrivate")+" nel database.\n\nSe esci adesso LE PERDI.\nPremi ANNULLA, aspetta che torni la linea e premi \ud83d\udcbe Salva.\n\nVuoi uscire lo stesso?"))return;_lpend={};_lsDirty=false}
+      if(nl){statoAgg();if(!confirm("\u26a0\ufe0f ORE NON SALVATE (operatori light): "+nl+" "+(nl===1?"ora non \u00e8 arrivata":"ore non sono arrivate")+" nel database.\n\nSe esci adesso LE PERDI.\nPremi ANNULLA, aspetta che torni la linea e premi \ud83d\udcbe Salva le ore.\n\nVuoi uscire lo stesso?"))return;_lpend={};_lsDirty=false}
     }
     if(!ok||_bandaOn){
       bandaSalvataggio(true);

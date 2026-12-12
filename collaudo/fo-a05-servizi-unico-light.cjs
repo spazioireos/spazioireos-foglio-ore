@@ -99,7 +99,7 @@ const { c } = H;
   await p.evaluate(() => { ls.addOpen = true; ls.editId = null; return renderLightEditor(); }); await p.waitForTimeout(600);
   await p.fill('#lo-cognome', 'luce'); await p.fill('#lo-nome', 'lina'); await p.selectOption('#lo-ruolo', 'Insegnante/Istruttore'); await p.selectOption('#lo-retrib', 'Retribuito');
   await p.fill('#lo-materia', 'musica'); await p.fill('#lo-comune', 'provopoli'); await p.fill('#lo-sede', 'via luce 3');
-  await p.click('button:has-text("💾 Salva")'); await p.waitForTimeout(1000);
+  await p.click('button:text-is("💾 Salva")'); await p.waitForTimeout(1000);   // rev 37: c'è anche «💾 Salva le ore» (attesa aggiornata)
   db = await H.dump(t); const kl = Object.keys(db).find(k => /^lightsheets\//.test(k));
   c('D15', 'nuovo operatore light', 'lightsheets con name LUCE LINA, editorUid dell\'editor', kl && (db[kl].name + ' ' + db[kl].editorUid + ' ' + db[kl].materia), kl && db[kl].name === 'LUCE LINA' && db[kl].editorUid === 'EDT00001' && db[kl].materia === 'MUSICA');
   const opId = kl.split('/')[1];
