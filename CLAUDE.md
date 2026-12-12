@@ -30,7 +30,39 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 36 · 12dic26 — approvata da Christian e portata su `main` il 12/12/2026 («Nu\*»)** (prima su `main` la rev 35).
+  **Attuale: rev 37 · 12dic26 — sul ramo di lavoro, in attesa del «Nu\*» di Christian** (su `main` la rev 36).
+  💾 **rev 37 (12/12/2026, Christian: «Gli editor come salvano?» → «Serve far salvare, serve che il pulsante excel si chiami Report excel, serve che
+  Query si chiami Filtri» → «Pulsante 💾 + stato», «Ovunque nei light»; «Allerta se escono senza salvare»; e sull'export «2, si»)**: pagina degli
+  operatori light dell'editor.
+  1. **Salvataggio**: resta quello all'uscita dalla casella, in più il pulsante verde **«💾 Salva»** nella testata (`lightSalva`: chiude la casella in
+     scrittura, aspetta il suo salvataggio e rimanda le ore non arrivate; poi «✅ Tutto salvato.» oppure «⚠️ N ore NON salvate: non c'è collegamento…»)
+     e la riga di stato sotto la testata (`.ls-stato-in`, stessi testi e colori di `#fo-stato`, aggiornata da `statoAgg`). Le ore e le saltate passano da
+     **`_lightScrivi`** (conta i salvataggi in corso in `_inVolo`; le ore non arrivate restano in **`_lpend`**, chiave `opId|tipo|anno|ci`, e a video con la
+     **cornice rossa**, anche ridisegnando la pagina); nuovi tentativi da soli ogni 20 s e al ritorno della linea (`lpRiprova`); `_lsDirty` = casella in
+     scrittura («✏️ Modifiche da salvare…»). Stato nuovo «⚠️ Ore NON salvate: premi 💾 Salva» (senza linea «📵 Connessione assente: ore NON salvate. Non
+     chiudere la pagina: premi 💾 Salva quando torna la linea»). Importi e note (`saveLightImp`) contano anch'essi fra i salvataggi in corso.
+  2. **Uscita**: chiudendo la pagina con ore non arrivate o una casella in scrittura il browser chiede conferma (`beforeunload`); **«Esci»** salva la
+     casella in scrittura, riprova le ore non arrivate (al più 8 s) e, se restano, chiede «⚠️ ORE NON SALVATE (operatori light): N ore non sono arrivate
+     nel database. Se esci adesso LE PERDI. Premi ANNULLA, aspetta che torni la linea e premi 💾 Salva. Vuoi uscire lo stesso?». ⚠️ Le ore light **non**
+     hanno il giornale sul dispositivo della rev 35: uscendo lo stesso si perdono (lo dice la domanda). Il passaggio a 🏠 Home non perde niente (la
+     pagina resta aperta e riprova).
+  3. **Nomi**: «📥 Excel» → **«📥 Report excel»** (anche dentro il riquadro dei filtri), «🔎 Query» → **«🔎 Filtri»**, «✕ Chiudi la query» → «✕ Chiudi i
+     filtri», titolo «🔎 Filtri sulle ore degli operatori light», «📌 Filtri N tenuti», «Filtri in corso», conferma «Togliere i filtri N tenuti?…», Stampa
+     «Filtri ore light». I nomi interni (`lq…`, `ls.q`) non cambiano.
+  4. **Report excel nello standard A4 di Christian (§10.9)**, con **ExcelJS** caricata solo al clic (`xa4Carica`, modulo `xa4Report`/`xa4Foglio`):
+     «Report ore light - ‹tutti o nome› - as AAAA-AAAA - ggmmmaa - rev37 - HH.MM.xlsx» con il foglio «Ore light» (gruppo per persona, materia, ruolo ·
+     retribuzione, comune · sede, mesi, totale; subtotale per persona e TOTALE GENERALE con i totali dei mesi; ore saltate se accese) e il foglio
+     **«Importi e note»** (operatore, materia, importo orario lordo e forfettario lordo in €, altre note dell'anno scolastico); «Filtri ore light -
+     ggmmmaa - rev37 - HH.MM.xlsx» con un foglio per filtri (in corso e tenuti). A4 orizzontale o verticale secondo la larghezza, una pagina in larghezza,
+     intestazione ripetuta, centrato, piè di pagina «Pagina N di M», righe alternate, autore Christian. ⚠️ Prima il riepilogo si chiamava «Riepilogo ore
+     light - ‹chi› - AS …xlsx» (senza data, revisione e ora) e aveva i totali per persona senza i mesi: ora c'è anche il totale generale.
+  5. **Stampa A4** dell'editor: sotto la tabella delle ore la tabella **«Importi e note — Anno scolastico …»** (`_lightImpHtml`; `_lightReportPersons` porta
+     anche `imp`).
+  ⚠️ Diciture nuove, scritte da Claude: «💾 Salva» (tua la parola «salvare»), gli stati e gli avvisi del salvataggio, la domanda di «Esci», le scritte dei
+  Report excel (titoli, nota delle ore, nomi dei fogli), il titolo della tabella degli importi nella Stampa. «Report excel» e «Filtri» sono tuoi. Regole Firestore e
+  dati non toccati; nessun calcolo delle ore cambia. **Provato**: `collaudo/fo-rev37.cjs` **25/0** (confronto con la rev 36 in `/fo36/`: salvataggio col 💾,
+  linea caduta, ridisegno, chiusura della pagina, «Esci» con ANNULLA e con OK, ripresa da sola, Report excel letti con ExcelJS e convertiti in PDF con
+  LibreOffice (A4, 1 pagina in larghezza, intestazioni, totali), Stampa A4 con gli importi, 390px, 0 errori).
   💶 **rev 36 (12/12/2026, Christian: «nei box delle ore compilate dagli editor inserisci anche una cella Importo orario lordo (se conosciuto). Importo
   forfettario lordo (se conosciuto) Altre note (se valide per tutto il periodo). Gli importi li voglio formato valuta con due decimali, mentre le altre note
   con campo testo max 200 caratteri» → «Anno scolastico», «Riga editor + admin»)**: operatori light. Dato nuovo nella scheda `lightsheets`:
@@ -46,6 +78,7 @@ c'è solo una scorciatoia per aprirla.
   conosciuto» / «se valide per tutto il periodo» (parole di Christian), l'avviso dell'importo non valido e quello della linea caduta. **Provato**:
   `collaudo/fo-rev36.cjs` **27/0** (confronto con la rev 35 in `/fo35/`; editor, admin, anni scolastici distinti, conferme, 200 caratteri, linea caduta,
   ricaricamento, 390 e 1280px); batteria `fo-a01`…`a07`, `fo-rev32`, `rev33`, `rev35` (S01 ora legge la targhetta dal file), `vfa-unit`, `vfa-e2e` a zero falliti.
+  Prima: **rev 36 · 12dic26 — su `main` dal 12/12/2026 («Nu\*»)**.
   Prima: **rev 35 · 09dic26 — approvata da Christian e portata su `main` il 09/12/2026 («Porta»)** (prima su `main` la rev 33; comprende la rev 34).
   🔴 **rev 35 (09/12/2026, «INTERVENTO PRIORITARIO – VERIFICA E MESSA IN SICUREZZA DEL SALVATAGGIO DEI FOGLI ORE»; backup vero delle 21.51)**:
   **CAUSA VERA DEL CASO FERRARI**, verificata col backup e con l'**emulatore ufficiale** (`regole-03dic26.rules`): il novembre dell'operatrice
@@ -1345,6 +1378,32 @@ esplicitamente**: una valutazione teorica del codice non sostituisce una verific
   introduca un altro.
 - La conformità a queste regole si dimostra con **controlli effettivi e risultati documentabili**,
   non con dichiarazioni.
+
+### 10.9 STANDARD GRAFICO E DI STAMPA DEI REPORT EXCEL (Christian, 12/12/2026: «3, tutto salvo diverse disposizioni mie precedenti»)
+
+Vale per **ogni** report Excel prodotto dalle app (anche quando deriva da altri documenti o gestionali), salvo diverse
+disposizioni di Christian, **da verificare ogni volta**. Ogni file deve essere già pronto da stampare in A4, senza ritocchi:
+
+1. **Formato**: A4, verticale o orizzontale secondo la forma dei dati.
+2. **Adattamento**: una pagina in larghezza (`fitToWidth 1`, altezza libera), senza colonne tagliate né fuori margine;
+   **non** comprimere troppo il testo (se servirebbe, si rivedono larghezze e colonne).
+3. **Grafica**: impaginazione professionale e ordinata, colori sobri ma distintivi, intestazioni evidenziate, righe
+   alternate dove aiutano, gerarchia chiara (gruppi, subtotali, totale).
+4. **Leggibilità**: caratteri leggibili e coerenti, larghezze adeguate, testi allineati, a capo nelle celle quando serve.
+5. **Struttura**: titolo, sottotitolo, data di riferimento, sezioni riepilogative quando utili.
+6. **Stampa**: margini adatti, area di stampa, centratura orizzontale, **intestazioni ripetute** su ogni pagina, piè di
+   pagina con «Pagina N di M».
+7. **Numeri e date**: formati coerenti per date, importi (€ con due decimali), percentuali e totali; numeri veri, non testo.
+8. **Controllo finale obbligatorio**: generare il file e verificarne **l'anteprima di stampa / il PDF** (al banco:
+   LibreOffice → PDF, `pdfinfo` e immagine delle pagine): niente pagine vuote, righe spezzate male, colonne troncate o
+   testo illeggibile.
+
+**Come si fa (dal 12/12/2026)**: la libreria Excel usata finora dalle app (SheetJS / xlsx-js-style) **non sa scrivere le
+impostazioni di stampa** (A4, adatta a una pagina, intestazioni ripetute). I report nuovi o rifatti usano **ExcelJS 4.4.0**,
+caricata da jsDelivr **solo quando si preme il pulsante** (`xa4Carica`), con il modulo comune **`xa4Report` / `xa4Foglio`**
+(stesso codice in ogni app, ES5). Al banco comune la libreria è servita in `lib/exceljs.js` (`prepara-comune.sh`, `localizza.py`).
+Autore nei metadati sempre «Christian»; nomi dei file come al §10.5. Primo report fatto così: Fogli ore rev 37
+(«Report ore light», «Filtri ore light»). Gli altri Excel delle app vanno adeguati uno per uno (decisione di Christian: «tutto»).
 
 ## 11. SALVARE SPESSO E TENERE LE PROVE NEL REPOSITORY (Christian, 19/11/2026: «Nu\* 1 e 2», «3: ok repository privato» → poi Google Drive)
 

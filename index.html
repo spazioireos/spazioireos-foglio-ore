@@ -522,7 +522,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 36 · 12dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 37 · 12dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -542,7 +542,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 36 \u00b7 12dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 37 \u00b7 12dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -815,7 +815,7 @@ const _suAuth=async u=>{
   else{try{clearTimeout(svTimer);clearTimeout(snTimer);for(const t in fuT)clearTimeout(fuT[t]);}catch(e){}
     _daSalvare={};_pendingSave=null;
     ws={year:new Date().getFullYear(),month:new Date().getMonth()+1,si:0,view:"home",addingService:false,fuExtra:{}};/* rev 21 */
-    CU=null;CUD=null;statoAgg();chiuTogli();_chiuPend=null;_chiuLogin=false;_chiuDip={};$("loading").classList.add("hide");$("app-login").classList.remove("hide");$("app-main").classList.add("hide");document.body.classList.remove("admin-mode");$("auth-btn").disabled=false;$("auth-btn").textContent=isReg?"Crea account":"Accedi"}
+    CU=null;CUD=null;_lpend={};_lsDirty=false;statoAgg();chiuTogli();_chiuPend=null;_chiuLogin=false;_chiuDip={};$("loading").classList.add("hide");$("app-login").classList.remove("hide");$("app-main").classList.add("hide");document.body.classList.remove("admin-mode");$("auth-btn").disabled=false;$("auth-btn").textContent=isReg?"Crea account":"Accedi"}
 };
 auth.onAuthStateChanged(_suAuth);
 
@@ -840,6 +840,8 @@ let _daSalvare={};   /* rev 18 */
    3) NUOVI TENTATIVI da soli quando torna la linea e ogni 20 s finché resta qualcosa di non salvato (non sui fogli chiusi: lì riprovare è inutile). */
 function _ora(){try{return performance.now()}catch(e){return Date.now()}}   /* tempi brevi: orologio che non dipende dalla data */
 let _inVolo=0,_voloDa=0,_ultimoOk=null,_negati={},_dbDays={},_recupero=false,_ultimaMod=0;
+let _lpend={},_lsDirty=false,_lsProm=null;   /* rev 37: ore light non arrivate nel database, casella light in scrittura, ultimo salvataggio light */
+function lpFallite(){return Object.keys(_lpend).filter(function(k){return _lpend[k]&&!_lpend[k].volo})}
 function _js(v){if(v===undefined)v=null;if(v===null||typeof v!=="object")return JSON.stringify(v);if(Array.isArray(v))return "["+v.map(_js).join(",")+"]";return "{"+Object.keys(v).sort().filter(function(x){return v[x]!==undefined}).map(function(x){return JSON.stringify(x)+":"+_js(v[x])}).join(",")+"}"}
 function _dbSnap(k,data){try{const o={};const ds=(data&&data.days)||{};for(const d in ds)o[d]=_js(ds[d]);_dbDays[k]=o}catch(e){}}
 function _gK(uid){return "fo_pend_"+uid}
@@ -865,16 +867,19 @@ function statoAgg(){
     if(!vis){if(b)b.style.display="none";return}
     if(!b){b=document.createElement("div");b.id="fo-stato";b.setAttribute("role","status");document.body.appendChild(b)}
     const pend=Object.keys(_daSalvare).some(function(k){const q=_daSalvare[k];return q&&q.uid===CU.uid&&Object.keys(q.giorni||{}).length});
+    const lp=lpFallite().length>0;
     let t,c;
     if(_recupero){t="🔄 Recupero delle ore rimaste non salvate…";c="#1D5F8A"}
+    else if(lp&&!_inVolo){t=navigator.onLine===false?"📵 Connessione assente: ore NON salvate. Non chiudere la pagina: premi 💾 Salva quando torna la linea":"⚠️ Ore NON salvate: premi 💾 Salva";c="#B91C1C"}
     else if(navigator.onLine===false&&(pend||_inVolo)){t="📵 Connessione assente: le ore restano su questo dispositivo e partono quando torna la linea";c="#B45309"}
     else if(navigator.onLine===false){t="📵 Connessione assente";c="#B45309"}
     else if(_bandaOn&&(pend||_inVolo)){t="⚠️ Errore di salvataggio: leggi la banda rossa";c="#B91C1C"}
     else if(_inVolo&&_ora()-_voloDa>8000){t="⏳ Il database non ha ancora confermato: non chiudere la pagina";c="#B45309"}
     else if(_inVolo){t="⏳ Salvataggio in corso…";c="#1D5F8A"}
-    else if(pend){t="✏️ Modifiche da salvare…";c="#1D5F8A"}
+    else if(pend||_lsDirty){t="✏️ Modifiche da salvare…";c="#1D5F8A"}
     else{const o=_ultimoOk?new Date(_ultimoOk):null;t="✓ Tutto salvato"+(o?" (alle "+String(o.getHours()).padStart(2,"0")+"."+String(o.getMinutes()).padStart(2,"0")+")":"");c="#15803D"}
     if(b.textContent!==t)b.textContent=t;b.style.background=c;b.style.display="block";
+    document.querySelectorAll(".ls-stato-in").forEach(function(x){if(x.textContent!==t)x.textContent=t;x.style.background=c});   /* rev 37: stato anche nella pagina degli operatori light */
   }catch(e){}
 }
 async function giornaleRecupera(){
@@ -921,11 +926,11 @@ function riprova(){
       saveTS(q.uid,q.y,q.m,q.si,ts.days||{},ts.mansione||"",ts.sede||"",ts.dettagli||"",ts.comune||"",ts.alunno||"",CUD.name)}}catch(e){}
 }
 let _riprCont=0;
-setInterval(function(){statoAgg();_riprCont++;if(_riprCont%10===0&&_bandaOn)riprova()},2000);
-try{window.addEventListener("online",function(){statoAgg();setTimeout(riprova,1500)});window.addEventListener("offline",statoAgg)}catch(e){}
+setInterval(function(){statoAgg();_riprCont++;if(_riprCont%10===0&&_bandaOn)riprova();if(_riprCont%10===0)lpRiprova()},2000);
+try{window.addEventListener("online",function(){statoAgg();setTimeout(riprova,1500);setTimeout(lpRiprova,1500)});window.addEventListener("offline",statoAgg)}catch(e){}
 try{window.addEventListener("beforeunload",function(ev){try{giornaleSync()}catch(e){}
   const pend=CU&&Object.keys(_daSalvare).some(function(k){const q=_daSalvare[k];return q&&q.uid===CU.uid&&Object.keys(q.giorni||{}).length});
-  if(pend||_inVolo){ev.preventDefault();ev.returnValue="";return ""}})}catch(e){}
+  if(pend||_inVolo||lpFallite().length||_lsDirty){ev.preventDefault();ev.returnValue="";return ""}})}catch(e){}
 async function saveTS(uid,y,m,si,days,mansione,sede,dettagli,comune,alunno,wName){
   /* rev 35: involucro di _saveTS0 (che resta identica): conta i salvataggi in corso, tiene il giornale e lo stato */
   const k=tsId(uid,y,m,si);const _g=_daSalvare[k]?Object.keys(_daSalvare[k].giorni||{}):[];const t0=Date.now();
@@ -1745,8 +1750,8 @@ function lqBox(){
   const q=ls.q,ops=ls._ops||[];
   const sel="width:auto;display:inline-block;font-size:14px;padding:7px 8px;border:2px solid #f59e0b;border-radius:6px;background:#FFFDE7;font-family:"+IF;
   let h=`<div style="margin:10px 8px;padding:10px 12px;border:2px solid #154889;border-radius:10px;background:#F7FAFD;font-family:${IF}">`;
-  h+=`<div style="font-size:16px;font-weight:900;color:#0E3460;margin-bottom:4px">🔎 Query sulle ore degli operatori light</div>`;
-  h+=`<div style="font-size:13px;color:#0E3460;margin-bottom:8px">Scegli i filtri: il risultato si aggiorna da solo. Nessuna spunta in un filtro = tutti. Con <b>📌 Tieni questo risultato</b> lo metti da parte e puoi farne un'altra: le query tenute restano qui sotto, e Stampa A4 ed Excel le portano tutte.</div>`;
+  h+=`<div style="font-size:16px;font-weight:900;color:#0E3460;margin-bottom:4px">🔎 Filtri sulle ore degli operatori light</div>`;
+  h+=`<div style="font-size:13px;color:#0E3460;margin-bottom:8px">Scegli i filtri: il risultato si aggiorna da solo. Nessuna spunta in un filtro = tutti. Con <b>📌 Tieni questo risultato</b> lo metti da parte e puoi farne un'altra: i risultati tenuti restano qui sotto, e Stampa A4 e Report excel li portano tutti.</div>`;
   /* periodo e raggruppamento */
   h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">`;
   h+=`<label style="display:inline-block;width:auto;margin:0;font-size:13px;font-weight:700">Anno:</label><select id="lq-tipo" style="${sel}" onchange="lqSet('tipo',this.value)"><option value="scol"${q.tipo==="scol"?" selected":""}>scolastico</option><option value="civ"${q.tipo==="civ"?" selected":""}>civile</option></select>`;
@@ -1780,19 +1785,19 @@ function lqBox(){
   h+=`<button onclick="lqTieni()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#1A6B3C;color:#fff;border:none;border-radius:6px;cursor:pointer">📌 Tieni questo risultato</button>`;
   h+=`<button onclick="lqAzzera()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#fff;color:#0E3460;border:2px solid #154889;border-radius:6px;cursor:pointer">↺ Azzera filtri</button>`;
   h+=`<button onclick="lqStampa()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#0E3460;color:#fff;border:none;border-radius:6px;cursor:pointer">🖨️ Stampa A4</button>`;
-  h+=`<button onclick="lqExcel()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#154889;color:#fff;border:none;border-radius:6px;cursor:pointer">📥 Excel</button>`;
+  h+=`<button onclick="lqExcel()" style="padding:9px 14px;font-size:13px;font-weight:800;background:#154889;color:#fff;border:none;border-radius:6px;cursor:pointer">📥 Report excel</button>`;
   h+=`</div>`;
   const res=lqCalc(q,ops);
   h+=`<div id="lq-ris" style="border-top:2px dashed #B5C9E3;padding-top:8px"><div style="font-size:13px;font-weight:800;color:#0E3460;margin-bottom:4px">Risultato: ${res.n} rig${res.n===1?"a":"he"} — ${esc(lqDescr(q))}</div>`+lqTabella(q,res)+`</div>`;
   (ls.qPin||[]).forEach(function(pq,i){
     const pr=lqCalc(pq,ops);
-    h+=`<div class="lq-pin" style="margin-top:10px;border-top:2px solid #1A6B3C;padding-top:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><span style="font-size:13px;font-weight:800;color:#1A6B3C">📌 Query ${i+1} tenuta: ${pr.n} rig${pr.n===1?"a":"he"} — ${esc(lqDescr(pq))}</span><button onclick="lqTogli(${i})" style="padding:5px 10px;font-size:13px;font-weight:700;background:#fff;color:#A32D2D;border:1px solid #A32D2D;border-radius:5px;cursor:pointer">✕ Togli</button></div>`+lqTabella(pq,pr)+`</div>`;
+    h+=`<div class="lq-pin" style="margin-top:10px;border-top:2px solid #1A6B3C;padding-top:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><span style="font-size:13px;font-weight:800;color:#1A6B3C">📌 Filtri ${i+1} tenuti: ${pr.n} rig${pr.n===1?"a":"he"} — ${esc(lqDescr(pq))}</span><button onclick="lqTogli(${i})" style="padding:5px 10px;font-size:13px;font-weight:700;background:#fff;color:#A32D2D;border:1px solid #A32D2D;border-radius:5px;cursor:pointer">✕ Togli</button></div>`+lqTabella(pq,pr)+`</div>`;
   });
   h+=`</div>`;
   return h;
 }
 function renderLightQuery(){const el=document.getElementById("led-query");if(el)el.innerHTML=lqBox()}
-window.lqApri=function(){ls.qOpen=!ls.qOpen;if(ls.qOpen&&!ls.q)ls.q=lqDef();renderLightQuery();const b=document.getElementById("led-qbtn");if(b)b.textContent=ls.qOpen?"✕ Chiudi la query":"🔎 Query"};
+window.lqApri=function(){ls.qOpen=!ls.qOpen;if(ls.qOpen&&!ls.q)ls.q=lqDef();renderLightQuery();const b=document.getElementById("led-qbtn");if(b)b.textContent=ls.qOpen?"✕ Chiudi i filtri":"🔎 Filtri"};
 window.lqSet=function(k,v){const q=ls.q;q[k]=v;
   if(k==="tipo"||k==="anno"){if(k==="tipo"){q.anno=(v==="civ")?new Date().getFullYear():ls.schoolYear}q.dal=0;q.al=12}
   if(q.dal>q.al){if(k==="dal")q.al=q.dal;else q.dal=q.al}
@@ -1801,35 +1806,37 @@ window.lqSpunta=function(k,i,on){const v=(ls._lqVals[k]||[])[i];if(v===undefined
 window.lqTutti=function(k){ls.q.f[k]=[];ls._lqAperto=k;renderLightQuery()};
 window.lqAzzera=function(){ls.q=lqDef();ls._lqAperto=null;renderLightQuery()};
 window.lqTieni=function(){if(!ls.qPin)ls.qPin=[];ls.qPin.push(lqCopia(ls.q));renderLightQuery()};
-window.lqTogli=function(i){if(!confirm("Togliere la query "+(i+1)+" tenuta? Si toglie solo dallo schermo: le ore non cambiano."))return;ls.qPin.splice(i,1);renderLightQuery()};
-function lqTutte(){return [{q:ls.q,tit:"Query in corso"}].concat((ls.qPin||[]).map(function(pq,i){return {q:pq,tit:"Query "+(i+1)+" tenuta"}}))}
+window.lqTogli=function(i){if(!confirm("Togliere i filtri "+(i+1)+" tenuti? Si tolgono solo dallo schermo: le ore non cambiano."))return;ls.qPin.splice(i,1);renderLightQuery()};
+function lqTutte(){return [{q:ls.q,tit:"Filtri in corso"}].concat((ls.qPin||[]).map(function(pq,i){return {q:pq,tit:"Filtri "+(i+1)+" tenuti"}}))}
 function lqNomeFile(desc,ext){const now=new Date();const MES=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];const p=function(n){return String(n).padStart(2,"0")};return desc+" - "+p(now.getDate())+MES[now.getMonth()]+String(now.getFullYear()).slice(-2)+" - "+FO_REV.replace(/^rev (\d+).*$/,"rev$1")+" - "+p(now.getHours())+"."+p(now.getMinutes())+"."+ext}
 window.lqStampa=function(){
   const ops=ls._ops||[];let body="";
   lqTutte().forEach(function(x){const r=lqCalc(x.q,ops);body+="<h2>"+esc(x.tit)+" — "+r.n+" righe</h2><div class='d'>"+esc(lqDescr(x.q))+"</div>"+lqTabella(x.q,r)});
   const css="@page{size:A4 landscape;margin:9mm}*{font-family:Calibri,Arial,sans-serif}body{margin:0;color:#111}h1{font-size:19px;margin:0 0 4px;color:#0E3460}h2{font-size:14px;margin:14px 0 2px;color:#0E3460}.d{font-size:11px;color:#444;margin-bottom:4px}table{width:100%;border-collapse:collapse}td,th{font-size:10px!important;padding:3px 2px!important}.ft{margin-top:10px;font-size:9px;color:#777}";
-  const html="<!doctype html><html lang='it'><head><meta charset='utf-8'><title>Query ore light</title><style>"+css+"</style></head><body><h1>Query sulle ore degli operatori light</h1><div class='d'><b>Spazio Ireos</b> Soc. Coop. Sociale · Editor: <b>"+esc((CUD.name||"").toUpperCase())+"</b> · stampato il "+_todayIt()+"</div>"+body+"<div class='ft'>Spazio Ireos Soc. Coop. Sociale — documento interno</div></body></html>";
+  const html="<!doctype html><html lang='it'><head><meta charset='utf-8'><title>Filtri ore light</title><style>"+css+"</style></head><body><h1>Filtri sulle ore degli operatori light</h1><div class='d'><b>Spazio Ireos</b> Soc. Coop. Sociale · Editor: <b>"+esc((CUD.name||"").toUpperCase())+"</b> · stampato il "+_todayIt()+"</div>"+body+"<div class='ft'>Spazio Ireos Soc. Coop. Sociale — documento interno</div></body></html>";
   const w=window.open("","_blank");if(!w){alert("Per stampare, abilita i popup per questo sito e riprova.");return}
   w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(function(){try{w.print()}catch(e){}},350);
 };
-window.lqExcel=function(){
-  const ops=ls._ops||[];const wb=XLSX.utils.book_new();
-  lqTutte().forEach(function(x,qi){const q=x.q,r=lqCalc(q,ops);
-    const aoa=[[x.tit],[lqDescr(q)],[]];const head=[lqPerLab(q.per)];r.cols.forEach(function(c){head.push(c.lab)});head.push("TOTALE");if(q.salt)head.push("Saltate");aoa.push(head);
-    r.groups.forEach(function(G){const row=[G.nome];G.v.forEach(function(v){row.push(R2(v))});row.push(R2(G.t));if(q.salt)row.push(R2(G.s));aoa.push(row);
-      if(q.dett)G.righe.forEach(function(rr){const d=["  ↳ "+lqDettLab(rr,q.per)];rr.v.forEach(function(v){d.push(v===null?"":R2(v))});d.push(R2(rr.t));if(q.salt)d.push(R2(rr.s));aoa.push(d)})});
-    const t=["TOTALE"];r.tot.v.forEach(function(v){t.push(R2(v))});t.push(R2(r.tot.t));if(q.salt)t.push(R2(r.tot.s));aoa.push(t);
-    const ws=XLSX.utils.aoa_to_sheet(aoa);const wc=[{wch:34}];r.cols.forEach(function(){wc.push({wch:11})});wc.push({wch:10});if(q.salt)wc.push({wch:10});ws["!cols"]=wc;
-    XLSX.utils.book_append_sheet(wb,ws,qi===0?"Query in corso":"Query "+qi+" tenuta")});
-  wb.Props={Title:"Query ore light",Author:"Christian",Company:"Spazio Ireos Societa Cooperativa Sociale"};
-  XLSX.writeFile(wb,lqNomeFile("Query ore light","xlsx"));
+window.lqExcel=async function(){
+  /* rev 37: Report excel dei filtri nello standard A4 di Christian (ExcelJS) */
+  const ops=ls._ops||[];const fogli=[];
+  lqTutte().forEach(function(x){const q=x.q,r=lqCalc(q,ops);
+    const cols=[{tit:lqPerLab(q.per),larg:30}];r.cols.forEach(function(c){cols.push({tit:c.lab,larg:8,tipo:"ore"})});cols.push({tit:"TOTALE",larg:10,tipo:"ore"});if(q.salt)cols.push({tit:"Saltate",larg:9,tipo:"ore"});
+    const righe=[];
+    r.groups.forEach(function(G){const row=[G.nome];G.v.forEach(function(v){row.push(R2(v))});row.push(R2(G.t));if(q.salt)row.push(R2(G.s));righe.push({t:q.dett?"subtot":"dato",c:row});
+      if(q.dett)G.righe.forEach(function(rr){const d=["\u21b3 "+lqDettLab(rr,q.per)];rr.v.forEach(function(v){d.push(v===null?null:R2(v))});d.push(R2(rr.t));if(q.salt)d.push(R2(rr.s));righe.push({c:d})})});
+    const t=["TOTALE"];r.tot.v.forEach(function(v){t.push(R2(v))});t.push(R2(r.tot.t));if(q.salt)t.push(R2(r.tot.s));righe.push({t:"totale",c:t});
+    fogli.push({nome:x.tit,colonne:cols,righe:righe,sottotitolo:x.tit+" \u2014 "+r.n+" righe \u2014 "+lqDescr(q)})});
+  try{await xa4Report({file:lqNomeFile("Filtri ore light","xlsx"),titolo:"Filtri sulle ore degli operatori light",rif:"Editor: "+(CUD.name||"").toUpperCase()+" \u00b7 dati al "+_todayIt(),soggetto:"Ore operatori light",fogli:fogli})}
+  catch(e){console.error(e);alert("\u26a0\ufe0f Report excel non creato: "+(e&&e.message?e.message:e))}
 };
 async function renderLightEditor(){
   const uid=CU.uid;const sy=ls.schoolYear;
   const ops=await loadLightOps(uid);ls._ops=ops;/* rev 32: per la query */
   const IF="'Inter','Segoe UI',sans-serif";
-  let h=`<div class="topbar"><div><h1>🗂️ Operatori light</h1><div class="sub">${esc(CUD.name)} — Editor</div></div><div style="display:flex;gap:6px"><button class="btn-o btn-s" style="background:#EAF1F9;color:#0E3460;border:1px solid #B5C9E3" onclick="ws.view='home';renderWorker()">🏠 Home</button><button class="btn-o btn-s" onclick="esci()">Esci</button></div></div>`;
+  let h=`<div class="topbar"><div><h1>🗂️ Operatori light</h1><div class="sub">${esc(CUD.name)} — Editor</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="btn-s" style="background:#15803D;color:#fff;border:none;font-weight:800" onclick="lightSalva()" title="Salva le ore scritte e rimanda quelle non arrivate nel database">💾 Salva</button><button class="btn-o btn-s" style="background:#EAF1F9;color:#0E3460;border:1px solid #B5C9E3" onclick="ws.view='home';renderWorker()">🏠 Home</button><button class="btn-o btn-s" onclick="esci()">Esci</button></div></div>`;
   h+=`<div style="padding:14px 14px 0;font-family:${IF}">`+instrBox("Qui gestisci gli <b>operatori light</b>: persone che fanno poche ore e non hanno un loro accesso. Premi <b>➕ Aggiungi operatore light</b> per inserirne uno (nome, ruolo, se è pagato o volontario, e il <b>luogo del servizio</b>: comune e sede). Poi scrivi le <b>ore mese per mese</b> nella tabella, a quarti d'ora (0,25 · 0,50 · 0,75 o numeri interi). Puoi inserire la stessa persona più volte se insegna materie diverse.","led")+`</div>`;
+  h+=`<div style="padding:6px 14px 0"><span class="ls-stato-in" role="status" style="display:inline-block;color:#fff;font-size:13px;font-weight:800;padding:4px 10px;border-radius:12px;background:#15803D;font-family:${IF}">✓ Tutto salvato</span></div>`;   /* rev 37 */
   // Controls: solo Anno scolastico + traccia saltate
   h+=`<div style="padding:10px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--brd);background:var(--bg);font-family:${IF}">`;
   h+=`<label style="font-size:15px;font-weight:800;color:#154889">📅 Anno scolastico:</label>`;
@@ -1844,8 +1851,8 @@ async function renderLightEditor(){
     const _seen={};ops.forEach(function(o){const pk=normNome(o.name||"");if(pk&&!_seen[pk]){_seen[pk]=1;h+=`<option value="${esc(pk)}">${esc(pk)}</option>`;}});
     h+=`</select>`;
     h+=`<button onclick="printLightA4()" style="padding:8px 12px;font-size:12px;font-weight:800;background:#0E3460;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:${IF}">\uD83D\uDDA8\uFE0F Stampa A4</button>`;
-    h+=`<button onclick="exportLightExcel()" style="padding:8px 12px;font-size:12px;font-weight:800;background:#154889;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:${IF}">\uD83D\uDCE5 Excel</button>`;
-    h+=`<button id="led-qbtn" onclick="lqApri()" style="padding:8px 12px;font-size:13px;font-weight:800;background:#1A6B3C;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:${IF}">${ls.qOpen?"✕ Chiudi la query":"🔎 Query"}</button>`;/* rev 32 */
+    h+=`<button onclick="exportLightExcel()" style="padding:8px 12px;font-size:12px;font-weight:800;background:#154889;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:${IF}">\uD83D\uDCE5 Report excel</button>`;
+    h+=`<button id="led-qbtn" onclick="lqApri()" style="padding:8px 12px;font-size:13px;font-weight:800;background:#1A6B3C;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:${IF}">${ls.qOpen?"✕ Chiudi i filtri":"🔎 Filtri"}</button>`;/* rev 32 */
     h+=`</div>`;
   }
   h+=`<button style="margin-left:auto;padding:10px 20px;font-size:14px;font-weight:800;background:#154889;color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:${IF}" onclick="ls.addOpen=!ls.addOpen;ls.editId=null;ls._editData=null;ls.lockName=null;renderLightEditor()">${ls.addOpen?"✕ Chiudi":"➕ Aggiungi operatore light"}</button>`;
@@ -1921,9 +1928,10 @@ async function renderLightEditor(){
     h+=`<td style="padding:6px 5px;font-size:10px;color:#444;line-height:1.25">${esc(op.comune||"")}${op.sede?`<div style="color:var(--txt2)">${esc(op.sede)}</div>`:""}</td>`;
     SCHOOL_COLS.forEach(sc=>{
       const civ=sy+sc.ay;const yData=hours[civ]||{};
-      const val=yData[sc.ci]!==undefined?yData[sc.ci]:"";
+      const _lk=op.id+"|hours|"+civ+"|"+sc.ci,_lq=_lpend[_lk];   /* rev 37: un'ora non arrivata nel database si vede ancora, con la cornice rossa */
+      const val=_lq?(_lq.val===null?"":_lq.val):(yData[sc.ci]!==undefined?yData[sc.ci]:"");
       if(typeof val==="number"){rowTot+=val;personTot+=val;}
-      h+=`<td style="padding:2px"><input value="${lightTxt(val)}" data-had="${val!==""?"1":"0"}" data-row="${op.id}" data-person="${pKey}" onfocus="this.setAttribute('data-orig',this.value);this.select()" oninput="recalcLightRow('${op.id}');recalcLightPerson('${pKey}')" onblur="saveLightHour('${op.id}',${civ},${sc.ci},this.value,this)" style="width:62px;font-size:20px;font-weight:800;padding:7px 2px;text-align:center;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
+      h+=`<td style="padding:2px"><input value="${lightTxt(val)}" data-lpk="${_lk}" data-had="${(yData[sc.ci]!==undefined)?"1":"0"}" data-row="${op.id}" data-person="${pKey}" onfocus="this.setAttribute('data-orig',this.value);this.select()" oninput="_lsDirty=true;recalcLightRow('${op.id}');recalcLightPerson('${pKey}')" onblur="saveLightHour('${op.id}',${civ},${sc.ci},this.value,this)" style="${_lq?"box-shadow:inset 0 0 0 3px #dc2626;":""}width:62px;font-size:20px;font-weight:800;padding:7px 2px;text-align:center;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
     });
     h+=`<td id="ltot-${op.id}" style="padding:6px 5px;background:#FFFBE6;font-weight:800;text-align:center;color:#7B6A00;font-size:13px">${fmtDec(rowTot)||"0"}</td>`;
     h+=`</tr>`;
@@ -1935,9 +1943,10 @@ async function renderLightEditor(){
       let skipTot=0;
       SCHOOL_COLS.forEach(sc=>{
         const civ=sy+sc.ay;const ySkip=(skip[civ]||{});
-        const sval=ySkip[sc.ci]!==undefined?ySkip[sc.ci]:"";
+        const _sk=op.id+"|skip|"+civ+"|"+sc.ci,_sq=_lpend[_sk];
+        const sval=_sq?(_sq.val===null?"":_sq.val):(ySkip[sc.ci]!==undefined?ySkip[sc.ci]:"");
         if(typeof sval==="number")skipTot+=sval;
-        h+=`<td style="padding:2px;background:#FFF5F5"><input value="${lightTxt(sval)}" data-had="${sval!==""?"1":"0"}" onfocus="this.setAttribute('data-orig',this.value)" onblur="saveLightSkip('${op.id}',${civ},${sc.ci},this.value,this)" style="width:44px;font-size:12px;padding:5px 2px;text-align:center;background:#FFFDE7;border:1.5px solid #F3B0B0;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
+        h+=`<td style="padding:2px;background:#FFF5F5"><input value="${lightTxt(sval)}" data-lpk="${_sk}" data-had="${(ySkip[sc.ci]!==undefined)?"1":"0"}" onfocus="this.setAttribute('data-orig',this.value)" oninput="_lsDirty=true" onblur="saveLightSkip('${op.id}',${civ},${sc.ci},this.value,this)" style="${_sq?"box-shadow:inset 0 0 0 3px #dc2626;":""}width:44px;font-size:12px;padding:5px 2px;text-align:center;background:#FFFDE7;border:1.5px solid #F3B0B0;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
       });
       h+=`<td style="padding:4px 5px;background:#FFEAEA;font-weight:700;text-align:center;color:#A32D2D;font-size:12px">${fmtDec(skipTot)||"0"}</td>`;
       h+=`</tr>`;
@@ -1950,6 +1959,76 @@ async function renderLightEditor(){
   h+=`<div style="padding:10px 16px;font-size:12px;color:var(--txt2);font-family:${IF}">💡Le ore si inseriscono a quarti d'ora: 0,25 · 0,50 · 0,75 o numeri interi. Le colonne <b style="color:#0E3460">Set-Dic</b> appartengono all'anno civile ${sy}, <b style="color:#154889">Gen-Ago</b> al ${sy+1}. Giugno diviso: <b>inv</b> (fino a circa il 15 giugno, scuola normale) · <b>est</b> (dopo circa il 15 giugno, scuola estiva).</div>`;
   $("app-main").innerHTML=h;
 }
+/* ===== Report Excel A4 (standard di Christian del 12/12/2026) — ES5, ExcelJS caricata solo quando serve ===== */
+var XA4_URL="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+var _xa4P=null;
+function xa4Carica(){
+  if(window.ExcelJS)return Promise.resolve(window.ExcelJS);
+  if(_xa4P)return _xa4P;
+  _xa4P=new Promise(function(ok,ko){var s=document.createElement("script");s.src=XA4_URL;s.onload=function(){window.ExcelJS?ok(window.ExcelJS):ko(new Error("ExcelJS non caricata"))};s.onerror=function(){_xa4P=null;ko(new Error("Non riesco a scaricare la libreria Excel: controlla la linea e riprova."))};document.head.appendChild(s)});
+  return _xa4P;
+}
+var XA4_FMT={testo:"@",ore:"#,##0.00",euro:"€ #,##0.00",perc:"0.00%",intero:"#,##0",data:"dd/mm/yyyy",dec3:"#,##0.000"};
+var XA4_COL={blu:"FF1F4E82",bluChiaro:"FFEAF1F9",alt:"FFF5F8FC",gruppo:"FFDCE7F5",subtot:"FFEEF3FA",tot:"FFFFF2C2",bordo:"FFB5C9E3",bordoTot:"FF1F4E82",tit:"FF0E3460",grigio:"FF475569"};
+/* opz: {file, titolo, sottotitolo, rif (data di riferimento), soggetto, fogli:[{nome, orient ("auto"|"portrait"|"landscape"), colonne:[{tit, larg, tipo, al}], righe:[{c:[...], t:"dato"|"gruppo"|"subtot"|"totale"|"nota"}], note:[testi]}]} */
+function xa4Report(opz){
+  return xa4Carica().then(function(EJ){
+    var wb=new EJ.Workbook();wb.creator="Christian";wb.lastModifiedBy="Christian";wb.company="Spazio Ireos Soc. Coop. Sociale";wb.title=opz.titolo||"";wb.subject=opz.soggetto||"";wb.created=new Date();wb.modified=new Date();
+    (opz.fogli||[]).forEach(function(F){xa4Foglio(wb,opz,F)});
+    return wb.xlsx.writeBuffer();
+  }).then(function(buf){
+    var blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=opz.file;document.body.appendChild(a);a.click();
+    setTimeout(function(){try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},1500);
+    return true;
+  });
+}
+function xa4Nome(n){n=String(n||"Foglio").replace(/[\\\/\?\*\[\]:]/g," ").trim();return n.slice(0,31)||"Foglio"}
+function xa4Foglio(wb,opz,F){
+  var cols=F.colonne||[];var nc=Math.max(1,cols.length);
+  var largTot=0;cols.forEach(function(c){largTot+=(c.larg||12)});
+  var orient=F.orient&&F.orient!=="auto"?F.orient:(largTot>110?"landscape":"portrait");
+  var ws=wb.addWorksheet(xa4Nome(F.nome),{properties:{defaultRowHeight:16},views:[{state:"frozen",ySplit:0,showGridLines:false}]});
+  ws.pageSetup={paperSize:9,orientation:orient,fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:0.4,right:0.4,top:0.55,bottom:0.6,header:0.25,footer:0.3}};
+  ws.headerFooter={oddFooter:"&L&8Spazio Ireos Soc. Coop. Sociale — "+String(opz.titolo||"").replace(/&/g,"&&")+"&R&8Pagina &P di &N",evenFooter:"&L&8Spazio Ireos Soc. Coop. Sociale&R&8Pagina &P di &N"};
+  cols.forEach(function(c,i){ws.getColumn(i+1).width=c.larg||12});
+  var r=1;
+  var tit=ws.getRow(r);tit.getCell(1).value=opz.titolo||"";tit.getCell(1).font={name:"Calibri",size:15,bold:true,color:{argb:XA4_COL.tit}};tit.height=22;ws.mergeCells(r,1,r,nc);r++;
+  if(F.sottotitolo||opz.sottotitolo){var st=ws.getRow(r);st.getCell(1).value=F.sottotitolo||opz.sottotitolo;st.getCell(1).font={name:"Calibri",size:11,bold:true,color:{argb:XA4_COL.blu}};st.getCell(1).alignment={wrapText:true,vertical:"top"};st.height=Math.max(16,15*Math.ceil(String(F.sottotitolo||opz.sottotitolo).length/Math.max(40,largTot*1.05)));ws.mergeCells(r,1,r,nc);r++}
+  var info=ws.getRow(r);info.getCell(1).value=(opz.rif?opz.rif+" · ":"")+"Spazio Ireos Soc. Coop. Sociale · creato il "+xa4Oggi();info.getCell(1).font={name:"Calibri",size:9,italic:true,color:{argb:XA4_COL.grigio}};ws.mergeCells(r,1,r,nc);r++;
+  r++;
+  var hr=r;var hrow=ws.getRow(r);
+  cols.forEach(function(c,i){var cell=hrow.getCell(i+1);cell.value=c.tit;cell.font={name:"Calibri",size:10,bold:true,color:{argb:"FFFFFFFF"}};cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:XA4_COL.blu}};cell.alignment={horizontal:"center",vertical:"middle",wrapText:true};cell.border=xa4Bordi(XA4_COL.blu)});
+  hrow.height=Math.max(20,14*xa4Righe(cols));
+  ws.views=[{state:"frozen",ySplit:hr,showGridLines:false}];
+  ws.pageSetup.printTitlesRow=hr+":"+hr;
+  r++;var alt=0;
+  (F.righe||[]).forEach(function(R){
+    var row=ws.getRow(r);var t=R.t||"dato";
+    var fill=null;if(t==="dato"){fill=(alt%2)?XA4_COL.alt:null;alt++}else if(t==="gruppo")fill=XA4_COL.gruppo;else if(t==="subtot")fill=XA4_COL.subtot;else if(t==="totale")fill=XA4_COL.tot;else alt=0;
+    if(t==="gruppo"||t==="totale"||t==="subtot")alt=0;
+    for(var i=0;i<nc;i++){var c=cols[i]||{};var v=R.c[i];var cell=row.getCell(i+1);
+      if(v===undefined||v===null||v==="")cell.value=null;else cell.value=v;
+      var tipo=c.tipo||"testo";
+      if(typeof v==="number"&&XA4_FMT[tipo])cell.numFmt=XA4_FMT[tipo];
+      cell.font={name:"Calibri",size:10,bold:(t!=="dato"&&t!=="nota"),italic:(t==="nota"),color:{argb:t==="totale"?"FF3A2E00":(t==="nota"?XA4_COL.grigio:"FF111111")}};
+      cell.alignment={vertical:"top",wrapText:(tipo==="testo"),horizontal:c.al||((tipo==="testo")?"left":"right")};
+      if(fill)cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:fill}};
+      cell.border=(t==="totale")?{top:{style:"medium",color:{argb:XA4_COL.bordoTot}},bottom:{style:"medium",color:{argb:XA4_COL.bordoTot}},left:{style:"thin",color:{argb:XA4_COL.bordo}},right:{style:"thin",color:{argb:XA4_COL.bordo}}}:xa4Bordi(XA4_COL.bordo);
+    }
+    if(t==="gruppo"&&R.unisci){ws.mergeCells(r,1,r,nc)}
+    r++;
+  });
+  if(F.note&&F.note.length){r++;F.note.forEach(function(n){var nr=ws.getRow(r);nr.getCell(1).value=n;nr.getCell(1).font={name:"Calibri",size:9,italic:true,color:{argb:XA4_COL.grigio}};nr.getCell(1).alignment={wrapText:true,vertical:"top"};ws.mergeCells(r,1,r,nc);nr.height=Math.max(14,13*Math.ceil(String(n).length/Math.max(40,largTot*1.1)));r++})}
+  ws.pageSetup.printArea="A1:"+xa4Lettera(nc)+(r-1);
+  return ws;
+}
+function xa4Righe(cols){var m=1;cols.forEach(function(c){var w=Math.max(4,(c.larg||12)-1);var n=Math.ceil(String(c.tit||"").length/w);if(n>m)m=n});return Math.min(m,4)}
+function xa4Bordi(col){var b={style:"thin",color:{argb:col}};return {top:b,left:b,bottom:b,right:b}}
+function xa4Lettera(n){var s="";while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+function xa4Oggi(){var d=new Date();function p(n){return (n<10?"0":"")+n}return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}
+/* ===== fine Report Excel A4 ===== */
+
 // ===== Riepilogo ore light: helper + Stampa A4 + Export Excel (editor) =====
 function _lightReportPersons(ops,who){
   var sel=(who&&who!=="__ALL__")?who:null;var persons=[],cur=null;
@@ -1960,7 +2039,7 @@ function _lightReportPersons(ops,who){
     for(var c=0;c<SCHOOL_COLS.length;c++){var sc=SCHOOL_COLS[c];var civ=ls.schoolYear+sc.ay;
       var yd=hours[civ]||{};var v=yd[sc.ci];var num=(typeof v==="number")?v:null;vals.push(num);if(num!==null)tot+=num;
       var ys=skip[civ]||{};var sv=ys[sc.ci];var sn=(typeof sv==="number")?sv:null;skv.push(sn);if(sn!==null)skt+=sn;}
-    cur.rows.push({materia:op.materia||"",ruolo:op.ruolo||"",retrib:op.retrib||"",comune:op.comune||"",sede:op.sede||"",vals:vals,tot:tot,skv:skv,skt:skt});
+    cur.rows.push({materia:op.materia||"",ruolo:op.ruolo||"",retrib:op.retrib||"",comune:op.comune||"",sede:op.sede||"",vals:vals,tot:tot,skv:skv,skt:skt,imp:limpDi(op,ls.schoolYear)});/* rev 37: importi e note dell'anno scolastico */
     cur.tot+=tot;}
   return persons;}
 function _lightExpWho(){var el=document.getElementById("led-exp-who");return el?el.value:"__ALL__";}
@@ -1993,35 +2072,46 @@ window.printLightA4=async function(){
   var html="<!doctype html><html lang='it'><head><meta charset='utf-8'><title>Riepilogo ore light</title><style>"+css+"</style></head><body>"
     +"<div class='hd'><h1>Riepilogo ore operatori light</h1><div class='m'><b>Spazio Ireos</b> Soc. Coop. Sociale<br>Editor: <b>"+esc((CUD.name||"").toUpperCase())+"</b><br>"+esc(schoolYearLabel(sy))+" \u00B7 stampato il "+_todayIt()+"</div></div>"
     +"<table><thead><tr><th class='l'>Operatore / Materia</th><th>Ruolo</th><th>Retrib.</th><th class='l'>Comune / Sede</th>"+thMesi+"<th class='tot'>TOT</th></tr></thead><tbody>"+body+"</tbody></table>"
+    +_lightImpHtml(persons,sy)
     +"<div class='ft'><span>Spazio Ireos Soc. Coop. Sociale \u2014 documento interno</span><span>Stampato il "+_todayIt()+"</span></div></body></html>";
   var w=window.open("","_blank");
   if(!w){alert("Per stampare, abilita i popup per questo sito e riprova.");return;}
   w.document.open();w.document.write(html);w.document.close();w.focus();
   setTimeout(function(){try{w.print();}catch(e){}},350);
 };
+/* rev 37: importi e note nella Stampa A4 */
+function _lightImpHtml(persons,sy){var b="";
+  persons.forEach(function(Pp){Pp.rows.forEach(function(R){var I=R.imp||{};b+="<tr><td class='l'>"+esc((Pp.name||"").toUpperCase())+"</td><td class='l'>"+esc(R.materia||"(servizio)")+"</td><td style='text-align:right'>"+(eurTxt(I.ora)||"\u2014")+"</td><td style='text-align:right'>"+(eurTxt(I.forf)||"\u2014")+"</td><td class='l'>"+(I.note?esc(I.note):"\u2014")+"</td></tr>"})});
+  return "<h2 style='font-size:14px;color:#00692a;margin:14px 0 0;page-break-after:avoid'>Importi e note \u2014 "+esc(schoolYearLabel(sy))+"</h2><table style='page-break-inside:auto'><thead><tr><th class='l'>Operatore</th><th class='l'>Materia / servizio</th><th>Importo orario lordo</th><th>Importo forfettario lordo</th><th class='l'>Altre note</th></tr></thead><tbody>"+b+"</tbody></table>"}
 window.exportLightExcel=async function(){
+  /* rev 37: Report excel nello standard A4 di Christian (ExcelJS), con importi e note dell'anno scolastico */
   var ops=await loadLightOps(CU.uid);var persons=_lightReportPersons(ops,_lightExpWho());
   if(!persons.length){alert("Nessun operatore da esportare per questa selezione.");return;}
-  var sy=ls.schoolYear,showSk=!!ls.showSaltate;
-  var head=["Operatore","Materia/Servizio","Ruolo","Retribuzione","Comune","Sede"];
-  for(var c=0;c<SCHOOL_COLS.length;c++){head.push(LIGHT_MONTHS[SCHOOL_COLS[c].ci]+" "+(sy+SCHOOL_COLS[c].ay));}
-  head.push("TOTALE");var aoa=[head];
-  for(var i=0;i<persons.length;i++){var Pp=persons[i];
-    for(var r=0;r<Pp.rows.length;r++){var R=Pp.rows[r];var row=[Pp.name,R.materia||"(servizio)",R.ruolo,R.retrib,R.comune,R.sede];
-      for(var c2=0;c2<R.vals.length;c2++){row.push(R.vals[c2]===null?"":R2(R.vals[c2]));}
-      row.push(R2(R.tot));aoa.push(row);
-      if(showSk){var srow=[Pp.name,"\u21B3 ore saltate","","","",""];
-        for(var c3=0;c3<R.skv.length;c3++){srow.push(R.skv[c3]===null?"":R2(R.skv[c3]));}
-        srow.push(R2(R.skt));aoa.push(srow);}}
-    var trow=["TOTALE "+Pp.name,"","","","",""];for(var c4=0;c4<SCHOOL_COLS.length;c4++){trow.push("");}
-    trow.push(R2(Pp.tot));aoa.push(trow);}
-  var wb=XLSX.utils.book_new();var ws=XLSX.utils.aoa_to_sheet(aoa);
-  var wcols=[{wch:22},{wch:16},{wch:12},{wch:12},{wch:14},{wch:18}];
-  for(var c5=0;c5<SCHOOL_COLS.length;c5++)wcols.push({wch:9});wcols.push({wch:10});ws["!cols"]=wcols;
-  XLSX.utils.book_append_sheet(wb,ws,"Ore light");
-  wb.Props={Title:"Riepilogo ore light "+schoolYearLabel(sy),Author:"Christian",Company:"Spazio Ireos Societa Cooperativa Sociale"};
+  var sy=ls.schoolYear,showSk=!!ls.showSaltate;var NM=SCHOOL_COLS.length;
+  var cols=[{tit:"Materia / servizio",larg:20},{tit:"Ruolo \u00b7 retribuzione",larg:17},{tit:"Comune \u00b7 sede",larg:21}];
+  for(var c=0;c<NM;c++)cols.push({tit:LIGHT_MONTHS[SCHOOL_COLS[c].ci]+" "+(sy+SCHOOL_COLS[c].ay),larg:7.5,tipo:"ore"});
+  cols.push({tit:"TOTALE",larg:9.5,tipo:"ore"});
+  var righe=[],gen=[],genT=0;for(var g=0;g<NM;g++)gen.push(0);
+  persons.forEach(function(Pp){
+    righe.push({t:"gruppo",unisci:true,c:["\u25cf "+(Pp.name||"").toUpperCase()]});
+    var sub=[];for(var k=0;k<NM;k++)sub.push(0);
+    Pp.rows.forEach(function(R){
+      var row=[R.materia||"(servizio)",[R.ruolo,R.retrib].filter(Boolean).join(" \u00b7 "),[R.comune,R.sede].filter(Boolean).join(" \u00b7 ")];
+      R.vals.forEach(function(v,i){row.push(v===null?null:R2(v));if(v!==null){sub[i]+=v;gen[i]+=v}});
+      row.push(R2(R.tot));genT+=R.tot;righe.push({c:row});
+      if(showSk){var sr=["\u21b3 ore saltate","",""];R.skv.forEach(function(v){sr.push(v===null?null:R2(v))});sr.push(R2(R.skt));righe.push({t:"nota",c:sr})}
+    });
+    var tr=["TOTALE "+(Pp.name||"").toUpperCase(),"",""];sub.forEach(function(v){tr.push(v?R2(v):null)});tr.push(R2(Pp.tot));righe.push({t:"subtot",c:tr});
+  });
+  var tg=["TOTALE GENERALE","",""];gen.forEach(function(v){tg.push(v?R2(v):null)});tg.push(R2(genT));righe.push({t:"totale",c:tg});
+  var imp=[];persons.forEach(function(Pp){Pp.rows.forEach(function(R){var I=R.imp||{};imp.push({c:[(Pp.name||"").toUpperCase(),R.materia||"(servizio)",(typeof I.ora==="number")?R2(I.ora):null,(typeof I.forf==="number")?R2(I.forf):null,I.note||""]})})});
   var who=_lightExpWho();var chi=(who==="__ALL__")?"tutti":who;
-  XLSX.writeFile(wb,"Riepilogo ore light - "+chi+" - AS "+sy+"-"+(sy+1)+".xlsx");
+  try{
+    await xa4Report({file:lqNomeFile("Report ore light - "+chi+" - as "+sy+"-"+(sy+1),"xlsx"),titolo:"Riepilogo ore operatori light",
+      sottotitolo:schoolYearLabel(sy)+" \u00b7 Editor: "+(CUD.name||"").toUpperCase()+(who==="__ALL__"?"":" \u00b7 Operatore: "+who),rif:"Dati al "+_todayIt(),soggetto:"Ore operatori light",
+      fogli:[{nome:"Ore light",colonne:cols,righe:righe,note:["Ore in ore e centesimi (2,50 = due ore e mezza). Le celle vuote sono mesi senza ore scritte."]},
+             {nome:"Importi e note",colonne:[{tit:"Operatore",larg:24},{tit:"Materia / servizio",larg:20},{tit:"Importo orario lordo",larg:13,tipo:"euro"},{tit:"Importo forfettario lordo",larg:14,tipo:"euro"},{tit:"Altre note",larg:38}],righe:imp,sottotitolo:"Importi e note \u2014 "+schoolYearLabel(sy)}]});
+  }catch(e){console.error(e);alert("\u26a0\ufe0f Report excel non creato: "+(e&&e.message?e.message:e))}
 };
 window.toggleMateria=function(){
   const ruolo=document.getElementById("lo-ruolo").value;
@@ -2128,12 +2218,14 @@ function limpBox(op,sy,chi){
   var sv=function(c){return "saveLightImp('"+op.id+"',"+sy+",'"+c+"',this.value,this,'"+chi+"')"};
   var h='<div class="limp" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;font-family:'+IF+'">';
   h+='<div style="font-size:12.5px;font-weight:800;color:#0E3460;align-self:center">💶 '+schoolYearLabel(sy)+'</div>';
-  h+='<label style="'+lab+'">Importo orario lordo<input class="limp-eur" data-campo="ora" data-val="'+(ora===null?"":ora)+'" value="'+eurTxt(ora)+'" placeholder="se conosciuto" inputmode="decimal" onfocus="'+foc+'" onblur="'+sv("ora")+'" style="width:130px;text-align:right;'+inp+'"></label>';
-  h+='<label style="'+lab+'">Importo forfettario lordo<input class="limp-eur" data-campo="forf" data-val="'+(forf===null?"":forf)+'" value="'+eurTxt(forf)+'" placeholder="se conosciuto" inputmode="decimal" onfocus="'+foc+'" onblur="'+sv("forf")+'" style="width:140px;text-align:right;'+inp+'"></label>';
+  h+='<label style="'+lab+'">Importo orario lordo<input class="limp-eur" data-campo="ora" data-val="'+(ora===null?"":ora)+'" value="'+eurTxt(ora)+'" placeholder="se conosciuto" inputmode="decimal" onfocus="'+foc+'" oninput="_lsDirty=true" onblur="'+sv("ora")+'" style="width:130px;text-align:right;'+inp+'"></label>';
+  h+='<label style="'+lab+'">Importo forfettario lordo<input class="limp-eur" data-campo="forf" data-val="'+(forf===null?"":forf)+'" value="'+eurTxt(forf)+'" placeholder="se conosciuto" inputmode="decimal" onfocus="'+foc+'" oninput="_lsDirty=true" onblur="'+sv("forf")+'" style="width:140px;text-align:right;'+inp+'"></label>';
   h+='<label style="'+lab+';flex:1;min-width:220px">Altre note <span class="limp-cont" style="font-weight:600;color:var(--txt2)">('+note.length+'/200)</span><input class="limp-note" data-campo="note" maxlength="200" data-val="'+esc(note)+'" value="'+esc(note)+'" placeholder="se valide per tutto il periodo" onfocus="this.setAttribute(\'data-orig\',this.value)" oninput="this.parentNode.querySelector(\'.limp-cont\').textContent=\'(\'+this.value.length+\'/200)\'" onblur="'+sv("note")+'" style="width:100%;font-size:13px;font-weight:600;padding:6px 8px;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;min-height:34px;font-family:'+IF+'"></label>';
   return h+'</div>';
 }
-window.saveLightImp=async function(opId,sy,campo,v,el,chi){
+window.saveLightImp=function(opId,sy,campo,v,el,chi){const p=_saveLightImp(opId,sy,campo,v,el,chi);_lsProm=p;return p};
+async function _saveLightImp(opId,sy,campo,v,el,chi){
+  _lsDirty=false;
   var nuovo;
   if(campo==="note"){nuovo=String(v||"").replace(/\s+/g," ").trim().slice(0,200);if(nuovo==="")nuovo=null}
   else{nuovo=parseEuro(v);if(Number.isNaN(nuovo)){alert("⚠️ Importo non valido: scrivi un numero in euro, per esempio 12,50. La casella è tornata com'era.");if(el)el.value=el.getAttribute("data-orig")||"";return}}
@@ -2144,14 +2236,36 @@ window.saveLightImp=async function(opId,sy,campo,v,el,chi){
   }
   try{
     var up={};up["importi."+sy+"."+campo]=nuovo===null?firebase.firestore.FieldValue.delete():nuovo;
-    await db.collection("lightsheets").doc(opId).update(up);
+    _inVolo++;_voloDa=_ora();statoAgg();
+    try{await db.collection("lightsheets").doc(opId).update(up)}finally{_inVolo=Math.max(0,_inVolo-1);statoAgg()}
+    _ultimoOk=Date.now();
     var _o=(ls._ops||[]).find(function(x){return x.id===opId});
     if(_o){if(!_o.importi)_o.importi={};if(!_o.importi[sy])_o.importi[sy]={};if(nuovo===null)delete _o.importi[sy][campo];else _o.importi[sy][campo]=nuovo}
     if(el){el.setAttribute("data-val",dopo);el.value=campo==="note"?(nuovo||""):eurTxt(nuovo)}
     if(chi==="adm")renderAdmin();
   }catch(e){console.error(e);if(el)el.value=el.getAttribute("data-orig")||"";alert(erroreRete(e)?"⚠️ Dato NON salvato. Non c'è collegamento: riprova quando torna la linea.":"Errore salvataggio: "+e.message)}
-};
-window.saveLightHour=async function(opId,y,ci,v,el){
+}
+/* rev 37: le ore light passano da _lightScrivi, che tiene il conto dei salvataggi in corso e di quelli non arrivati (_lpend) */
+async function _lightScrivi(opId,tipo,y,ci,val){
+  const k=opId+"|"+tipo+"|"+y+"|"+ci;_lpend[k]={opId:opId,tipo:tipo,y:y,ci:ci,val:val,volo:true};
+  _inVolo++;_voloDa=_ora();statoAgg();
+  try{
+    const d=await db.collection("lightsheets").doc(opId).get();
+    if(!d.exists){delete _lpend[k];return true}
+    const data=d.data();const mp=data[tipo]||{};
+    if(!mp[y])mp[y]={};
+    if(val===null)delete mp[y][ci];else mp[y][ci]=val;
+    const up={};up[tipo]=mp;
+    await db.collection("lightsheets").doc(opId).update(up);
+    {const _o=(ls._ops||[]).find(function(x){return x.id===opId});if(_o){_o[tipo]=mp;if(ls.qOpen)renderLightQuery()}}/* rev 32: la query segue */
+    if(_lpend[k]&&_lpend[k].val===val)delete _lpend[k];else if(_lpend[k])_lpend[k].volo=false;
+    _ultimoOk=Date.now();return true;
+  }catch(e){console.error(e);if(_lpend[k])_lpend[k].volo=false;return e}
+  finally{_inVolo=Math.max(0,_inVolo-1);statoAgg()}
+}
+function _lsCella(el,ok){if(el)el.style.boxShadow=ok?"":"inset 0 0 0 3px #dc2626"}   /* casella non salvata: cornice rossa */
+async function _saveLight(tipo,opId,y,ci,v,el){
+  _lsDirty=false;
   const val=parseLightVal(v);
   if(Number.isNaN(val)){alert("Valore non valido. Usa interi o 0,25 / 0,50 / 0,75");renderLightEditor();return}
   // Conferma SOLO se la cella aveva già un valore e lo si cambia o cancella (non sul primo inserimento)
@@ -2161,36 +2275,29 @@ window.saveLightHour=async function(opId,y,ci,v,el){
       if(!confirm("Questa cella aveva già un valore. Sei sicuro di volerlo "+(v.trim()===""?"cancellare":"modificare")+"?")){renderLightEditor();return}
     }
   }
-  try{
-    const d=await db.collection("lightsheets").doc(opId).get();
-    if(!d.exists)return;
-    const data=d.data();const hours=data.hours||{};
-    if(!hours[y])hours[y]={};
-    if(val===null)delete hours[y][ci];else hours[y][ci]=val;
-    await db.collection("lightsheets").doc(opId).update({hours:hours});
-    {const _o=(ls._ops||[]).find(function(x){return x.id===opId});if(_o){_o.hours=hours;if(ls.qOpen)renderLightQuery()}}/* rev 32: la query segue */
-    if(el&&val!==null)el.value=lightTxt(val);/* rev 33: virgola e due decimali anche dopo aver scritto */
-  }catch(e){console.error(e);alert(erroreRete(e)?"\u26a0\ufe0f Ore NON salvate. Non c'\u00e8 collegamento: riprova quando torna la linea.":"Errore salvataggio: "+e.message)}/* rev 21 */
-};
-window.saveLightSkip=async function(opId,y,ci,v,el){
-  const val=parseLightVal(v);
-  if(Number.isNaN(val)){alert("Valore non valido. Usa interi o 0,25 / 0,50 / 0,75");renderLightEditor();return}
-  if(el&&el.getAttribute("data-had")==="1"){
-    const before=el.getAttribute("data-orig");
-    if(before!==null&&before!==undefined&&before!==v){
-      if(!confirm("Questa cella aveva già un valore. Sei sicuro di volerlo "+(v.trim()===""?"cancellare":"modificare")+"?")){renderLightEditor();return}
-    }
-  }
-  try{
-    const d=await db.collection("lightsheets").doc(opId).get();
-    if(!d.exists)return;
-    const data=d.data();const skip=data.skip||{};
-    if(!skip[y])skip[y]={};
-    if(val===null)delete skip[y][ci];else skip[y][ci]=val;
-    await db.collection("lightsheets").doc(opId).update({skip:skip});
-    {const _o=(ls._ops||[]).find(function(x){return x.id===opId});if(_o){_o.skip=skip;if(ls.qOpen)renderLightQuery()}}/* rev 32: la query segue */
-    if(el&&val!==null)el.value=lightTxt(val);/* rev 33: virgola e due decimali anche dopo aver scritto */
-  }catch(e){console.error(e);alert(erroreRete(e)?"\u26a0\ufe0f Ore NON salvate. Non c'\u00e8 collegamento: riprova quando torna la linea.":"Errore salvataggio: "+e.message)}/* rev 21 */
+  if(el&&el.getAttribute("data-orig")===v&&!_lpend[opId+"|"+tipo+"|"+y+"|"+ci])return;   /* entrata e uscita senza cambiare: niente da scrivere */
+  const r=await _lightScrivi(opId,tipo,y,ci,val);
+  if(r===true){_lsCella(el,true);if(el){el.setAttribute("data-had",val!==null?"1":"0");el.setAttribute("data-orig",val!==null?lightTxt(val):"")}if(el&&val!==null)el.value=lightTxt(val);/* rev 33: virgola e due decimali anche dopo aver scritto */}
+  else{_lsCella(el,false);alert(erroreRete(r)?"⚠️ Ore NON salvate. Non c'è collegamento: riprova quando torna la linea.":"Errore salvataggio: "+(r&&r.message))}/* rev 21 */
+}
+window.saveLightHour=function(opId,y,ci,v,el){const p=_saveLight("hours",opId,y,ci,v,el);_lsProm=p;return p};
+window.saveLightSkip=function(opId,y,ci,v,el){const p=_saveLight("skip",opId,y,ci,v,el);_lsProm=p;return p};
+async function lpRiprova(){
+  try{if(!CU||_recupero||navigator.onLine===false)return 0;const ks=lpFallite();let no=0;
+    for(const k of ks){const q=_lpend[k];if(!q||q.volo)continue;const r=await _lightScrivi(q.opId,q.tipo,q.y,q.ci,q.val);if(r!==true)no++}
+    if(ks.length&&!lpFallite().length){document.querySelectorAll("input[data-lpk]").forEach(function(x){if(!_lpend[x.getAttribute("data-lpk")])x.style.boxShadow=""})}
+    return no}catch(e){return 1}
+}
+/* rev 37: «💾 Salva» degli operatori light: chiude la casella in scrittura (che si salva) e rimanda le ore non arrivate */
+window.lightSalva=async function(){
+  const a=document.activeElement;if(a&&a.tagName==="INPUT"&&typeof a.blur==="function"){a.blur();await new Promise(function(r){setTimeout(r,0)})}
+  try{if(_lsProm)await Promise.race([_lsProm,new Promise(function(r){setTimeout(r,8000)})])}catch(e){}
+  await Promise.race([lpRiprova(),new Promise(function(r){setTimeout(r,8000)})]);
+  statoAgg();
+  const n=lpFallite().length;
+  if(n)alert("⚠️ "+n+" "+(n===1?"ora NON salvata":"ore NON salvate")+": non c'è collegamento. Non chiudere la pagina: quando torna la linea premi di nuovo 💾 Salva (riprovo anche da solo).");
+  else if(_inVolo)alert("⏳ Il database non ha ancora confermato: non chiudere la pagina e riprova fra poco.");
+  else alert("✅ Tutto salvato.");
 };
 
 let _rendering=false;
@@ -2688,6 +2795,14 @@ window.esci=async function(){
         const r=await Promise.race([saveTS(q.uid,q.y,q.m,q.si,ts.days||{},ts.mansione||"",ts.sede||"",ts.dettagli||"",ts.comune||"",ts.alunno||"",CUD.name),new Promise(res=>setTimeout(()=>res("attesa"),8000))]);
         if(r!==true)ok=false;
       }
+    }
+    /* rev 37: operatori light — si salva la casella in scrittura, si rimandano le ore non arrivate, poi si avvisa */
+    if(CU&&CUD){
+      const a=document.activeElement;if(a&&a.tagName==="INPUT"&&typeof a.blur==="function"){a.blur();await new Promise(function(r){setTimeout(r,0)})}
+      try{if(_lsProm)await Promise.race([_lsProm,new Promise(function(r){setTimeout(r,8000)})])}catch(e){}
+      if(lpFallite().length)await Promise.race([lpRiprova(),new Promise(function(r){setTimeout(r,8000)})]);
+      const nl=lpFallite().length;
+      if(nl){statoAgg();if(!confirm("\u26a0\ufe0f ORE NON SALVATE (operatori light): "+nl+" "+(nl===1?"ora non \u00e8 arrivata":"ore non sono arrivate")+" nel database.\n\nSe esci adesso LE PERDI.\nPremi ANNULLA, aspetta che torni la linea e premi \ud83d\udcbe Salva.\n\nVuoi uscire lo stesso?"))return;_lpend={};_lsDirty=false}
     }
     if(!ok||_bandaOn){
       bandaSalvataggio(true);
