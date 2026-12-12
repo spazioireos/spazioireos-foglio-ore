@@ -455,6 +455,8 @@ details.come-comp>summary{cursor:pointer;padding:4px 0}
 .btn-solo.on{background:#1565C0;color:#fff}
 .solo-nota{margin:-6px 14px 8px;font-size:12.5px;color:#475569;font-style:italic}
 #fo-stato{position:fixed;left:8px;bottom:6px;z-index:9998;color:#fff;font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.25);max-width:calc(100% - 110px);line-height:1.3;pointer-events:none}
+/* rev 36: segnaposto delle caselle di importi e note, distinti da un valore scritto */
+.limp input::placeholder{font-weight:500;font-style:italic;color:#64748b}
 </style>
 </head>
 <body>
@@ -520,7 +522,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 35 · 09dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 36 · 12dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -540,7 +542,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 35 \u00b7 09dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 36 \u00b7 12dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -1940,6 +1942,8 @@ async function renderLightEditor(){
       h+=`<td style="padding:4px 5px;background:#FFEAEA;font-weight:700;text-align:center;color:#A32D2D;font-size:12px">${fmtDec(skipTot)||"0"}</td>`;
       h+=`</tr>`;
     }
+    /* rev 36: importi e note dell'anno scolastico */
+    h+=`<tr class="limp-riga" style="border-bottom:1px solid var(--brd)"><td colspan="${NCOLS}" style="padding:4px 8px 8px;background:#F7FAFD"><div style="position:sticky;left:8px;display:inline-block;max-width:calc(100vw - 48px)">${limpBox(op,sy,"ed")}</div></td></tr>`;
   }
   _closePersonTotal(); // totale dell'ultima persona
   h+=`</tbody></table></div>`;
@@ -2109,6 +2113,44 @@ function parseLightVal(v){
   if(frac!==0&&frac!==25&&frac!==50&&frac!==75)return NaN;
   return n;
 }
+/* rev 36 (12/12/2026, Christian: «nei box delle ore compilate dagli editor inserisci anche una cella Importo orario lordo (se conosciuto),
+   Importo forfettario lordo (se conosciuto), Altre note (se valide per tutto il periodo). Gli importi in formato valuta con due decimali, le
+   altre note campo testo max 200 caratteri» → «Anno scolastico», «Riga editor + admin»). Dato nuovo nella scheda light:
+   importi = { "<anno scolastico di inizio>": { ora: numero, forf: numero, note: testo } }. Non entra in nessun calcolo delle ore. */
+function parseEuro(v){v=String(v==null?"":v).replace(/€/g,"").replace(/\s+/g,"");if(v==="")return null;if(v.indexOf(",")>=0)v=v.replace(/\./g,"").replace(",",".");if(!/^\d+(\.\d+)?$/.test(v))return NaN;return R2(parseFloat(v))}
+function eurTxt(n){if(typeof n!=="number"||!isFinite(n))return"";var t=R2(n).toFixed(2).split(".");return "€ "+t[0].replace(/\B(?=(\d{3})+(?!\d))/g,".")+","+t[1]}
+function limpDi(op,sy){var a=(op&&op.importi)||{};var d=a[String(sy)];return (d&&typeof d==="object")?d:{}}
+function limpBox(op,sy,chi){
+  var IF="'Inter','Segoe UI',sans-serif";var d=limpDi(op,sy);var ora=typeof d.ora==="number"?d.ora:null,forf=typeof d.forf==="number"?d.forf:null,note=typeof d.note==="string"?d.note:"";
+  var lab="display:flex;flex-direction:column;gap:2px;font-size:12.5px;font-weight:700;color:#0E3460";
+  var inp="font-size:15px;font-weight:800;padding:6px 8px;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;min-height:34px;font-family:"+IF;
+  var foc="this.setAttribute('data-orig',this.value);this.select()";
+  var sv=function(c){return "saveLightImp('"+op.id+"',"+sy+",'"+c+"',this.value,this,'"+chi+"')"};
+  var h='<div class="limp" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;font-family:'+IF+'">';
+  h+='<div style="font-size:12.5px;font-weight:800;color:#0E3460;align-self:center">💶 '+schoolYearLabel(sy)+'</div>';
+  h+='<label style="'+lab+'">Importo orario lordo<input class="limp-eur" data-campo="ora" data-val="'+(ora===null?"":ora)+'" value="'+eurTxt(ora)+'" placeholder="se conosciuto" inputmode="decimal" onfocus="'+foc+'" onblur="'+sv("ora")+'" style="width:130px;text-align:right;'+inp+'"></label>';
+  h+='<label style="'+lab+'">Importo forfettario lordo<input class="limp-eur" data-campo="forf" data-val="'+(forf===null?"":forf)+'" value="'+eurTxt(forf)+'" placeholder="se conosciuto" inputmode="decimal" onfocus="'+foc+'" onblur="'+sv("forf")+'" style="width:140px;text-align:right;'+inp+'"></label>';
+  h+='<label style="'+lab+';flex:1;min-width:220px">Altre note <span class="limp-cont" style="font-weight:600;color:var(--txt2)">('+note.length+'/200)</span><input class="limp-note" data-campo="note" maxlength="200" data-val="'+esc(note)+'" value="'+esc(note)+'" placeholder="se valide per tutto il periodo" onfocus="this.setAttribute(\'data-orig\',this.value)" oninput="this.parentNode.querySelector(\'.limp-cont\').textContent=\'(\'+this.value.length+\'/200)\'" onblur="'+sv("note")+'" style="width:100%;font-size:13px;font-weight:600;padding:6px 8px;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;min-height:34px;font-family:'+IF+'"></label>';
+  return h+'</div>';
+}
+window.saveLightImp=async function(opId,sy,campo,v,el,chi){
+  var nuovo;
+  if(campo==="note"){nuovo=String(v||"").replace(/\s+/g," ").trim().slice(0,200);if(nuovo==="")nuovo=null}
+  else{nuovo=parseEuro(v);if(Number.isNaN(nuovo)){alert("⚠️ Importo non valido: scrivi un numero in euro, per esempio 12,50. La casella è tornata com'era.");if(el)el.value=el.getAttribute("data-orig")||"";return}}
+  var prima=el?(el.getAttribute("data-val")||""):"";var dopo=nuovo===null?"":String(nuovo);
+  if(prima===dopo){if(el)el.value=campo==="note"?(nuovo||""):eurTxt(nuovo);return}
+  if(prima!==""&&(campo!=="note"||nuovo===null)){
+    if(!confirm("Questa cella aveva già un valore. Sei sicuro di volerlo "+(nuovo===null?"cancellare":"modificare")+"?")){if(el)el.value=el.getAttribute("data-orig")||"";return}
+  }
+  try{
+    var up={};up["importi."+sy+"."+campo]=nuovo===null?firebase.firestore.FieldValue.delete():nuovo;
+    await db.collection("lightsheets").doc(opId).update(up);
+    var _o=(ls._ops||[]).find(function(x){return x.id===opId});
+    if(_o){if(!_o.importi)_o.importi={};if(!_o.importi[sy])_o.importi[sy]={};if(nuovo===null)delete _o.importi[sy][campo];else _o.importi[sy][campo]=nuovo}
+    if(el){el.setAttribute("data-val",dopo);el.value=campo==="note"?(nuovo||""):eurTxt(nuovo)}
+    if(chi==="adm")renderAdmin();
+  }catch(e){console.error(e);if(el)el.value=el.getAttribute("data-orig")||"";alert(erroreRete(e)?"⚠️ Dato NON salvato. Non c'è collegamento: riprova quando torna la linea.":"Errore salvataggio: "+e.message)}
+};
 window.saveLightHour=async function(opId,y,ci,v,el){
   const val=parseLightVal(v);
   if(Number.isNaN(val)){alert("Valore non valido. Usa interi o 0,25 / 0,50 / 0,75");renderLightEditor();return}
@@ -4581,7 +4623,10 @@ async function renderAdminLight(){
         }
         h+=`</tr>`;
       }
-      h+=`</table></div></div>`;
+      h+=`</table></div>`;
+      /* rev 36: importi e note degli anni scolastici toccati dal periodo */
+      {const _sy=[];if(fromI<=8)_sy.push(y-1);if(toI-1>=9)_sy.push(y);_sy.forEach(function(q){h+=`<div style="margin-top:6px;padding:6px 8px;background:#F7FAFD;border:1px solid #B5C9E3;border-radius:5px">${limpBox(op,q,"adm")}</div>`});}
+      h+=`</div>`;
     }
     /* rev 33 (04/12/2026, Christian: «Manca il totale per mese nell'operatore light trattato da più editor, mettilo sotto ogni mese»):
        con più schede (più editor o più materie) una riga col totale di ogni mese, allineata ai mesi delle schede. Solo lettura. */

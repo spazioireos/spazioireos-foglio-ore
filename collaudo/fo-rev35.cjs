@@ -69,7 +69,7 @@ const aspetta = ms => new Promise(r => setTimeout(r, ms));
       c('S00', 'rev 34 (confronto): ore non salvate + «Esci lo stesso» → al rientro il giorno 12 NON è nel database', 'assente', JSON.stringify(d12 || null), !d12);
       await fine(t); }
     const ctx = await contesto(browser, 'r35-1'); let t = await pagina(ctx); await dentro(t);
-    c('S01', 'Targhetta rev 35', H.REV, await t.page.evaluate(() => FO_REV), /rev 35/.test(H.REV) && await t.page.evaluate(() => FO_REV) === H.REV);
+    c('S01', 'Targhetta (letta dal file)', H.REV, await t.page.evaluate(() => FO_REV), await t.page.evaluate(() => FO_REV) === H.REV);
     await vista(t, 0);
     c('S02', 'Stato del salvataggio visibile dall\'inizio', '«✓ Tutto salvato»', await stato(t), /✓ Tutto salvato/.test(await stato(t)));
     // 1-2. compilazione progressiva

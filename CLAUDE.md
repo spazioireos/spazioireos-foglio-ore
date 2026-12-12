@@ -30,7 +30,23 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 35 · 09dic26 — approvata da Christian e portata su `main` il 09/12/2026 («Porta»)** (prima su `main` la rev 33; comprende la rev 34).
+  **Attuale: rev 36 · 12dic26 — sul ramo di lavoro, in attesa del «Nu\*» di Christian** (su `main` la rev 35).
+  💶 **rev 36 (12/12/2026, Christian: «nei box delle ore compilate dagli editor inserisci anche una cella Importo orario lordo (se conosciuto). Importo
+  forfettario lordo (se conosciuto) Altre note (se valide per tutto il periodo). Gli importi li voglio formato valuta con due decimali, mentre le altre note
+  con campo testo max 200 caratteri» → «Anno scolastico», «Riga editor + admin»)**: operatori light. Dato nuovo nella scheda `lightsheets`:
+  **`importi`** = `{ "<anno scolastico di inizio>": { ora, forf, note } }` (numeri in euro al centesimo, testo ≤ 200). Editor: sotto la riga di ogni
+  scheda, nella tabella dell'anno scolastico scelto, la riga «💶 Anno scolastico AAAA-AAAA» con tre caselle giallino/ambra (alte 34px): «Importo orario
+  lordo», «Importo forfettario lordo» (si mostrano «€ 1.234,56»; si scrive 12,50 · 1234.5 · 1.234,56; testo e negativi rifiutati con avviso) e «Altre
+  note» (max 200, contatore «(n/200)»). Admin: nelle schede «Modifica ore» della linguetta ⚡ Operatori light, un riquadro per ogni anno scolastico toccato
+  dal periodo (gen→ago = anno prima, set→dic = anno). Salvataggio all'uscita dalla casella (`saveLightImp`, `update` col percorso `importi.<anno>.<campo>`;
+  vuoto = campo tolto); cambiare o svuotare un importo, o svuotare la nota, chiede conferma con la domanda delle ore («Questa cella aveva già un valore…»);
+  linea caduta = «⚠️ Dato NON salvato. Non c'è collegamento…» e la casella torna com'era. Funzioni nuove `parseEuro`, `eurTxt`, `limpDi`, `limpBox`,
+  `saveLightImp`; classe `.limp`. **Non entra in nessun calcolo**; ore, Query, Excel e Stampa A4 invariati (l'export è da decidere con Christian). Regole
+  Firestore non toccate (l'editor scrive già ogni campo delle sue schede). ⚠️ Diciture nuove, scritte da Claude: «💶 Anno scolastico …», i segnaposto «se
+  conosciuto» / «se valide per tutto il periodo» (parole di Christian), l'avviso dell'importo non valido e quello della linea caduta. **Provato**:
+  `collaudo/fo-rev36.cjs` **27/0** (confronto con la rev 35 in `/fo35/`; editor, admin, anni scolastici distinti, conferme, 200 caratteri, linea caduta,
+  ricaricamento, 390 e 1280px); batteria `fo-a01`…`a07`, `fo-rev32`, `rev33`, `rev35` (S01 ora legge la targhetta dal file), `vfa-unit`, `vfa-e2e` a zero falliti.
+  Prima: **rev 35 · 09dic26 — approvata da Christian e portata su `main` il 09/12/2026 («Porta»)** (prima su `main` la rev 33; comprende la rev 34).
   🔴 **rev 35 (09/12/2026, «INTERVENTO PRIORITARIO – VERIFICA E MESSA IN SICUREZZA DEL SALVATAGGIO DEI FOGLI ORE»; backup vero delle 21.51)**:
   **CAUSA VERA DEL CASO FERRARI**, verificata col backup e con l'**emulatore ufficiale** (`regole-03dic26.rules`): il novembre dell'operatrice
   era chiuso **su tutti e due i servizi** (04/12 16.59) e **nessun suo foglio di dicembre esisteva**. Con le regole pubblicate il 03/12 un

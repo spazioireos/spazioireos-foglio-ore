@@ -116,3 +116,9 @@ mese chiuso e mese bloccato restano 🟢. **23/0**.
 `fo-rev30.cjs` (confronto con la rev 29 in `/fo29/`: si costruisce con `localizza.py` dalla rev 29): pulsante «🔍 Solo i giorni compilati» nella linguetta «Per mese» della
 scheda dell'operatore; righe mostrate solo per i giorni con dati, totali invariati, nota sotto la tabella, scelta ricordata (`fo_soloComp`), cambio mese,
 ricaricamento, lavoratore col foglio intero, 1280 e 390px, 0 scritture, 0 errori. **23/0**.
+
+## Fogli ore rev 36 (12/12/2026)
+
+`fo-rev36.cjs` (banco comune 8340; confronto con la rev 35 in `/fo35/`, che si costruisce con `localizza.py` dalla rev 35): importi e note per anno
+scolastico negli operatori light, riga dell'editor e scheda «Modifica ore» dell'admin. Esito **27 / 0**. Sulla rev 36: `fo-a01`…`a07`, `fo-rev32`,
+`fo-rev33`, `fo-rev35` (S01 legge la targhetta dal file: attesa aggiornata, non aggirata), `vfa-unit`, `vfa-e2e` a zero falliti.
