@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 37 · 12dic26 — sul ramo di lavoro, in attesa del «Nu\*» di Christian** (su `main` la rev 36).
+  **Attuale: rev 37 · 12dic26 — approvata da Christian e portata su `main` il 12/12/2026 («Nu\*»)** (prima su `main` la rev 36).
   💾 **rev 37 (12/12/2026, Christian: «Gli editor come salvano?» → «Serve far salvare, serve che il pulsante excel si chiami Report excel, serve che
   Query si chiami Filtri» → «Pulsante 💾 + stato», «Ovunque nei light»; «Allerta se escono senza salvare»; e sull'export «2, si»)**: pagina degli
   operatori light dell'editor.
