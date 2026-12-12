@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 38 · 12dic26 — sul ramo di lavoro, in attesa del «Nu\*» di Christian** (su `main` la rev 37).
+  **Attuale: rev 38 · 12dic26 — approvata da Christian e portata su `main` il 12/12/2026 («Nu\*»)** (prima su `main` la rev 37).
   📊 **rev 38 (12/12/2026, Christian: «Parti» sull'adeguamento di tutti gli Excel allo standard A4 del §10.9, e la kng punto 8: date gg/mm/aa, importi
   in € con due decimali)**: gli altri due Excel di Fogli ore passano a ExcelJS (`xa4Report`). **Nessun numero cambia** (misurato contro la rev 37).
   1. **«⬇️ Scarica Excel» della Vista d'insieme** (`exportInsieme`): «Vista d'insieme - ‹periodo› - ggmmmaa - rev38 - HH.MM.xlsx» (prima «Spazio Ireos
