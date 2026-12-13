@@ -522,7 +522,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 38 · 12dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 39 · 13dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -542,7 +542,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 38 \u00b7 12dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 39 \u00b7 13dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -2211,6 +2211,33 @@ function parseLightVal(v){
    importi = { "<anno scolastico di inizio>": { ora: numero, forf: numero, note: testo } }. Non entra in nessun calcolo delle ore. */
 function parseEuro(v){v=String(v==null?"":v).replace(/€/g,"").replace(/\s+/g,"");if(v==="")return null;if(v.indexOf(",")>=0)v=v.replace(/\./g,"").replace(",",".");if(!/^\d+(\.\d+)?$/.test(v))return NaN;return R2(parseFloat(v))}
 function eurTxt(n){if(typeof n!=="number"||!isFinite(n))return"";var t=R2(n).toFixed(2).split(".");return "€ "+t[0].replace(/\B(?=(\d{3})+(?!\d))/g,".")+","+t[1]}
+/* rev 39 (13/12/2026, audit del sistema contrattuale, M8; Christian: «m8 fallo come ritieni giusto per me»): per l'AMMINISTRATORE, sotto gli
+   importi di un operatore light, l'importo dell'atto di Collaboratori dello stesso nome, letto in sola lettura dai dati di Collaboratori di QUESTO
+   browser (chiave spazioireos_opoc, stessa origine): grigio, con un avviso se e' diverso dall'importo orario scritto qui. Niente si scrive e niente
+   si blocca: gli editor (altri computer) non hanno quei dati e continuano a scrivere gli importi come prima. ⚠ Diciture nuove, scritte da Claude. */
+function limpNorm(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/'(\s|$)/g,"$1").replace(/\s+/g," ").trim()}
+function limpGMA(s){var m=String(s||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?(+m[3])*10000+(+m[2])*100+(+m[1]):0}
+function limpAtto(nome,sy){
+  var ops=null;try{ops=JSON.parse(localStorage.getItem("spazioireos_opoc")||"null")}catch(e){ops=null}
+  if(!Array.isArray(ops))return null;
+  var k=limpNorm(nome),op=ops.filter(function(o){return o&&limpNorm(o.name)===k})[0];
+  if(!op||!op.anag||!Array.isArray(op.anag.atti))return null;
+  var ini=sy*10000+901,fin=(sy+1)*10000+831,best=null,bt=-1;
+  op.anag.atti.forEach(function(at){if(!at)return;var a=limpGMA(at.dataAvvio);if(!a||a>fin)return;
+    var pt=(at.prorogaFlag===true||(at.prorogaFlag!==false&&at.dataProrogaTacita))?limpGMA(at.dataProrogaTacita):0;var f=pt||limpGMA(at.dataConclusione);
+    if(f&&f<ini)return;if(a>bt){bt=a;best=at}});
+  return best;
+}
+function limpAttoRiga(op,sy){
+  var at=limpAtto(op.name,sy);if(!at)return"";
+  var imp=parseEuro(String(at.importoOC==null?"":at.importoOC));var orario=String(at.corpoOrario||"").toUpperCase().indexOf("ORAR")>=0;
+  if(typeof imp!=="number"||isNaN(imp))return"";
+  var d=limpDi(op,sy),ora=typeof d.ora==="number"?d.ora:null;
+  var h='<div class="limp-atto" style="flex-basis:100%;font-size:12.5px;color:#475569;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:5px;padding:4px 8px">📄 Da Collaboratori (dati di questo browser, sola lettura): atto «'+esc(at.tipoAtto||"atto")+'» dal '+esc(at.dataAvvio||"–")+(at.dataConclusione?' al '+esc(at.dataConclusione):'')+': <b>'+eurTxt(imp)+'</b> '+(orario?"l’ora":"(a corpo)");
+  if(orario&&ora!==null&&Math.round(ora*100)!==Math.round(imp*100))h+=' <b style="color:#b45309">⚠ diverso dall’importo orario scritto qui ('+eurTxt(ora)+')</b>';
+  else if(orario&&ora===null)h+=' · qui l’importo orario non è ancora scritto';
+  return h+'</div>';
+}
 function limpDi(op,sy){var a=(op&&op.importi)||{};var d=a[String(sy)];return (d&&typeof d==="object")?d:{}}
 function limpBox(op,sy,chi){
   var IF="'Inter','Segoe UI',sans-serif";var d=limpDi(op,sy);var ora=typeof d.ora==="number"?d.ora:null,forf=typeof d.forf==="number"?d.forf:null,note=typeof d.note==="string"?d.note:"";
@@ -2223,6 +2250,7 @@ function limpBox(op,sy,chi){
   h+='<label style="'+lab+'">Importo orario lordo<input class="limp-eur" data-campo="ora" data-val="'+(ora===null?"":ora)+'" value="'+eurTxt(ora)+'" placeholder="se conosciuto" inputmode="decimal" onfocus="'+foc+'" oninput="_lsDirty=true" onblur="'+sv("ora")+'" style="width:130px;text-align:right;'+inp+'"></label>';
   h+='<label style="'+lab+'">Importo forfettario lordo<input class="limp-eur" data-campo="forf" data-val="'+(forf===null?"":forf)+'" value="'+eurTxt(forf)+'" placeholder="se conosciuto" inputmode="decimal" onfocus="'+foc+'" oninput="_lsDirty=true" onblur="'+sv("forf")+'" style="width:140px;text-align:right;'+inp+'"></label>';
   h+='<label style="'+lab+';flex:1;min-width:220px">Altre note <span class="limp-cont" style="font-weight:600;color:var(--txt2)">('+note.length+'/200)</span><input class="limp-note" data-campo="note" maxlength="200" data-val="'+esc(note)+'" value="'+esc(note)+'" placeholder="se valide per tutto il periodo" onfocus="this.setAttribute(\'data-orig\',this.value)" oninput="this.parentNode.querySelector(\'.limp-cont\').textContent=\'(\'+this.value.length+\'/200)\'" onblur="'+sv("note")+'" style="width:100%;font-size:13px;font-weight:600;padding:6px 8px;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;min-height:34px;font-family:'+IF+'"></label>';
+  if(chi==="adm")h+=limpAttoRiga(op,sy);   /* rev 39 (M8) */
   return h+'</div>';
 }
 window.saveLightImp=function(opId,sy,campo,v,el,chi){const p=_saveLightImp(opId,sy,campo,v,el,chi);_lsProm=p;return p};

@@ -30,7 +30,15 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 38 · 12dic26 — approvata da Christian e portata su `main` il 12/12/2026 («Nu\*»)** (prima su `main` la rev 37).
+  **Attuale: rev 39 · 13dic26 — sul ramo di lavoro, NON su `main` (Christian: niente merge senza la sua autorizzazione dopo l'anteprima)** (su `main` la rev 38).
+  📄 **rev 39 (13/12/2026, audit del sistema contrattuale, M8; Christian: «m8 fallo come ritieni giusto per me»)**: per l'**admin**, nei riquadri degli importi
+  degli operatori light (linguetta «⚡ Operatori light», `limpBox` con `chi="adm"`), una riga grigia di sola lettura (`limpAttoRiga`, `limpAtto`, `limpNorm`,
+  classe `.limp-atto`): «📄 Da Collaboratori (dati di questo browser, sola lettura): atto «…» dal … al …: € X l'ora» (o «(a corpo)»), con «⚠ diverso
+  dall'importo orario scritto qui (€ Y)» quando non coincide. I dati si leggono da `spazioireos_opoc` (stessa origine), per nome, l'atto che copre l'anno
+  scolastico (la proroga tacita spuntata sposta la fine). **Niente si scrive e niente si blocca**: gli editor lavorano da altri computer, dove i dati di
+  Collaboratori non ci sono, e continuano a scrivere gli importi come prima (scelta di Claude, dichiarata: bloccare le caselle li lascerebbe senza dato).
+  ⚠️ Diciture nuove, scritte da Claude: la riga e l'avviso. **Provato**: `collaudo/fo-rev39.cjs` **9/0** (confronto con la rev 38 in `/fo38/`).
+  Prima: **rev 38 · 12dic26 — approvata da Christian e portata su `main` il 12/12/2026 («Nu\*»)** (prima su `main` la rev 37).
   📊 **rev 38 (12/12/2026, Christian: «Parti» sull'adeguamento di tutti gli Excel allo standard A4 del §10.9, e la kng punto 8: date gg/mm/aa, importi
   in € con due decimali)**: gli altri due Excel di Fogli ore passano a ExcelJS (`xa4Report`). **Nessun numero cambia** (misurato contro la rev 37).
   1. **«⬇️ Scarica Excel» della Vista d'insieme** (`exportInsieme`): «Vista d'insieme - ‹periodo› - ggmmmaa - rev38 - HH.MM.xlsx» (prima «Spazio Ireos

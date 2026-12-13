@@ -15,6 +15,7 @@ const D = Object.assign({},
   H.ts('WRK00001', 2026, 11, 0, { 3: g('08:00', '12:00'), 4: g('08:00', '12:15', { perm: '1,5' }), 10: { absence: 'FERIE' }, 17: g('14:00', '18:00', { spole: '2' }) }, { workerName: 'ROSSI MARIO' }),
   H.ts('WRK00001', 2026, 11, 1, { 5: g('15:00', '17:30'), 10: { absence: 'FERIE' }, 18: g('15:00', '18:00') }, { workerName: 'ROSSI MARIO', mansione: 'Animatore', sede: 'Centro', comune: 'DESIO' }),
   H.ts('WRK00002', 2026, 11, 0, { 2: g('08:00', '14:00'), 9: g('08:00', '14:00', { nonImp: '1' }), 23: g('09:00', '12:30') }, { workerName: 'VERDI LUCA' }));
+const RVF = H.REV.split(' ')[0] + H.REV.split(' ')[1]; // «rev39»: la revisione nei nomi dei file si legge dal file (attesa aggiornata, non aggirata)
 const OUT = path.join(H.OUT || path.join(__dirname, 'out'), 'rev38'); fs.mkdirSync(OUT, { recursive: true });
 async function apri(browser, url, tag) { const t = await H.apri(browser, H.seme('r38-' + tag, [ADM, W1, W2], D), { url, oggi: '2026-12-12T09:00:00' }); await H.entra(t, ADM.auth.email); return t; }
 async function insieme(t, per, y, m) { await t.page.evaluate(([per, y, m]) => { as.view = 'insieme'; as.viPer = per; as.year = y; as.month = m; return renderAdmin(); }, [per, y, m]); await t.page.waitForTimeout(1500); }
@@ -47,7 +48,7 @@ const n2 = v => (typeof v === 'number' ? Math.round(v * 100) / 100 : (v === '' |
   const ps = s1 && s1.pageSetup;
   c('K02', 'Vista d\'insieme: nome, due fogli, A4, 1 pagina in larghezza, intestazione ripetuta, autore Christian', 'Vista d\'insieme - Novembre 2026 - 12dic26 - rev38 - HH.MM.xlsx · Ore per mese + Voci del periodo · 9 · 1×0',
     v.nome + ' · ' + wb.worksheets.map(x => x.name).join(' + ') + ' · ' + (ps && [ps.paperSize, ps.fitToWidth + '×' + ps.fitToHeight, ps.printTitlesRow, wb.creator].join(' · ')),
-    /^Vista d'insieme - Novembre 2026 - 12dic26 - rev38 - \d\d\.\d\d\.xlsx$/.test(v.nome) && s1 && s2 && ps.paperSize === 9 && ps.fitToPage && ps.fitToWidth === 1 && ps.fitToHeight === 0 && /^\d+:\d+$/.test(ps.printTitlesRow) && wb.creator === 'Christian' && s2.pageSetup.paperSize === 9);
+    new RegExp("^Vista d'insieme - Novembre 2026 - 12dic26 - " + RVF + " - \\d\\d\\.\\d\\d\\.xlsx$").test(v.nome) && s1 && s2 && ps.paperSize === 9 && ps.fitToPage && ps.fitToWidth === 1 && ps.fitToHeight === 0 && /^\d+:\d+$/.test(ps.printTitlesRow) && wb.creator === 'Christian' && s2.pageSetup.paperSize === 9);
   // stessi numeri della rev 37, riga per riga (operatore + servizio)
   const h37 = a37[0]; const ix = k => h37.indexOf(k);
   const V = righe(s2); const hV = V.find(x => x.includes('TOTALE ORE')); const iv = k => hV.indexOf(k);
@@ -75,7 +76,7 @@ const n2 = v => (typeof v === 'number' ? Math.round(v * 100) / 100 : (v === '' |
   const sR = wbB.worksheets.find(x => /ROSSI/.test(x.name));
   c('K07', 'Backup Excel: nome, un foglio per operatore, A4 orizzontale, 1 pagina in larghezza, intestazione ripetuta', 'Foglio Ore - 12dic26 - rev38 - HH.MM.xlsx · ROSSI MARIO + VERDI LUCA · landscape',
     dl.suggestedFilename() + ' · ' + wbB.worksheets.map(x => x.name).join(' + ') + ' · ' + (sR && [sR.pageSetup.orientation, sR.pageSetup.fitToWidth, sR.pageSetup.printTitlesRow].join(' · ')),
-    /^Foglio Ore - 12dic26 - rev38 - \d\d\.\d\d\.xlsx$/.test(dl.suggestedFilename()) && wbB.worksheets.length === 2 && sR && sR.pageSetup.orientation === 'landscape' && sR.pageSetup.fitToWidth === 1 && /^\d+:\d+$/.test(sR.pageSetup.printTitlesRow));
+    new RegExp("^Foglio Ore - 12dic26 - " + RVF + " - \\d\\d\\.\\d\\d\\.xlsx$").test(dl.suggestedFilename()) && wbB.worksheets.length === 2 && sR && sR.pageSetup.orientation === 'landscape' && sR.pageSetup.fitToWidth === 1 && /^\d+:\d+$/.test(sR.pageSetup.printTitlesRow));
   // stessi TOTALI della rev 37
   const tot37 = []; wbB37.SheetNames.forEach(n => XLSX.utils.sheet_to_json(wbB37.Sheets[n], { header: 1 }).forEach(x => { if (x[1] === 'TOTALI') tot37.push(n + ':' + x[x.length - 1]); }));
   const tot38 = []; wbB.worksheets.forEach(w => righe(w).forEach(x => { if (x[1] === 'TOTALI') tot38.push(w.name + ':' + x[20]); }));

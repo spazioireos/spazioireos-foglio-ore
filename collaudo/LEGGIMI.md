@@ -135,3 +135,8 @@ Esito: **25/0**. File e PDF in `collaudo/out/rev37/`.
 
 Excel della Vista d'insieme e Backup Excel nello standard A4 (ExcelJS). Confronto con la rev 37 servita in `/fo37/` (`localizza.py` della rev 37 in
 `comune/.banco/fo37/index.html`): stessi numeri, formato nuovo; PDF con LibreOffice. Serve anche `unzip` (salti pagina nell'XML). Esito: **13/0**.
+
+## Rev 39 (13/12/2026): `fo-rev39.cjs`
+
+Riga grigia di sola lettura «📄 Da Collaboratori …» nei riquadri degli importi light dell'admin (dati di Collaboratori di questo browser, chiave
+`spazioireos_opoc`, seminati nello script con nomi INVENTATI). Confronto con la rev 38 servita in `/fo38/`. Esito: **9/0**.
