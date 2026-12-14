@@ -48,5 +48,18 @@ if (/incarichiPiva/.test(fs.readFileSync(RULES, 'utf8'))) {
   await prova('P07 visualizzatore NON legge un incarico', 'negato', () => getDoc(doc(vw, 'incarichiPiva/I1')));
   await prova('P08 senza accesso NON legge', 'negato', () => getDoc(doc(anon, 'incarichiPiva/I1')));
 }
+// 14/12/2026 sera: documenti firmati dei titolari P.IVA (regole-14dic26b.rules)
+if (/allegatiPiva/.test(fs.readFileSync(RULES, 'utf8'))) {
+  await prova('D01 admin scrive la scheda di un documento', 'permesso', () => setDoc(doc(adm, 'allegatiPiva/A1'), { anaId: 'A1', nomeFile: 'x.pdf', parti: 1 }));
+  await prova('D02 admin scrive un pezzo del file', 'permesso', () => setDoc(doc(adm, 'allegatiPiva/A1/parti/0000'), { i: 0, b64: 'QUJD' }));
+  await prova('D03 admin legge i pezzi', 'permesso', () => getDocs(collection(adm, 'allegatiPiva/A1/parti')));
+  await prova('D04 admin legge l\'elenco dei documenti', 'permesso', () => getDocs(collection(adm, 'allegatiPiva')));
+  await prova('D05 operatore NON legge l\'elenco', 'negato', () => getDocs(collection(w1, 'allegatiPiva')));
+  await prova('D06 operatore NON legge i pezzi', 'negato', () => getDocs(collection(w1, 'allegatiPiva/A1/parti')));
+  await prova('D07 operatore NON scrive un pezzo', 'negato', () => setDoc(doc(w1, 'allegatiPiva/A1/parti/0001'), { i: 1, b64: 'x' }));
+  await prova('D08 editor e visualizzatore NON leggono', 'negato', () => getDoc(doc(ed, 'allegatiPiva/A1')));
+  await prova('D09 senza accesso NON legge i pezzi', 'negato', () => getDoc(doc(anon, 'allegatiPiva/A1/parti/0000')));
+  await prova('D10 admin cancella pezzo e scheda', 'permesso', async () => { await deleteDoc(doc(adm, 'allegatiPiva/A1/parti/0000')); await deleteDoc(doc(adm, 'allegatiPiva/A1')); });
+}
 await env.cleanup();
 console.log(righe.join('\n')); console.log('\nREGOLE ' + RULES + ': ' + ok + ' superati, ' + ko + ' falliti');
