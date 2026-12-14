@@ -37,5 +37,16 @@ await prova('A09 editor NON legge', 'negato', () => getDocs(collection(ed, 'anag
 await prova('A10 senza accesso NON legge', 'negato', () => getDoc(doc(anon, 'anagrafiche/A1')));
 await prova('A11 operatore NON cancella', 'negato', () => deleteDoc(doc(w1, 'anagrafiche/A1')));
 await prova('A12 report-ore-mensile ancora solo admin (operatore negato)', 'negato', () => getDoc(doc(w1, 'report-ore-mensile/uidADMIN')));
+// 14/12/2026: incarichi dei titolari di partita IVA (regole-14dic26.rules): stesso trattamento delle anagrafiche
+if (/incarichiPiva/.test(fs.readFileSync(RULES, 'utf8'))) {
+  await prova('P01 admin crea un incarico', 'permesso', () => setDoc(doc(adm, 'incarichiPiva/I1'), { anaId: 'A1', tariffa: 25 }));
+  await prova('P02 admin legge l\'elenco degli incarichi', 'permesso', () => getDocs(collection(adm, 'incarichiPiva')));
+  await prova('P03 admin cancella un incarico', 'permesso', () => deleteDoc(doc(adm, 'incarichiPiva/I1')));
+  await prova('P04 operatore NON legge gli incarichi', 'negato', () => getDocs(collection(w1, 'incarichiPiva')));
+  await prova('P05 operatore NON scrive un incarico', 'negato', () => setDoc(doc(w1, 'incarichiPiva/I9'), { tariffa: 99 }));
+  await prova('P06 editor e visualizzatore NON leggono', 'negato', () => getDocs(collection(ed, 'incarichiPiva')));
+  await prova('P07 visualizzatore NON legge un incarico', 'negato', () => getDoc(doc(vw, 'incarichiPiva/I1')));
+  await prova('P08 senza accesso NON legge', 'negato', () => getDoc(doc(anon, 'incarichiPiva/I1')));
+}
 await env.cleanup();
 console.log(righe.join('\n')); console.log('\nREGOLE ' + RULES + ': ' + ok + ' superati, ' + ko + ' falliti');
