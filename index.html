@@ -457,8 +457,8 @@ details.come-comp>summary{cursor:pointer;padding:4px 0}
 #fo-stato{position:fixed;left:8px;bottom:6px;z-index:9998;color:#fff;font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.25);max-width:calc(100% - 110px);line-height:1.3;pointer-events:none}
 /* rev 36: segnaposto delle caselle di importi e note, distinti da un valore scritto */
 .limp input::placeholder{font-weight:500;font-style:italic;color:#64748b}
-/* rev 40: operatori light — ogni persona incorniciata in ambra (pagina dell'editor) */
-tbody.lp-box{border:4px solid #f59e0b}
+/* rev 40: operatori light — ogni persona incorniciata in ceruleo (pagina dell'editor; Christian: «3 ceruleo») */
+tbody.lp-box{border:4px solid #007BA7}
 tbody.lp-sep td{height:12px;padding:0;border:none;background:transparent}
 .lp-nome-in{position:sticky;left:12px;display:inline-block;max-width:calc(100vw - 60px);white-space:normal;overflow-wrap:anywhere}
 </style>
@@ -1946,9 +1946,9 @@ async function renderLightEditor(){
       // intestazione nuova persona, con pulsante "aggiungi servizio o materia"
       curPerson=pName;personTot=0;personKey=pKey;personMonths=SCHOOL_COLS.map(()=>0);personHas=SCHOOL_COLS.map(()=>false);
       /* rev 40 (Christian: «i nominativi degli operatori light abbiano pt almeno raddoppiati e sfondo ambra chiaro … Ogni loro box sia incorniciato bene visibile in ambra»):
-         ogni persona sta in un suo <tbody class="lp-box"> con la cornice ambra; fra due persone uno spazio vuoto */
+         ogni persona sta in un suo <tbody class="lp-box"> con la cornice ceruleo (#007BA7, sfondo del nome #DDF1FA: Christian «3 ceruleo»); fra due persone uno spazio vuoto */
       h+=`</tbody>${personSep?`<tbody class="lp-sep"><tr><td colspan="${NCOLS}"></td></tr></tbody>`:""}<tbody class="lp-box">`;personSep=true;
-      h+=`<tr class="lp-nome-riga"><td colspan="${NCOLS}" class="lp-nome-td" style="padding:8px 12px;position:sticky;left:0;background:#FEF3C7;color:#0E3460;font-weight:900;font-size:28px;line-height:1.15"><div class="lp-nome-in">👤 ${esc(pName)} <button onclick="addLightServizio('${escJ(pName)}')" style="margin-left:10px;padding:3px 10px;font-size:11px;font-weight:700;background:#fff;color:#0E3460;border:none;border-radius:5px;cursor:pointer">➕ aggiungi servizio o materia</button></div></td></tr>`;
+      h+=`<tr class="lp-nome-riga"><td colspan="${NCOLS}" class="lp-nome-td" style="padding:8px 12px;position:sticky;left:0;background:#DDF1FA;color:#0E3460;font-weight:900;font-size:28px;line-height:1.15"><div class="lp-nome-in">👤 ${esc(pName)} <button onclick="addLightServizio('${escJ(pName)}')" style="margin-left:10px;padding:3px 10px;font-size:11px;font-weight:700;background:#fff;color:#0E3460;border:none;border-radius:5px;cursor:pointer">➕ aggiungi servizio o materia</button></div></td></tr>`;
     }
     h+=`<tr style="border-bottom:1px solid var(--brd)">`;
     h+=`<td style="padding:7px 8px;position:sticky;left:0;background:#EAF1F9;font-weight:600;font-size:11px;line-height:1.15">${op.materia?`<div style="color:#0E3460;font-weight:700">${esc(op.materia)}</div>`:`<span style="color:var(--txt2)">(servizio)</span>`}<div style="margin-top:4px;display:flex;gap:4px"><button title="Modifica anagrafica" onclick="openEditLightOp('${op.id}')" style="padding:3px 8px;font-size:10px;font-weight:700;background:#EAF1F9;color:#0E3460;border:1px solid #154889;border-radius:5px;cursor:pointer">✏️ Modifica</button><button title="Elimina servizio" onclick="delLightOp('${op.id}','${escJ(op.name||'')}')" style="padding:3px 8px;font-size:10px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:5px;cursor:pointer">🗑</button></div></td>`;
@@ -4520,9 +4520,9 @@ async function buildViewerLight(lightEditors){
     const materie={};list.forEach(op=>{const mat=op.materia||"(nessuna)";if(!materie[mat])materie[mat]=0;materie[mat]+=sumOp(op,false)});
     const matKeys=Object.keys(materie).filter(k=>k!=="(nessuna)");
     const editors={};list.forEach(op=>{const ed=op.editorName||"?";if(!editors[ed])editors[ed]={h:0,s:0};editors[ed].h+=sumOp(op,false);editors[ed].s+=sumOp(op,true)});
-    h+=`<div class="al-box" style="background:var(--card);border:4px solid #f59e0b;border-radius:var(--rad);padding:10px 14px;margin-bottom:12px">`;   /* rev 40: cornice ambra ben visibile */
+    h+=`<div class="al-box" style="background:var(--card);border:4px solid #007BA7;border-radius:var(--rad);padding:10px 14px;margin-bottom:12px">`;   /* rev 40: cornice ceruleo ben visibile (Christian: «3 ceruleo») */
     h+=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">`;
-    h+=`<div><span class="al-nome" style="font-weight:900;font-size:28px;line-height:1.15;color:#0E3460;background:#FEF3C7;padding:2px 10px;border-radius:6px;display:inline-block">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#1A6B3C"}">${esc(op0.retrib||"")}</span></span></div>`;
+    h+=`<div><span class="al-nome" style="font-weight:900;font-size:28px;line-height:1.15;color:#0E3460;background:#DDF1FA;padding:2px 10px;border-radius:6px;display:inline-block">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#1A6B3C"}">${esc(op0.retrib||"")}</span></span></div>`;
     h+=`<div style="padding:6px 14px;background:#E5BE01;border:2px solid #C9A600;border-radius:8px;font-weight:800;font-size:15px;color:#3A2E00">${fmtDec(total)||"0"} ore</div>`;
     h+=`</div>`;
     if(matKeys.length>1){h+=`<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--brd)"><div style="font-size:11px;color:var(--txt2);margin-bottom:4px">📚 Totale per materia:</div>`;matKeys.sort().forEach(mat=>{h+=`<div style="font-size:12px;margin-left:8px">• <strong>${esc(mat)}</strong>: ${fmtDec(materie[mat])||"0"} ore</div>`});h+=`</div>`}
@@ -4761,9 +4761,9 @@ async function renderAdminLight(){
     });
     let dupWarn=false;
     for(const k in dupMap){if(dupMap[k].size>1){dupWarn=true;break}}
-    h+=`<div class="al-box" style="background:var(--card);border:4px solid #f59e0b;border-radius:var(--rad);padding:10px 14px;margin-bottom:12px">`;   /* rev 40: cornice ambra ben visibile */
+    h+=`<div class="al-box" style="background:var(--card);border:4px solid #007BA7;border-radius:var(--rad);padding:10px 14px;margin-bottom:12px">`;   /* rev 40: cornice ceruleo ben visibile (Christian: «3 ceruleo») */
     h+=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">`;
-    h+=`<div><span class="al-nome" style="font-weight:900;font-size:28px;line-height:1.15;color:#0E3460;background:#FEF3C7;padding:2px 10px;border-radius:6px;display:inline-block">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#0E3460"}">${esc(op0.retrib||"")}</span></span></div>`;
+    h+=`<div><span class="al-nome" style="font-weight:900;font-size:28px;line-height:1.15;color:#0E3460;background:#DDF1FA;padding:2px 10px;border-radius:6px;display:inline-block">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#0E3460"}">${esc(op0.retrib||"")}</span></span></div>`;
     (function(){
       const luoghi={};list.forEach(op=>{const cm=op.comune||"",sd=op.sede||"";if(cm||sd){luoghi[cm+" · "+sd]=true}});
       const lk=Object.keys(luoghi);

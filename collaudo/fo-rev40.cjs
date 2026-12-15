@@ -1,5 +1,5 @@
-// fo-rev40 — operatori light: nomi grandi (28px, almeno il doppio dei 14px di prima) su ambra chiaro e ogni persona incorniciata in ambra
-// (Christian, 15/12/2026: «i nominativi degli operatori light abbiano pt almeno raddoppiati e sfondo ambra chiaro. Non si vede nulla. Ogni loro box sia
+// fo-rev40 — operatori light: nomi grandi (28px, almeno il doppio dei 14px di prima) su ceruleo chiaro e ogni persona incorniciata in ambra
+// (Christian, 15/12/2026: «i nominativi degli operatori light abbiano pt almeno raddoppiati e sfondo ceruleo chiaro. Non si vede nulla. Ogni loro box sia
 // incorniciato bene visibile in ambra»). Pagina dell'editor, linguetta ⚡ dell'admin, vista del visualizzatore. Confronto con la rev 39 in /fo39/.
 // SOLO DATI INVENTATI. Uso: NODE_PATH=/opt/node-tools/node_modules node collaudo/fo-rev40.cjs [cartella-png]
 const H = require('./fo-a00-comune.cjs'); const { c } = H; const path = require('path'); const fs = require('fs');
@@ -40,8 +40,8 @@ const shot = (p, n) => PNG ? p.screenshot({ path: path.join(PNG, n + '.png'), fu
   for (const W of [1280, 390]) {
     const t = await apri(browser, H.URL, ED, 'e' + W, W); const p = t.page; await editorLight(t); const m = await misuraEd(p);
     c('N01-' + W, 'editor ' + W + 'px: 3 persone, nomi a 28px (doppio di 14)', '3 · 28', m.n + ' · ' + m.fs.join(','), m.n === 3 && m.fs.every(f => f >= 28));
-    c('N02-' + W, 'sfondo ambra chiaro #FEF3C7, scritta blu scuro', 'rgb(254, 243, 199)', m.bg.join(' | '), m.bg.every(x => x === 'rgb(254, 243, 199)') && m.col.every(x => x === 'rgb(14, 52, 96)'));
-    c('N03-' + W, 'una cornice ambra di 4px per ogni persona (sopra, a sinistra e sotto)', '3 × 4px rgb(245, 158, 11)', m.box + ' · ' + m.bordi.join(' | '), m.box === 3 && m.bordi.every(x => x === '4px rgb(245, 158, 11) rgb(245, 158, 11) rgb(245, 158, 11)'));
+    c('N02-' + W, 'sfondo ceruleo chiaro #DDF1FA, scritta blu scuro', 'rgb(221, 241, 250)', m.bg.join(' | '), m.bg.every(x => x === 'rgb(221, 241, 250)') && m.col.every(x => x === 'rgb(14, 52, 96)'));
+    c('N03-' + W, 'una cornice ceruleo di 4px per ogni persona (sopra, a sinistra e sotto)', '3 × 4px rgb(0, 123, 167)', m.box + ' · ' + m.bordi.join(' | '), m.box === 3 && m.bordi.every(x => x === '4px rgb(0, 123, 167) rgb(0, 123, 167) rgb(0, 123, 167)'));
     if (W === 390) c('N04', '390px: la pagina non scorre di lato (la tabella scorre nel suo riquadro)', String(m.vw), m.sc, m.sc <= m.vw);
     if (W === 390) { const x = await p.evaluate(() => { const r = document.querySelector('tr.lp-tot-riga td').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; });
       c('N16', '390px: «Σ TOTALE» si vede dentro lo schermo (a sinistra)', '0..390', x.join('..'), x[0] >= 0 && x[1] <= 390); }
@@ -67,7 +67,7 @@ const shot = (p, n) => PNG ? p.screenshot({ path: path.join(PNG, n + '.png'), fu
   }
   for (const W of [1280, 390]) {
     const t = await apri(browser, H.URL, ADM, 'a' + W, W); await adminLight(t); const m = await misuraBox(t.page);
-    c('N07-' + W, 'admin ' + W + 'px: 3 riquadri con cornice ambra 4px e nome a 28px su ambra chiaro', '3 · 4px · 28', m.box + ' · ' + m.bordi[0] + ' · ' + m.fs.join(','), m.box === 3 && m.bordi.every(x => x === '4px rgb(245, 158, 11)') && m.fs.every(f => f >= 28) && m.bg.every(x => x === 'rgb(254, 243, 199)'));
+    c('N07-' + W, 'admin ' + W + 'px: 3 riquadri con cornice ceruleo 4px e nome a 28px su ceruleo chiaro', '3 · 4px · 28', m.box + ' · ' + m.bordi[0] + ' · ' + m.fs.join(','), m.box === 3 && m.bordi.every(x => x === '4px rgb(0, 123, 167)') && m.fs.every(f => f >= 28) && m.bg.every(x => x === 'rgb(221, 241, 250)'));
     if (W === 390) c('N08', 'admin 390px: la pagina non scorre di lato', String(m.vw), m.sc, m.sc <= m.vw);
     if (W === 1280) { await t.page.selectOption('.lv-select', 'BIANCHI ANNA'); await t.page.waitForTimeout(1200); const m2 = await misuraBox(t.page); const tx = await t.page.evaluate(() => document.body.innerText);
       c('N17', 'admin: finestrina, scelta BIANCHI ANNA → un solo riquadro, niente «TOTALE COMPLESSIVO LIGHT»', '1 · BIANCHI ANNA', m2.box + ' · ' + m2.testi.join(','), m2.box === 1 && m2.testi[0] === 'BIANCHI ANNA' && !/TOTALE COMPLESSIVO LIGHT/.test(tx));
@@ -76,7 +76,7 @@ const shot = (p, n) => PNG ? p.screenshot({ path: path.join(PNG, n + '.png'), fu
     await shot(t.page, 'admin-' + W); err = err.concat(await H.fine(t));
   }
   { const t = await apri(browser, H.URL, VW, 'v'); await t.page.evaluate(() => { vs.tab = 'light'; return renderViewer(); }); await t.page.waitForTimeout(1200); const m = await misuraBox(t.page);
-    c('N09', 'visualizzatore: stessi riquadri ambra e nomi a 28px', '3 · 28', m.box + ' · ' + m.fs.join(','), m.box === 3 && m.fs.every(f => f >= 28) && m.bordi.every(x => x === '4px rgb(245, 158, 11)'));
+    c('N09', 'visualizzatore: stessi riquadri ceruleo e nomi a 28px', '3 · 28', m.box + ' · ' + m.fs.join(','), m.box === 3 && m.fs.every(f => f >= 28) && m.bordi.every(x => x === '4px rgb(0, 123, 167)'));
     await t.page.selectOption('.lv-select', 'ROSSI MARIO'); await t.page.waitForTimeout(1200); const m2 = await misuraBox(t.page);
     c('N19', 'visualizzatore: finestrina, scelta ROSSI MARIO → un solo riquadro', '1', m2.box + ' · ' + m2.testi.join(','), m2.box === 1 && m2.testi[0] === 'ROSSI MARIO');
     await shot(t.page, 'viewer-1280'); err = err.concat(await H.fine(t)); }
