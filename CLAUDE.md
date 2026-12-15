@@ -30,7 +30,15 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 40 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («nu\*rev40 su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 39).
+  **Attuale: rev 41 · 15dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 40).
+  📏 **rev 41 (15/12/2026, Christian: «l'interlinea è sempre molto alta, abbassala»)**: solo aspetto, operatori light. Pagina dell'editor: imbottiture verticali
+  delle righe da 7-9px a 2px e interlinea 1,05 (riga del nome, riga del servizio, riga del «Σ TOTALE»); i pulsanti «✏️ Modifica» e 🗑 più bassi; la riga «💶 Anno
+  scolastico» con le etichette **accanto** alle caselle (prima sopra: due righe) in `limpBox`, che vale anche per l'admin; riquadri dell'admin e del visualizzatore
+  (`al-box`) con imbottitura 5px. Caselle delle ore e degli importi **ancora alte 34px** (§10.6), nome sempre a 28px, colori e testi identici. Misurato: tabella
+  dell'editor da 792 a 552px. **Provato**: `collaudo/fo-rev41.cjs` **10/0** (confronto con la rev 40 in `/fo40/`; totali identici, ora scritta e salvata, 390px
+  senza scorrimento laterale, 0 errori). Batteria: `fo-rev32` 21/0 · `rev33` 26/0 · `rev36` 27/0 · `rev37` 25/0 · `rev38` 13/0 · `rev39` 9/0 · `rev40` 24/0 ·
+  `fo-a01` 27/0 · `a04` 50/0 · `a05` 22/0 · `vfa-e2e` 13/0.
+  Prima: **rev 40 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («nu\*rev40 su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 39).
   🟨 **rev 40 (15/12/2026, Christian: «nell'app Fogli ore, i nominativi degli operatori light abbiano pt almeno raddoppiati e sfondo ambra chiaro. Non si vede nulla.
   Ogni loro box sia incorniciato bene visibile in ambra»)**: solo aspetto, nessun dato o calcolo toccato. **Pagina dell'editor**: la riga col nome della persona passa da
   14px bianco su blu RAL 5005 a **28px** (900) blu scuro `#0E3460` su **ceruleo chiaro `#DDF1FA`** (classi `lp-nome-riga`, `lp-nome-td`; il nome sta in `.lp-nome-in`,

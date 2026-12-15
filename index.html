@@ -526,7 +526,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 40 · 15dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 41 · 15dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -546,7 +546,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 40 \u00b7 15dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 41 \u00b7 15dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -1929,9 +1929,9 @@ async function renderLightEditor(){
       /* rev 40 (Christian: «i totali del singolo operatore light siano su una riga ben visibile o incorniciata»): la riga del totale ha l'etichetta a sinistra
          (si vede anche a telefono), il totale di ogni mese sotto il suo mese e il totale dell'anno, a caratteri grandi, dentro la cornice rossa di sempre */
       const BT="border-top:3px solid #A52019;border-bottom:3px solid #A52019";
-      h+=`<tr class="lp-tot-riga" style="background:#FEF3C0"><td style="padding:9px 8px;position:sticky;left:0;z-index:1;background:#FEF3C0;color:#0E3460;font-weight:900;font-size:18px;line-height:1.1;${BT};border-left:3px solid #A52019">Σ TOTALE<div style="font-size:12.5px;font-weight:800;margin-top:2px">${esc(curPerson)}</div></td><td colspan="2" style="background:#FEF3C0;${BT}"></td>`;
-      SCHOOL_COLS.forEach((sc,i)=>{h+=`<td id="pm-${personKey}-${i}" style="padding:8px 2px;text-align:center;font-weight:900;font-size:18px;color:#0E3460;background:#FEF3C0;${BT}">${personHas[i]?(fmtDec(personMonths[i])||"0"):"—"}</td>`});
-      h+=`<td id="ptot-${personKey}" style="padding:8px 5px;background:#E5BE01;color:#3A2E00;font-weight:900;text-align:center;font-size:22px;${BT};border-right:3px solid #A52019">${fmtDec(personTot)||"0"}</td></tr>`;
+      h+=`<tr class="lp-tot-riga" style="background:#FEF3C0"><td style="padding:2px 8px;position:sticky;left:0;z-index:1;background:#FEF3C0;color:#0E3460;font-weight:900;font-size:18px;line-height:1.05;${BT};border-left:3px solid #A52019">Σ TOTALE<div style="font-size:12.5px;font-weight:800;margin-top:0">${esc(curPerson)}</div></td><td colspan="2" style="background:#FEF3C0;${BT}"></td>`;
+      SCHOOL_COLS.forEach((sc,i)=>{h+=`<td id="pm-${personKey}-${i}" style="padding:2px 2px;text-align:center;font-weight:900;font-size:18px;line-height:1.05;color:#0E3460;background:#FEF3C0;${BT}">${personHas[i]?(fmtDec(personMonths[i])||"0"):"—"}</td>`});
+      h+=`<td id="ptot-${personKey}" style="padding:2px 5px;line-height:1.05;background:#E5BE01;color:#3A2E00;font-weight:900;text-align:center;font-size:22px;${BT};border-right:3px solid #A52019">${fmtDec(personTot)||"0"}</td></tr>`;
     }
   }
   for(const op of ops){
@@ -1948,20 +1948,20 @@ async function renderLightEditor(){
       /* rev 40 (Christian: «i nominativi degli operatori light abbiano pt almeno raddoppiati e sfondo ambra chiaro … Ogni loro box sia incorniciato bene visibile in ambra»):
          ogni persona sta in un suo <tbody class="lp-box"> con la cornice ceruleo (#007BA7, sfondo del nome #DDF1FA: Christian «3 ceruleo»); fra due persone uno spazio vuoto */
       h+=`</tbody>${personSep?`<tbody class="lp-sep"><tr><td colspan="${NCOLS}"></td></tr></tbody>`:""}<tbody class="lp-box">`;personSep=true;
-      h+=`<tr class="lp-nome-riga"><td colspan="${NCOLS}" class="lp-nome-td" style="padding:8px 12px;position:sticky;left:0;background:#DDF1FA;color:#0E3460;font-weight:900;font-size:28px;line-height:1.15"><div class="lp-nome-in">👤 ${esc(pName)} <button onclick="addLightServizio('${escJ(pName)}')" style="margin-left:10px;padding:3px 10px;font-size:11px;font-weight:700;background:#fff;color:#0E3460;border:none;border-radius:5px;cursor:pointer">➕ aggiungi servizio o materia</button></div></td></tr>`;
+      h+=`<tr class="lp-nome-riga"><td colspan="${NCOLS}" class="lp-nome-td" style="padding:2px 10px;position:sticky;left:0;background:#DDF1FA;color:#0E3460;font-weight:900;font-size:28px;line-height:1.05"><div class="lp-nome-in">👤 ${esc(pName)} <button onclick="addLightServizio('${escJ(pName)}')" style="margin-left:10px;padding:1px 10px;font-size:11px;font-weight:700;background:#fff;color:#0E3460;border:none;border-radius:5px;cursor:pointer;vertical-align:middle">➕ aggiungi servizio o materia</button></div></td></tr>`;
     }
     h+=`<tr style="border-bottom:1px solid var(--brd)">`;
-    h+=`<td style="padding:7px 8px;position:sticky;left:0;background:#EAF1F9;font-weight:600;font-size:11px;line-height:1.15">${op.materia?`<div style="color:#0E3460;font-weight:700">${esc(op.materia)}</div>`:`<span style="color:var(--txt2)">(servizio)</span>`}<div style="margin-top:4px;display:flex;gap:4px"><button title="Modifica anagrafica" onclick="openEditLightOp('${op.id}')" style="padding:3px 8px;font-size:10px;font-weight:700;background:#EAF1F9;color:#0E3460;border:1px solid #154889;border-radius:5px;cursor:pointer">✏️ Modifica</button><button title="Elimina servizio" onclick="delLightOp('${op.id}','${escJ(op.name||'')}')" style="padding:3px 8px;font-size:10px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:5px;cursor:pointer">🗑</button></div></td>`;
-    h+=`<td style="padding:6px 4px;font-size:10px;color:var(--txt2);line-height:1.2">${esc((op.ruolo||"").replace("Insegnante/Istruttore","Insegn.").replace("Impiegato","Impieg."))}<div style="color:${op.retrib==="Volontario"?"#154889":"#0E3460"};font-weight:700">${esc((op.retrib||"").replace("Retribuito","Retrib.").replace("Volontario","Volont."))}</div></td>`;
-    h+=`<td style="padding:6px 5px;font-size:10px;color:#444;line-height:1.25">${esc(op.comune||"")}${op.sede?`<div style="color:var(--txt2)">${esc(op.sede)}</div>`:""}</td>`;
+    h+=`<td style="padding:2px 8px;position:sticky;left:0;background:#EAF1F9;font-weight:600;font-size:11px;line-height:1.05">${op.materia?`<div style="color:#0E3460;font-weight:700">${esc(op.materia)}</div>`:`<span style="color:var(--txt2)">(servizio)</span>`}<div style="margin-top:2px;display:flex;gap:4px"><button title="Modifica anagrafica" onclick="openEditLightOp('${op.id}')" style="padding:1px 8px;font-size:10px;font-weight:700;background:#EAF1F9;color:#0E3460;border:1px solid #154889;border-radius:5px;cursor:pointer">✏️ Modifica</button><button title="Elimina servizio" onclick="delLightOp('${op.id}','${escJ(op.name||'')}')" style="padding:1px 8px;font-size:10px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:5px;cursor:pointer">🗑</button></div></td>`;
+    h+=`<td style="padding:2px 4px;font-size:10px;color:var(--txt2);line-height:1.05">${esc((op.ruolo||"").replace("Insegnante/Istruttore","Insegn.").replace("Impiegato","Impieg."))}<div style="color:${op.retrib==="Volontario"?"#154889":"#0E3460"};font-weight:700">${esc((op.retrib||"").replace("Retribuito","Retrib.").replace("Volontario","Volont."))}</div></td>`;
+    h+=`<td style="padding:2px 5px;font-size:10px;color:#444;line-height:1.05">${esc(op.comune||"")}${op.sede?`<div style="color:var(--txt2)">${esc(op.sede)}</div>`:""}</td>`;
     SCHOOL_COLS.forEach((sc,colI)=>{
       const civ=sy+sc.ay;const yData=hours[civ]||{};
       const _lk=op.id+"|hours|"+civ+"|"+sc.ci,_lq=_lpend[_lk];   /* rev 37: un'ora non arrivata nel database si vede ancora, con la cornice rossa */
       const val=_lq?(_lq.val===null?"":_lq.val):(yData[sc.ci]!==undefined?yData[sc.ci]:"");
       if(typeof val==="number"){rowTot+=val;personTot+=val;personMonths[colI]+=val;personHas[colI]=true;}
-      h+=`<td style="padding:2px"><input value="${lightTxt(val)}" data-lpk="${_lk}" data-had="${(yData[sc.ci]!==undefined)?"1":"0"}" data-row="${op.id}" data-person="${pKey}" data-col="${colI}" onfocus="this.setAttribute('data-orig',this.value);this.select()" oninput="_lsDirty=true;recalcLightRow('${op.id}');recalcLightPerson('${pKey}')" onblur="saveLightHour('${op.id}',${civ},${sc.ci},this.value,this)" style="${_lq?"box-shadow:inset 0 0 0 3px #dc2626;":""}width:62px;font-size:20px;font-weight:800;padding:7px 2px;text-align:center;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
+      h+=`<td style="padding:2px"><input value="${lightTxt(val)}" data-lpk="${_lk}" data-had="${(yData[sc.ci]!==undefined)?"1":"0"}" data-row="${op.id}" data-person="${pKey}" data-col="${colI}" onfocus="this.setAttribute('data-orig',this.value);this.select()" oninput="_lsDirty=true;recalcLightRow('${op.id}');recalcLightPerson('${pKey}')" onblur="saveLightHour('${op.id}',${civ},${sc.ci},this.value,this)" style="${_lq?"box-shadow:inset 0 0 0 3px #dc2626;":""}width:62px;font-size:20px;font-weight:800;padding:2px 2px;line-height:1.1;min-height:34px;text-align:center;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
     });
-    h+=`<td id="ltot-${op.id}" style="padding:6px 5px;background:#FFFBE6;font-weight:800;text-align:center;color:#7B6A00;font-size:13px">${fmtDec(rowTot)||"0"}</td>`;
+    h+=`<td id="ltot-${op.id}" style="padding:2px 5px;background:#FFFBE6;font-weight:800;text-align:center;color:#7B6A00;font-size:13px">${fmtDec(rowTot)||"0"}</td>`;
     h+=`</tr>`;
     // Saltate row (optional)
     if(ls.showSaltate){
@@ -1980,7 +1980,7 @@ async function renderLightEditor(){
       h+=`</tr>`;
     }
     /* rev 36: importi e note dell'anno scolastico */
-    h+=`<tr class="limp-riga" style="border-bottom:1px solid var(--brd)"><td colspan="${NCOLS}" style="padding:4px 8px 8px;background:#F7FAFD"><div style="position:sticky;left:8px;display:inline-block;max-width:calc(100vw - 48px)">${limpBox(op,sy,"ed")}</div></td></tr>`;
+    h+=`<tr class="limp-riga" style="border-bottom:1px solid var(--brd)"><td colspan="${NCOLS}" style="padding:2px 8px 3px;background:#F7FAFD"><div style="position:sticky;left:8px;display:inline-block;max-width:calc(100vw - 48px)">${limpBox(op,sy,"ed")}</div></td></tr>`;
   }
   _closePersonTotal(); // totale dell'ultima persona
   h+=`</tbody></table></div>`;
@@ -2269,15 +2269,15 @@ function limpAttoRiga(op,sy){
 function limpDi(op,sy){var a=(op&&op.importi)||{};var d=a[String(sy)];return (d&&typeof d==="object")?d:{}}
 function limpBox(op,sy,chi){
   var IF="'Inter','Segoe UI',sans-serif";var d=limpDi(op,sy);var ora=typeof d.ora==="number"?d.ora:null,forf=typeof d.forf==="number"?d.forf:null,note=typeof d.note==="string"?d.note:"";
-  var lab="display:flex;flex-direction:column;gap:2px;font-size:12.5px;font-weight:700;color:#0E3460";
-  var inp="font-size:15px;font-weight:800;padding:6px 8px;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;min-height:34px;font-family:"+IF;
+  var lab="display:flex;flex-direction:row;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#0E3460";
+  var inp="font-size:15px;font-weight:800;padding:2px 8px;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;min-height:34px;font-family:"+IF;
   var foc="this.setAttribute('data-orig',this.value);this.select()";
   var sv=function(c){return "saveLightImp('"+op.id+"',"+sy+",'"+c+"',this.value,this,'"+chi+"')"};
-  var h='<div class="limp" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;font-family:'+IF+'">';
+  var h='<div class="limp" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-family:'+IF+'">';
   h+='<div style="font-size:12.5px;font-weight:800;color:#0E3460;align-self:center">💶 '+schoolYearLabel(sy)+'</div>';
   h+='<label style="'+lab+'">Importo orario lordo<input class="limp-eur" data-campo="ora" data-val="'+(ora===null?"":ora)+'" value="'+eurTxt(ora)+'" placeholder="se conosciuto" inputmode="decimal" onfocus="'+foc+'" oninput="_lsDirty=true" onblur="'+sv("ora")+'" style="width:130px;text-align:right;'+inp+'"></label>';
   h+='<label style="'+lab+'">Importo forfettario lordo<input class="limp-eur" data-campo="forf" data-val="'+(forf===null?"":forf)+'" value="'+eurTxt(forf)+'" placeholder="se conosciuto" inputmode="decimal" onfocus="'+foc+'" oninput="_lsDirty=true" onblur="'+sv("forf")+'" style="width:140px;text-align:right;'+inp+'"></label>';
-  h+='<label style="'+lab+';flex:1;min-width:220px">Altre note <span class="limp-cont" style="font-weight:600;color:var(--txt2)">('+note.length+'/200)</span><input class="limp-note" data-campo="note" maxlength="200" data-val="'+esc(note)+'" value="'+esc(note)+'" placeholder="se valide per tutto il periodo" onfocus="this.setAttribute(\'data-orig\',this.value)" oninput="this.parentNode.querySelector(\'.limp-cont\').textContent=\'(\'+this.value.length+\'/200)\'" onblur="'+sv("note")+'" style="width:100%;font-size:13px;font-weight:600;padding:6px 8px;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;min-height:34px;font-family:'+IF+'"></label>';
+  h+='<label style="'+lab+';flex:1;min-width:220px">Altre note <span class="limp-cont" style="font-weight:600;color:var(--txt2)">('+note.length+'/200)</span><input class="limp-note" data-campo="note" maxlength="200" data-val="'+esc(note)+'" value="'+esc(note)+'" placeholder="se valide per tutto il periodo" onfocus="this.setAttribute(\'data-orig\',this.value)" oninput="this.parentNode.querySelector(\'.limp-cont\').textContent=\'(\'+this.value.length+\'/200)\'" onblur="'+sv("note")+'" style="flex:1;min-width:140px;width:auto;font-size:13px;font-weight:600;padding:2px 8px;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;min-height:34px;font-family:'+IF+'"></label>';
   if(chi==="adm")h+=limpAttoRiga(op,sy);   /* rev 39 (M8) */
   return h+'</div>';
 }
@@ -4520,9 +4520,9 @@ async function buildViewerLight(lightEditors){
     const materie={};list.forEach(op=>{const mat=op.materia||"(nessuna)";if(!materie[mat])materie[mat]=0;materie[mat]+=sumOp(op,false)});
     const matKeys=Object.keys(materie).filter(k=>k!=="(nessuna)");
     const editors={};list.forEach(op=>{const ed=op.editorName||"?";if(!editors[ed])editors[ed]={h:0,s:0};editors[ed].h+=sumOp(op,false);editors[ed].s+=sumOp(op,true)});
-    h+=`<div class="al-box" style="background:var(--card);border:4px solid #007BA7;border-radius:var(--rad);padding:10px 14px;margin-bottom:12px">`;   /* rev 40: cornice ceruleo ben visibile (Christian: «3 ceruleo») */
+    h+=`<div class="al-box" style="background:var(--card);border:4px solid #007BA7;border-radius:var(--rad);padding:5px 12px;margin-bottom:10px">`;   /* rev 40: cornice ceruleo ben visibile (Christian: «3 ceruleo») */
     h+=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">`;
-    h+=`<div><span class="al-nome" style="font-weight:900;font-size:28px;line-height:1.15;color:#0E3460;background:#DDF1FA;padding:2px 10px;border-radius:6px;display:inline-block">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#1A6B3C"}">${esc(op0.retrib||"")}</span></span></div>`;
+    h+=`<div><span class="al-nome" style="font-weight:900;font-size:28px;line-height:1.05;color:#0E3460;background:#DDF1FA;padding:1px 10px;border-radius:6px;display:inline-block">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#1A6B3C"}">${esc(op0.retrib||"")}</span></span></div>`;
     h+=`<div style="padding:6px 14px;background:#E5BE01;border:2px solid #C9A600;border-radius:8px;font-weight:800;font-size:15px;color:#3A2E00">${fmtDec(total)||"0"} ore</div>`;
     h+=`</div>`;
     if(matKeys.length>1){h+=`<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--brd)"><div style="font-size:11px;color:var(--txt2);margin-bottom:4px">📚 Totale per materia:</div>`;matKeys.sort().forEach(mat=>{h+=`<div style="font-size:12px;margin-left:8px">• <strong>${esc(mat)}</strong>: ${fmtDec(materie[mat])||"0"} ore</div>`});h+=`</div>`}
@@ -4761,9 +4761,9 @@ async function renderAdminLight(){
     });
     let dupWarn=false;
     for(const k in dupMap){if(dupMap[k].size>1){dupWarn=true;break}}
-    h+=`<div class="al-box" style="background:var(--card);border:4px solid #007BA7;border-radius:var(--rad);padding:10px 14px;margin-bottom:12px">`;   /* rev 40: cornice ceruleo ben visibile (Christian: «3 ceruleo») */
+    h+=`<div class="al-box" style="background:var(--card);border:4px solid #007BA7;border-radius:var(--rad);padding:5px 12px;margin-bottom:10px">`;   /* rev 40: cornice ceruleo ben visibile (Christian: «3 ceruleo») */
     h+=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">`;
-    h+=`<div><span class="al-nome" style="font-weight:900;font-size:28px;line-height:1.15;color:#0E3460;background:#DDF1FA;padding:2px 10px;border-radius:6px;display:inline-block">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#0E3460"}">${esc(op0.retrib||"")}</span></span></div>`;
+    h+=`<div><span class="al-nome" style="font-weight:900;font-size:28px;line-height:1.05;color:#0E3460;background:#DDF1FA;padding:1px 10px;border-radius:6px;display:inline-block">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#0E3460"}">${esc(op0.retrib||"")}</span></span></div>`;
     (function(){
       const luoghi={};list.forEach(op=>{const cm=op.comune||"",sd=op.sede||"";if(cm||sd){luoghi[cm+" · "+sd]=true}});
       const lk=Object.keys(luoghi);

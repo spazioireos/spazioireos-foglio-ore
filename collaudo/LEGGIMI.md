@@ -145,3 +145,7 @@ Riga grigia di sola lettura «📄 Da Collaboratori …» nei riquadri degli imp
 
 Operatori light: nomi a 28px su ceruleo chiaro, ogni persona incorniciata in ceruleo (editor: `tbody.lp-box`; admin e visualizzatore: `.al-box`), tendina «👤 Operatore da
 vedere», riga dei totali della persona con i mesi. Confronto con la rev 39 servita in `/fo39/`. Secondo argomento facoltativo: cartella delle immagini. Esito: **24/0**.
+
+## Rev 41 (15/12/2026)
+
+`fo-rev41.cjs` **10/0**: operatori light con righe più basse (confronto con la rev 40 servita in `/fo40/`): tabella dell'editor da 792 a 552px, caselle ancora alte 34px, totali identici, ora scritta e salvata, 390px senza scorrimento laterale, 0 errori.
