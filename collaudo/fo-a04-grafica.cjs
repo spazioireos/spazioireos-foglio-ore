@@ -38,8 +38,8 @@ async function misura(p) {
       await p.evaluate(fn); await p.waitForTimeout(900);
       m = await misura(p);
       const extra = nome === 'foglio' && L === 390 ? ' tabella=' + m.tbl : '';
-      const okT = !(nome === 'foglio' && L === 390) || m.tbl === 906;
-      c('G-' + L + '-' + nome, 'operatore «' + nome + '» a ' + L + 'px', 'niente scorrimento laterale, 0 scritte < 12,5px fuori tabella' + (nome === 'foglio' && L === 390 ? ', tabella 906px' : ''), 'sw=' + m.sw + '/' + m.iw + extra + ' piccole=' + m.piccole.length + ' ' + m.piccole.slice(0, 4).join(' | '), m.sw <= m.iw && m.piccole.length === 0 && okT);
+      const okT = !(nome === 'foglio' && L === 390) || m.tbl <= 906;   /* dalla rev 42 la tabella è 894px: «🔒 apri indirette» sta al posto della casella; conta che non si allarghi */
+      c('G-' + L + '-' + nome, 'operatore «' + nome + '» a ' + L + 'px', 'niente scorrimento laterale, 0 scritte < 12,5px fuori tabella' + (nome === 'foglio' && L === 390 ? ', tabella al più 906px' : ''), 'sw=' + m.sw + '/' + m.iw + extra + ' piccole=' + m.piccole.length + ' ' + m.piccole.slice(0, 4).join(' | '), m.sw <= m.iw && m.piccole.length === 0 && okT);
       if (nome === 'foglio') {
         if (L === 390) {
           const alt = await p.evaluate(() => { const i = document.querySelector('.tbl tbody input.ti'), s = document.querySelector('.tbl tbody select.sl'); return [Math.round(i.getBoundingClientRect().height), Math.round(s.getBoundingClientRect().height)]; });
