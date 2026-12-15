@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 43 · 15dic26 — sul ramo di lavoro, in attesa del via libera di Christian per `main`** (su `main` la rev 42).
+  **Attuale: rev 43 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («rev 43 di Fogli ore su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 42).
   📏 **rev 43 (15/12/2026, Christian: «abbassa l'interlinea anche nella vista admin»)**: solo aspetto. Nella scheda dell'operatore dell'admin (e del visualizzatore),
   linguetta «Per mese», le righe del foglio sono più basse: celle `.admin-mode .tbl td` con imbottitura 1px 4px (era 5px 4px), caselle `.ti` 3px (era 5px, alte 27px
   invece di 31), tendine `.sl` e `.mot` 3px, cella della motivazione (sola lettura) imbottitura 1px 7px e interlinea 1,1 (era 4px 7px e 1,25). Al telefono le caselle
