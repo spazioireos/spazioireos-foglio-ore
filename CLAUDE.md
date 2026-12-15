@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 41 · 15dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 40).
+  **Attuale: rev 41 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («Porta la rev 41 di Fogli ore su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 40).
   📏 **rev 41 (15/12/2026, Christian: «l'interlinea è sempre molto alta, abbassala»)**: solo aspetto, operatori light. Pagina dell'editor: imbottiture verticali
   delle righe da 7-9px a 2px e interlinea 1,05 (riga del nome, riga del servizio, riga del «Σ TOTALE»); i pulsanti «✏️ Modifica» e 🗑 più bassi; la riga «💶 Anno
   scolastico» con le etichette **accanto** alle caselle (prima sopra: due righe) in `limpBox`, che vale anche per l'admin; riquadri dell'admin e del visualizzatore
