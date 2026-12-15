@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 40 · 15dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 39).
+  **Attuale: rev 40 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («nu\*rev40 su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 39).
   🟨 **rev 40 (15/12/2026, Christian: «nell'app Fogli ore, i nominativi degli operatori light abbiano pt almeno raddoppiati e sfondo ambra chiaro. Non si vede nulla.
   Ogni loro box sia incorniciato bene visibile in ambra»)**: solo aspetto, nessun dato o calcolo toccato. **Pagina dell'editor**: la riga col nome della persona passa da
   14px bianco su blu RAL 5005 a **28px** (900) blu scuro `#0E3460` su **ceruleo chiaro `#DDF1FA`** (classi `lp-nome-riga`, `lp-nome-td`; il nome sta in `.lp-nome-in`,
