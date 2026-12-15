@@ -30,7 +30,15 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 42 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («porta la rev42 su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 41).
+  **Attuale: rev 43 · 15dic26 — sul ramo di lavoro, in attesa del via libera di Christian per `main`** (su `main` la rev 42).
+  📏 **rev 43 (15/12/2026, Christian: «abbassa l'interlinea anche nella vista admin»)**: solo aspetto. Nella scheda dell'operatore dell'admin (e del visualizzatore),
+  linguetta «Per mese», le righe del foglio sono più basse: celle `.admin-mode .tbl td` con imbottitura 1px 4px (era 5px 4px), caselle `.ti` 3px (era 5px, alte 27px
+  invece di 31), tendine `.sl` e `.mot` 3px, cella della motivazione (sola lettura) imbottitura 1px 7px e interlinea 1,1 (era 4px 7px e 1,25). Al telefono le caselle
+  restano alte 40px (rev 3, §10.6). Misurato: riga tipica da 42 a 30px a 1280 (tabella del mese da 1389 a 1009px), da 52 a 44px a 390; larghezze, totali, testi e
+  caselle (tutte in sola lettura) identici alla rev 42. **Provato**: `collaudo/fo-rev43.cjs` **9/0** (confronto con la rev 42 in `/fo42/`). Batteria: `fo-a01` 27/0 · `a02` 33/0 · `a03` 38/0 · `a04` 50/0 · `a05` 22/0 ·
+  `a06` 10/0 · `a07` 8/0 · `fo-rev18` 41/0 · `rev19` 41/0 · `rev25` 27/0 · `rev26` 21/0 · `rev29` 23/0 · `rev30` 23/0 · `rev31` 15/0 · `rev34` 17/0 · `rev35` 25/0 · `rev40` 24/0 ·
+  `rev41` 10/0 · `rev42` 11/0 · `vfa-e2e` 13/0 · `fo-audit-a-admin` 26/0.
+  Prima: **rev 42 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («porta la rev42 su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 41).
   📏 **rev 42 (15/12/2026, Christian: «abbassa l'interline anche nel foglio ore lavoratori, inoltre il box dei totali operatori light "Σ Totale per mese" sia incorniciato
   con azzurro celeste elettrico»)**: solo aspetto, nessun dato o calcolo toccato. (1) **Foglio del servizio e foglio unico**: nei giorni con le ore indirette chiuse il
   pulsante «🔒 apri indirette» sta **al posto** della casella (classe `ind-chiuso`, alto 28px), non più sopra: la casella c'è ancora, disabilitata e nascosta (classe

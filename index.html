@@ -462,6 +462,13 @@ tbody.lp-box{border:4px solid #007BA7}
 tbody.lp-sep td{height:12px;padding:0;border:none;background:transparent}
 /* rev 42: foglio ore del lavoratore con righe più basse (Christian: «abbassa l'interlinea anche nel foglio ore lavoratori»): con le indirette chiuse il pulsante 🔒 sta al posto della casella */
 .ti.ti-nasc{display:none}
+/* rev 43: vista dell'admin (e del visualizzatore) sul mese di un lavoratore con righe più basse:
+   meno imbottitura nelle celle e nelle caselle; al telefono le caselle restano alte 40px (rev 3, §10.6) */
+.admin-mode .tbl td{padding:1px 4px}
+.admin-mode .ti{padding:3px 0}
+.admin-mode .sl{padding:3px 1px}
+.admin-mode .mot{padding:3px 4px}
+@media (max-width:900px){.admin-mode .tbl .ti{padding:10px 0}.admin-mode .tbl .sl{padding:9px 1px}}
 .tbl .ind-chiuso{min-height:28px}
 .lp-nome-in{position:sticky;left:12px;display:inline-block;max-width:calc(100vw - 60px);white-space:normal;overflow-wrap:anywhere}
 </style>
@@ -529,7 +536,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 42 · 15dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 43 · 15dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -549,7 +556,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 42 \u00b7 15dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 43 \u00b7 15dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -2766,7 +2773,7 @@ function buildTable(days,nd,y,m,readonly,opts){
       const hasInd=!!(e[cf]&&e[ct]);
       if(!editable){
         const _mv=motNorm(e[cm]||"");
-        h+=`<td class="sep${hasAbs?" bk":""}" style="white-space:normal;text-align:left;font-size:11px;line-height:1.25;padding:4px 7px;color:${_mv?"var(--amb)":"#ccc"};font-weight:${_mv?600:400}${_pc.has(cm)?";background:#FDECEC;box-shadow:inset 0 0 0 2px #DC2626":""}">${_mv?esc(_mv):"—"}</td>`;
+        h+=`<td class="sep${hasAbs?" bk":""}" style="white-space:normal;text-align:left;font-size:11px;line-height:1.1;padding:1px 7px;color:${_mv?"var(--amb)":"#ccc"};font-weight:${_mv?600:400}${_pc.has(cm)?";background:#FDECEC;box-shadow:inset 0 0 0 2px #DC2626":""}">${_mv?esc(_mv):"—"}</td>`;
         continue;
       }
       h+=`<td class="sep${hasAbs?" bk":""}" id="motc-${cm}-${d}"${!hasInd&&!hasAbs?' style="opacity:.3"':""}><select class="sl${_pc.has(cm)?" sl-err":""}" data-mot="${cm}" id="mot-${cm}-${d}" ${hasAbs?"disabled":hasInd?"":ronly||"disabled"} onchange="uD(${d},'${cm}',this.value);segnaMot(this,${d})"${e[cm]?' style="background:var(--amb-bg);color:var(--amb);font-size:8px;font-weight:600"':""}>`;

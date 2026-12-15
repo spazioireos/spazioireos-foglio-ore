@@ -150,6 +150,10 @@ vedere», riga dei totali della persona con i mesi. Confronto con la rev 39 serv
 
 `fo-rev41.cjs` **10/0**: operatori light con righe più basse (confronto con la rev 40 servita in `/fo40/`): tabella dell'editor da 792 a 552px, caselle ancora alte 34px, totali identici, ora scritta e salvata, 390px senza scorrimento laterale, 0 errori.
 
+## Rev 43 (15/12/2026)
+
+`fo-rev43.cjs` (9 controlli): vista dell'admin sul mese di un lavoratore con righe più basse, confronto con la rev 42 servita in `/fo42/` (copia in `comune/.banco/fo42/`): riga tipica 42→30px a 1280 e 52→44px a 390, tabella più bassa, totali del servizio e del mese identici, larghezza invariata, caselle ancora ≥26px (40px al telefono), motivazione visibile, caselle tutte in sola lettura come prima, 0 errori.
+
 ## Rev 42 (15/12/2026)
 
 `fo-rev42.cjs` **11/0**: foglio ore del lavoratore con righe più basse (pulsante «🔒 apri indirette» al posto della casella; nel foglio unico il pulsante «➕ AGGIUNGI RIGA…» più largo) e cornice `#00BFFF` del «Σ Totale per mese» dei light. Confronto con la rev 41 servita in `/fo41/`.
