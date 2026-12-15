@@ -140,3 +140,8 @@ Excel della Vista d'insieme e Backup Excel nello standard A4 (ExcelJS). Confront
 
 Riga grigia di sola lettura «📄 Da Collaboratori …» nei riquadri degli importi light dell'admin (dati di Collaboratori di questo browser, chiave
 `spazioireos_opoc`, seminati nello script con nomi INVENTATI). Confronto con la rev 38 servita in `/fo38/`. Esito: **9/0**.
+
+## Rev 40 (15/12/2026): `fo-rev40.cjs`
+
+Operatori light: nomi a 28px su sfondo chiaro, ogni persona incorniciata (editor: `tbody.lp-box`; admin e visualizzatore: `.al-box`), tendina «👤 Operatore da
+vedere», riga dei totali della persona con i mesi. Confronto con la rev 39 servita in `/fo39/`. Secondo argomento facoltativo: cartella delle immagini. Esito: **24/0**.

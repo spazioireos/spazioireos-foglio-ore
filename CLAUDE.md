@@ -30,7 +30,27 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 39 · 13dic26 — approvata da Christian e portata su `main` il 13/12/2026 («nu\* main tutte insieme»), da verificare da lui con Firebase vero e i suoi modelli Word** (su `main` la rev 38).
+  **Attuale: rev 40 · 15dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 39).
+  🟨 **rev 40 (15/12/2026, Christian: «nell'app Fogli ore, i nominativi degli operatori light abbiano pt almeno raddoppiati e sfondo ambra chiaro. Non si vede nulla.
+  Ogni loro box sia incorniciato bene visibile in ambra»)**: solo aspetto, nessun dato o calcolo toccato. **Pagina dell'editor**: la riga col nome della persona passa da
+  14px bianco su blu RAL 5005 a **28px** (900) blu scuro `#0E3460` su **ambra chiaro `#FEF3C7`** (classi `lp-nome-riga`, `lp-nome-td`; il nome sta in `.lp-nome-in`,
+  che a telefono va a capo dentro lo schermo); ogni persona (nome, righe dei servizi, importi e note, totale) sta in un suo `<tbody class="lp-box">` con la **cornice ambra
+  4px `#f59e0b`**, e fra due persone uno spazio di 12px (`tbody.lp-sep`). **Linguetta ⚡ dell'admin e vista del visualizzatore**: il riquadro di ogni persona ha la cornice
+  ambra 4px (era grigia 1px, classe `al-box`) e il nome a 28px su ambra chiaro (`al-nome`; era 14px). Restano: cornice rossa dei totali per persona, celle gialle col
+  bordo ambra, testate blu dei mesi. ⚠️ A 390px (preesistente, non toccato) la scritta «TOTALE NOME» della riga del totale sta a destra fuori schermo: si vede scorrendo la
+  tabella (ma ora c'è la riga dei totali qui sotto).
+  ➕ **Stessa rev 40** (Christian: «ci sia inoltre una finestrina da cui possa scegliere che operatore light vedere. i totali del singolo operatore light siano su una riga
+  ben visibile o incorniciata»): (1) tendina **«👤 Operatore da vedere»** (`lightVediSel`, classi `lv-sel`/`lv-select`, bordo ambra, alta 40px) sopra la tabella
+  dell'editor e sopra l'elenco dell'admin e del visualizzatore: «Tutti (N)» o un nome; stato in memoria `ls.vedi`, `as.lightVedi`, `vs.lightVedi` (si perde ricaricando);
+  con un nome scelto l'admin e il visualizzatore non mostrano il «TOTALE COMPLESSIVO LIGHT». Il riquadro 🔎 Filtri e i Report restano su tutti. (2) Editor: la riga dei
+  totali della persona (`lp-tot-riga`) ha a sinistra «Σ TOTALE» 18px col nome sotto (prima «TOTALE NOME» a destra, fuori schermo a telefono), sotto ogni mese il totale
+  del mese della persona (`pm-‹persona›-‹colonna›`, «—» se nessuna ora; si aggiornano scrivendo: `recalcLightPerson` usa `data-col`) a 18px e il totale a 22px, nella cornice
+  rossa di sempre. ⚠️ Diciture nuove, scritte da Claude: «👤 Operatore da vedere:», «Tutti (N)», «Σ TOTALE». ⚠️ Colori in prova: Christian ha chiesto di provare verde o
+  ceruleo al posto dell'ambra (anteprime mandate il 15/12/2026, in attesa della scelta).
+  **Provato**: `collaudo/fo-rev40.cjs` **24/0** (confronto con la rev 39 in `/fo39/`; editor 1280 e 390px, admin 1280 e 390px, visualizzatore; ora scritta e totali
+  come prima, totali per mese, tendina con l'apostrofo; 0 errori). Batteria: `fo-rev32` 21/0 · `rev33` 26/0 · `rev36` 27/0 · `rev37` 25/0 · `rev38` 13/0 · `rev39` 9/0 ·
+  `fo-a01` 27/0 · `a03` 38/0 · `a04` 50/0 · `a05` 22/0 · `vfa-e2e` 13/0.
+  Prima: **rev 39 · 13dic26 — approvata da Christian e portata su `main` il 13/12/2026 («nu\* main tutte insieme»), da verificare da lui con Firebase vero e i suoi modelli Word** (su `main` la rev 38).
   📄 **rev 39 (13/12/2026, audit del sistema contrattuale, M8; Christian: «m8 fallo come ritieni giusto per me»)**: per l'**admin**, nei riquadri degli importi
   degli operatori light (linguetta «⚡ Operatori light», `limpBox` con `chi="adm"`), una riga grigia di sola lettura (`limpAttoRiga`, `limpAtto`, `limpNorm`,
   classe `.limp-atto`): «📄 Da Collaboratori (dati di questo browser, sola lettura): atto «…» dal … al …: € X l'ora» (o «(a corpo)»), con «⚠ diverso

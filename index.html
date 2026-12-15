@@ -457,6 +457,10 @@ details.come-comp>summary{cursor:pointer;padding:4px 0}
 #fo-stato{position:fixed;left:8px;bottom:6px;z-index:9998;color:#fff;font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.25);max-width:calc(100% - 110px);line-height:1.3;pointer-events:none}
 /* rev 36: segnaposto delle caselle di importi e note, distinti da un valore scritto */
 .limp input::placeholder{font-weight:500;font-style:italic;color:#64748b}
+/* rev 40: operatori light — ogni persona incorniciata in ambra (pagina dell'editor) */
+tbody.lp-box{border:4px solid #f59e0b}
+tbody.lp-sep td{height:12px;padding:0;border:none;background:transparent}
+.lp-nome-in{position:sticky;left:12px;display:inline-block;max-width:calc(100vw - 60px);white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -522,7 +526,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 39 · 13dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 40 · 15dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -542,7 +546,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 39 \u00b7 13dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 40 \u00b7 15dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -1668,12 +1672,25 @@ window.addLightServizio=function(name){
   renderLightEditor();
 };
 // Ricalcola in tempo reale il totale complessivo di una PERSONA (somma di tutte le sue righe-materia).
+/* rev 40 (Christian: «ci sia inoltre una finestrina da cui possa scegliere che operatore light vedere»): tendina comune a editor, admin e visualizzatore.
+   nomi = [[valore, scritta]]; val = scelta attuale ("" = tutti); onch = codice da eseguire con il valore in v */
+function lightVediSel(nomi,val,onch){
+  var h='<div class="lv-sel" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:#FFFBEB;border-bottom:1px solid var(--brd)"><label style="font-size:15px;font-weight:800;color:#0E3460">👤 Operatore da vedere:</label>';
+  h+='<select class="lv-select" onchange="var v=this.value;'+onch+'" style="font-size:15px;font-weight:800;min-height:40px;padding:6px 10px;border:2px solid #f59e0b;border-radius:8px;background:#FFFDE7;color:#0E3460;width:auto;min-width:240px;max-width:100%">';
+  h+='<option value="">Tutti ('+nomi.length+')</option>';
+  nomi.forEach(function(n){h+='<option value="'+esc(n[0])+'"'+(n[0]===val?' selected':'')+'>'+esc(n[1])+'</option>'});
+  return h+'</select></div>';
+}
 window.recalcLightPerson=function(personKey){
   var inputs=document.querySelectorAll('input[data-person="'+personKey+'"]');
   var tot=0;
   inputs.forEach(function(inp){var v=parseLightVal(inp.value);if(!Number.isNaN(v)&&typeof v==="number")tot+=v;});
   var cell=document.getElementById("ptot-"+personKey);
   if(cell)cell.textContent=fmtDec(tot)||"0";
+  /* rev 40: anche il totale di ogni mese della persona */
+  var m={},has={};
+  inputs.forEach(function(inp){var c=inp.getAttribute("data-col");if(c===null)return;var v=parseLightVal(inp.value);if(typeof v==="number"&&!Number.isNaN(v)){m[c]=(m[c]||0)+v;has[c]=true}});
+  document.querySelectorAll('[id^="pm-'+personKey+'-"]').forEach(function(td){var c=td.id.slice(("pm-"+personKey+"-").length);td.textContent=has[c]?(fmtDec(m[c])||"0"):"—"});
 };
 // Ricalcola in tempo reale il totale di una riga operatore light (senza salvare).
 // Somma tutti gli input con data-row uguale e aggiorna la cella totale corrispondente.
@@ -1890,6 +1907,8 @@ async function renderLightEditor(){
     h+=`<p style="padding:30px;text-align:center;color:var(--txt2);font-family:${IF}">Nessun operatore light. Clicca "➕ Aggiungi operatore light" per iniziare.</p>`;
     $("app-main").innerHTML=h;return;
   }
+  {const nomi=[];ops.forEach(o=>{const n=o.name||"";if(nomi.indexOf(n)<0)nomi.push(n)});if(ls.vedi&&nomi.indexOf(ls.vedi)<0)ls.vedi="";
+   h+=lightVediSel(nomi.map(n=>[n,n]),ls.vedi||"","ls.vedi=v;renderLightEditor()");}   /* rev 40 */
   h+=`<div style="overflow-x:auto;padding:8px"><table style="border-collapse:collapse;font-size:13px;width:100%;font-family:${IF}"><thead><tr>`;
   h+=`<th rowspan="2" style="padding:9px 8px;text-align:left;position:sticky;left:0;background:#154889;color:#fff;min-width:120px;font-size:13px">Operatore</th>`;
   h+=`<th rowspan="2" style="padding:9px 5px;background:#154889;color:#fff;min-width:78px;font-size:11px">Ruolo</th>`;
@@ -1904,13 +1923,19 @@ async function renderLightEditor(){
   h+=`</tr></thead><tbody>`;
   const NCOLS=SCHOOL_COLS.length+4; // nome + ruolo + comune + mesi + totale
   // Raggruppo le righe per PERSONA (stesso nome normalizzato). ops è già ordinato per nome.
-  let curPerson=null,personTot=0,personKey="";
+  let curPerson=null,personTot=0,personKey="",personSep=false,personMonths=[],personHas=[];
   function _closePersonTotal(){
     if(curPerson!==null){
-      h+=`<tr style="background:#FEF3C0"><td colspan="${NCOLS-1}" style="padding:8px 10px;text-align:right;font-weight:800;font-size:13px;color:#0E3460;position:sticky;left:0;background:#FEF3C0;border-top:3px solid #A52019;border-bottom:3px solid #A52019;border-left:3px solid #A52019">TOTALE ${esc(curPerson)}</td><td id="ptot-${personKey}" style="padding:8px 5px;background:#E5BE01;color:#3A2E00;font-weight:800;text-align:center;font-size:15px;border-top:3px solid #A52019;border-bottom:3px solid #A52019;border-right:3px solid #A52019">${fmtDec(personTot)||"0"}</td></tr>`;
+      /* rev 40 (Christian: «i totali del singolo operatore light siano su una riga ben visibile o incorniciata»): la riga del totale ha l'etichetta a sinistra
+         (si vede anche a telefono), il totale di ogni mese sotto il suo mese e il totale dell'anno, a caratteri grandi, dentro la cornice rossa di sempre */
+      const BT="border-top:3px solid #A52019;border-bottom:3px solid #A52019";
+      h+=`<tr class="lp-tot-riga" style="background:#FEF3C0"><td style="padding:9px 8px;position:sticky;left:0;z-index:1;background:#FEF3C0;color:#0E3460;font-weight:900;font-size:18px;line-height:1.1;${BT};border-left:3px solid #A52019">Σ TOTALE<div style="font-size:12.5px;font-weight:800;margin-top:2px">${esc(curPerson)}</div></td><td colspan="2" style="background:#FEF3C0;${BT}"></td>`;
+      SCHOOL_COLS.forEach((sc,i)=>{h+=`<td id="pm-${personKey}-${i}" style="padding:8px 2px;text-align:center;font-weight:900;font-size:18px;color:#0E3460;background:#FEF3C0;${BT}">${personHas[i]?(fmtDec(personMonths[i])||"0"):"—"}</td>`});
+      h+=`<td id="ptot-${personKey}" style="padding:8px 5px;background:#E5BE01;color:#3A2E00;font-weight:900;text-align:center;font-size:22px;${BT};border-right:3px solid #A52019">${fmtDec(personTot)||"0"}</td></tr>`;
     }
   }
   for(const op of ops){
+    if(ls.vedi&&op.name!==ls.vedi)continue;   /* rev 40: «👤 Operatore da vedere» */
     const hours=op.hours||{};const skip=op.skip||{};
     let rowTot=0;
     const pName=op.name||"";
@@ -1919,19 +1944,22 @@ async function renderLightEditor(){
       // chiudo il totale del gruppo precedente
       _closePersonTotal();
       // intestazione nuova persona, con pulsante "aggiungi servizio o materia"
-      curPerson=pName;personTot=0;personKey=pKey;
-      h+=`<tr style="background:#154889"><td colspan="${NCOLS}" style="padding:7px 10px;position:sticky;left:0;background:#154889;color:#fff;font-weight:800;font-size:14px">👤 ${esc(pName)} <button onclick="addLightServizio('${escJ(pName)}')" style="margin-left:10px;padding:3px 10px;font-size:11px;font-weight:700;background:#fff;color:#0E3460;border:none;border-radius:5px;cursor:pointer">➕ aggiungi servizio o materia</button></td></tr>`;
+      curPerson=pName;personTot=0;personKey=pKey;personMonths=SCHOOL_COLS.map(()=>0);personHas=SCHOOL_COLS.map(()=>false);
+      /* rev 40 (Christian: «i nominativi degli operatori light abbiano pt almeno raddoppiati e sfondo ambra chiaro … Ogni loro box sia incorniciato bene visibile in ambra»):
+         ogni persona sta in un suo <tbody class="lp-box"> con la cornice ambra; fra due persone uno spazio vuoto */
+      h+=`</tbody>${personSep?`<tbody class="lp-sep"><tr><td colspan="${NCOLS}"></td></tr></tbody>`:""}<tbody class="lp-box">`;personSep=true;
+      h+=`<tr class="lp-nome-riga"><td colspan="${NCOLS}" class="lp-nome-td" style="padding:8px 12px;position:sticky;left:0;background:#FEF3C7;color:#0E3460;font-weight:900;font-size:28px;line-height:1.15"><div class="lp-nome-in">👤 ${esc(pName)} <button onclick="addLightServizio('${escJ(pName)}')" style="margin-left:10px;padding:3px 10px;font-size:11px;font-weight:700;background:#fff;color:#0E3460;border:none;border-radius:5px;cursor:pointer">➕ aggiungi servizio o materia</button></div></td></tr>`;
     }
     h+=`<tr style="border-bottom:1px solid var(--brd)">`;
     h+=`<td style="padding:7px 8px;position:sticky;left:0;background:#EAF1F9;font-weight:600;font-size:11px;line-height:1.15">${op.materia?`<div style="color:#0E3460;font-weight:700">${esc(op.materia)}</div>`:`<span style="color:var(--txt2)">(servizio)</span>`}<div style="margin-top:4px;display:flex;gap:4px"><button title="Modifica anagrafica" onclick="openEditLightOp('${op.id}')" style="padding:3px 8px;font-size:10px;font-weight:700;background:#EAF1F9;color:#0E3460;border:1px solid #154889;border-radius:5px;cursor:pointer">✏️ Modifica</button><button title="Elimina servizio" onclick="delLightOp('${op.id}','${escJ(op.name||'')}')" style="padding:3px 8px;font-size:10px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:5px;cursor:pointer">🗑</button></div></td>`;
     h+=`<td style="padding:6px 4px;font-size:10px;color:var(--txt2);line-height:1.2">${esc((op.ruolo||"").replace("Insegnante/Istruttore","Insegn.").replace("Impiegato","Impieg."))}<div style="color:${op.retrib==="Volontario"?"#154889":"#0E3460"};font-weight:700">${esc((op.retrib||"").replace("Retribuito","Retrib.").replace("Volontario","Volont."))}</div></td>`;
     h+=`<td style="padding:6px 5px;font-size:10px;color:#444;line-height:1.25">${esc(op.comune||"")}${op.sede?`<div style="color:var(--txt2)">${esc(op.sede)}</div>`:""}</td>`;
-    SCHOOL_COLS.forEach(sc=>{
+    SCHOOL_COLS.forEach((sc,colI)=>{
       const civ=sy+sc.ay;const yData=hours[civ]||{};
       const _lk=op.id+"|hours|"+civ+"|"+sc.ci,_lq=_lpend[_lk];   /* rev 37: un'ora non arrivata nel database si vede ancora, con la cornice rossa */
       const val=_lq?(_lq.val===null?"":_lq.val):(yData[sc.ci]!==undefined?yData[sc.ci]:"");
-      if(typeof val==="number"){rowTot+=val;personTot+=val;}
-      h+=`<td style="padding:2px"><input value="${lightTxt(val)}" data-lpk="${_lk}" data-had="${(yData[sc.ci]!==undefined)?"1":"0"}" data-row="${op.id}" data-person="${pKey}" onfocus="this.setAttribute('data-orig',this.value);this.select()" oninput="_lsDirty=true;recalcLightRow('${op.id}');recalcLightPerson('${pKey}')" onblur="saveLightHour('${op.id}',${civ},${sc.ci},this.value,this)" style="${_lq?"box-shadow:inset 0 0 0 3px #dc2626;":""}width:62px;font-size:20px;font-weight:800;padding:7px 2px;text-align:center;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
+      if(typeof val==="number"){rowTot+=val;personTot+=val;personMonths[colI]+=val;personHas[colI]=true;}
+      h+=`<td style="padding:2px"><input value="${lightTxt(val)}" data-lpk="${_lk}" data-had="${(yData[sc.ci]!==undefined)?"1":"0"}" data-row="${op.id}" data-person="${pKey}" data-col="${colI}" onfocus="this.setAttribute('data-orig',this.value);this.select()" oninput="_lsDirty=true;recalcLightRow('${op.id}');recalcLightPerson('${pKey}')" onblur="saveLightHour('${op.id}',${civ},${sc.ci},this.value,this)" style="${_lq?"box-shadow:inset 0 0 0 3px #dc2626;":""}width:62px;font-size:20px;font-weight:800;padding:7px 2px;text-align:center;background:#FFFDE7;border:2px solid #f59e0b;border-radius:5px;box-sizing:border-box;font-family:${IF}"></td>`;
     });
     h+=`<td id="ltot-${op.id}" style="padding:6px 5px;background:#FFFBE6;font-weight:800;text-align:center;color:#7B6A00;font-size:13px">${fmtDec(rowTot)||"0"}</td>`;
     h+=`</tr>`;
@@ -4481,7 +4509,10 @@ async function buildViewerLight(lightEditors){
   function sumOp(op,useSkip){const data=(useSkip?op.skip:op.hours)||{};const yd=data[y]||{};let t=0;for(let ci=fromI;ci<toI;ci++){if(typeof yd[ci]==="number")t+=yd[ci]}return t}
   h+=`<div style="padding:10px 14px">`;
   h+=`<div style="font-size:12px;color:var(--txt2);margin-bottom:10px">Periodo: <strong>${LIGHT_MONTHS[fromI]} → ${LIGHT_MONTHS[toI-1]} ${y}</strong> · Sola lettura</div>`;
-  const names=Object.keys(groups).sort();let grandTot=0;
+  let names=Object.keys(groups).sort();let grandTot=0;
+  if(vs.lightVedi&&names.indexOf(vs.lightVedi)<0)vs.lightVedi="";
+  {const sel=lightVediSel(names.map(k=>[k,k]),vs.lightVedi||"","vs.lightVedi=v;renderViewer()");const i=h.lastIndexOf(`<div style="padding:10px 14px">`);h=h.slice(0,i)+sel+h.slice(i);}   /* rev 40 */
+  if(vs.lightVedi)names=[vs.lightVedi];
   for(const nm of names){
     const list=groups[nm];let total=0,totalSkip=0;
     list.forEach(op=>{total+=sumOp(op,false);totalSkip+=sumOp(op,true)});
@@ -4489,9 +4520,9 @@ async function buildViewerLight(lightEditors){
     const materie={};list.forEach(op=>{const mat=op.materia||"(nessuna)";if(!materie[mat])materie[mat]=0;materie[mat]+=sumOp(op,false)});
     const matKeys=Object.keys(materie).filter(k=>k!=="(nessuna)");
     const editors={};list.forEach(op=>{const ed=op.editorName||"?";if(!editors[ed])editors[ed]={h:0,s:0};editors[ed].h+=sumOp(op,false);editors[ed].s+=sumOp(op,true)});
-    h+=`<div style="background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:10px 14px;margin-bottom:8px">`;
+    h+=`<div class="al-box" style="background:var(--card);border:4px solid #f59e0b;border-radius:var(--rad);padding:10px 14px;margin-bottom:12px">`;   /* rev 40: cornice ambra ben visibile */
     h+=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">`;
-    h+=`<div><span style="font-weight:800;font-size:14px">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#1A6B3C"}">${esc(op0.retrib||"")}</span></span></div>`;
+    h+=`<div><span class="al-nome" style="font-weight:900;font-size:28px;line-height:1.15;color:#0E3460;background:#FEF3C7;padding:2px 10px;border-radius:6px;display:inline-block">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#1A6B3C"}">${esc(op0.retrib||"")}</span></span></div>`;
     h+=`<div style="padding:6px 14px;background:#E5BE01;border:2px solid #C9A600;border-radius:8px;font-weight:800;font-size:15px;color:#3A2E00">${fmtDec(total)||"0"} ore</div>`;
     h+=`</div>`;
     if(matKeys.length>1){h+=`<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--brd)"><div style="font-size:11px;color:var(--txt2);margin-bottom:4px">📚 Totale per materia:</div>`;matKeys.sort().forEach(mat=>{h+=`<div style="font-size:12px;margin-left:8px">• <strong>${esc(mat)}</strong>: ${fmtDec(materie[mat])||"0"} ore</div>`});h+=`</div>`}
@@ -4502,7 +4533,7 @@ async function buildViewerLight(lightEditors){
     h+=`</div>`;
     h+=`</div>`;
   }
-  h+=`<div style="margin-top:12px;padding:14px 18px;background:#E8F5E9;border:2px solid #1D9E75;border-radius:var(--rad)"><span style="font-weight:800;font-size:17px;color:#1A6B3C">TOTALE COMPLESSIVO LIGHT: ${fmtDec(grandTot)||"0"} ore</span></div>`;
+  if(!vs.lightVedi)h+=`<div style="margin-top:12px;padding:14px 18px;background:#E8F5E9;border:2px solid #1D9E75;border-radius:var(--rad)"><span style="font-weight:800;font-size:17px;color:#1A6B3C">TOTALE COMPLESSIVO LIGHT: ${fmtDec(grandTot)||"0"} ore</span></div>`;
   h+=`</div>`;
   return h;
 }
@@ -4697,7 +4728,10 @@ async function renderAdminLight(){
   function sumOp(op,useSkip){const data=(useSkip?op.skip:op.hours)||{};const yd=data[y]||{};let t=0;for(let ci=fromI;ci<toI;ci++){if(typeof yd[ci]==="number")t+=yd[ci]}return t}
   h+=`<div style="padding:10px 14px">`;
   h+=`<div style="font-size:12px;color:var(--txt2);margin-bottom:10px">Periodo: <strong>${LIGHT_MONTHS[fromI]} → ${LIGHT_MONTHS[toI-1]} ${y}</strong>. Nota: per l'admin, "Giu est" confluisce su Luglio.</div>`;
-  const names=Object.keys(groups).sort();
+  let names=Object.keys(groups).sort();
+  if(as.lightVedi&&names.indexOf(as.lightVedi)<0)as.lightVedi="";
+  {const sel=lightVediSel(names.map(k=>[k,k]),as.lightVedi||"","as.lightVedi=v;renderAdmin()");const i=h.lastIndexOf(`<div style="padding:10px 14px">`);h=h.slice(0,i)+sel+h.slice(i);}   /* rev 40 */
+  if(as.lightVedi)names=[as.lightVedi];
   let grandTot=0;
   for(const nm of names){
     const list=groups[nm];
@@ -4727,9 +4761,9 @@ async function renderAdminLight(){
     });
     let dupWarn=false;
     for(const k in dupMap){if(dupMap[k].size>1){dupWarn=true;break}}
-    h+=`<div style="background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:10px 14px;margin-bottom:8px">`;
+    h+=`<div class="al-box" style="background:var(--card);border:4px solid #f59e0b;border-radius:var(--rad);padding:10px 14px;margin-bottom:12px">`;   /* rev 40: cornice ambra ben visibile */
     h+=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">`;
-    h+=`<div><span style="font-weight:800;font-size:14px">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#0E3460"}">${esc(op0.retrib||"")}</span></span></div>`;
+    h+=`<div><span class="al-nome" style="font-weight:900;font-size:28px;line-height:1.15;color:#0E3460;background:#FEF3C7;padding:2px 10px;border-radius:6px;display:inline-block">${esc(nm)}</span> <span style="font-size:11px;color:var(--txt2)">${esc(op0.ruolo||"")} · <span style="color:${op0.retrib==="Volontario"?"#7B1FA2":"#0E3460"}">${esc(op0.retrib||"")}</span></span></div>`;
     (function(){
       const luoghi={};list.forEach(op=>{const cm=op.comune||"",sd=op.sede||"";if(cm||sd){luoghi[cm+" · "+sd]=true}});
       const lk=Object.keys(luoghi);
@@ -4801,7 +4835,7 @@ async function renderAdminLight(){
     h+=`</div>`;
     h+=`</div>`;
   }
-  h+=`<div style="margin-top:12px;padding:14px 18px;background:#EAF1F9;border:2px solid #154889;border-radius:var(--rad)"><span style="font-weight:800;font-size:17px;color:#0E3460">TOTALE COMPLESSIVO LIGHT: ${fmtDec(grandTot)||"0"} ore</span></div>`;
+  if(!as.lightVedi)h+=`<div style="margin-top:12px;padding:14px 18px;background:#EAF1F9;border:2px solid #154889;border-radius:var(--rad)"><span style="font-weight:800;font-size:17px;color:#0E3460">TOTALE COMPLESSIVO LIGHT: ${fmtDec(grandTot)||"0"} ore</span></div>`;
   h+=`</div>`;
   h+=`<div id="al-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center"><div style="background:#fff;border-radius:12px;padding:22px;max-width:460px;width:92%;max-height:90vh;overflow:auto"><h3 style="margin:0 0 14px;font-size:16px;color:#1565C0">✏️ Modifica operatore light</h3><div id="al-body"></div></div></div>`;
   $("app-main").innerHTML=h;
