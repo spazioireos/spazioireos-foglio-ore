@@ -4823,7 +4823,7 @@ async function renderAdminLight(){
     /* rev 33 (04/12/2026, Christian: «Manca il totale per mese nell'operatore light trattato da più editor, mettilo sotto ogni mese»):
        con più schede (più editor o più materie) una riga col totale di ogni mese, allineata ai mesi delle schede. Solo lettura. */
     if(list.length>1){
-      h+=`<div class="al-totmese" style="border:3px solid #00BFFF;border-radius:5px;padding:8px 10px;margin-bottom:6px;background:#EAF1F9">`;
+      h+=`<div class="al-totmese" style="border:3px solid #00BFFF;border-radius:5px;padding:7px 9px;margin-bottom:6px;background:#EAF1F9">`;
       h+=`<div style="font-size:13px;font-weight:800;color:#0E3460;margin-bottom:5px">Σ Totale per mese — ${esc(nm)} (${list.length} schede, ${edKeys.length} editor)</div>`;
       h+=`<div style="overflow-x:auto"><table style="border-collapse:collapse;table-layout:fixed;width:100%;min-width:${(toI-fromI)*56}px"><tr style="background:#154889;color:#fff">`;
       for(let ci=fromI;ci<toI;ci++)h+=`<th style="padding:4px 1px;width:38px;font-size:${LIGHT_MONTHS[ci].length>3?"8px":"10px"};line-height:1.2">${LIGHT_MONTHS[ci]}<span style="display:block;font-size:8px;font-weight:400;opacity:.85">${y}</span></th>`;

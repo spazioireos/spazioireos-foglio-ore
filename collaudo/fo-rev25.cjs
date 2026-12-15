@@ -124,7 +124,7 @@ const err = async (p, d, fld) => p.locator('.tbl tbody tr').nth(d - 1).locator('
       return { y: Math.round(document.querySelector('.tbl').getBoundingClientRect().top + scrollY), sw: document.documentElement.scrollWidth, tab: document.querySelector('.tbl').scrollWidth, bassi, dett: !!document.querySelector('details.come-comp') }; });
     if (nomeV === 'rev24') c('R14', 'rev 24 sul telefono', 'riferimento', JSON.stringify(m), true);
     else {
-      c('R15', 'telefono: tabella del mese più in alto', 'parte prima di 700px (rev 24: ~1000), pagina 390, tabella 906 come prima, 0 comandi < 40px fuori dalla tabella', JSON.stringify(m), m.y < 700 && m.sw <= 390 && m.tab === 906 && m.bassi === 0);
+      c('R15', 'telefono: tabella del mese più in alto', 'parte prima di 700px (rev 24: ~1000), pagina 390, tabella al più 906 come prima, 0 comandi < 40px fuori dalla tabella', JSON.stringify(m), m.y < 700 && m.sw <= 390 && m.tab <= 906 && m.bassi === 0);   /* dalla rev 42 la tabella è 894px (🔒 al posto della casella): conta che non si allarghi */
       await p.locator('text=Come funziona questa pagina').first().click(); await p.waitForTimeout(500);
       const aperte = await p.locator('#app-main').innerText();
       await p.locator('details.come-comp summary').click(); await p.waitForTimeout(200);
