@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 42 · 15dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 41).
+  **Attuale: rev 42 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («porta la rev42 su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 41).
   📏 **rev 42 (15/12/2026, Christian: «abbassa l'interline anche nel foglio ore lavoratori, inoltre il box dei totali operatori light "Σ Totale per mese" sia incorniciato
   con azzurro celeste elettrico»)**: solo aspetto, nessun dato o calcolo toccato. (1) **Foglio del servizio e foglio unico**: nei giorni con le ore indirette chiuse il
   pulsante «🔒 apri indirette» sta **al posto** della casella (classe `ind-chiuso`, alto 28px), non più sopra: la casella c'è ancora, disabilitata e nascosta (classe
@@ -42,7 +42,7 @@ c'è solo una scorciatoia per aprirla.
   1px più stretta così i totali restano sotto i loro mesi.
   Caselle delle ore come prima (28px al computer, 40px al telefono, §10.6). **Provato**: `collaudo/fo-rev42.cjs` **11/0** (confronto con la rev 41 in `/fo41/`;
   totali identici, apertura delle indirette e ora indiretta salvata, testo del pulsante identico, 390px senza scorrimento laterale, 0 errori). Batteria: `fo-a01` 27/0 · `a02` 33/0 · `a03` 38/0 · `a04` 50/0 · `a05` 22/0 · `a06` 10/0 · `a07` 8/0 · `fo-rev18` 41/0 · `rev19` 41/0 · `rev25` 27/0 ·
-  `rev31` 15/0 · `rev33` 26/0 · `rev34` 17/0. ⚠️ Attese aggiornate, non aggirate: `fo-a04` G-390-foglio e `fo-rev25` R15 (la tabella del mese a 390px è 894px: si
+  `rev31` 15/0 · `rev33` 26/0 · `rev34` 17/0 · `rev35` 25/0 · `rev40` 24/0 · `rev41` 10/0 · `vfa-e2e` 13/0. ⚠️ Attese aggiornate, non aggirate: `fo-a04` G-390-foglio e `fo-rev25` R15 (la tabella del mese a 390px è 894px: si
   controlla che non superi 906), `fo-rev34` Q01 (targhetta: rev 34 o successiva).
   Prima: **rev 41 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («Porta la rev 41 di Fogli ore su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 40).
   📏 **rev 41 (15/12/2026, Christian: «l'interlinea è sempre molto alta, abbassala»)**: solo aspetto, operatori light. Pagina dell'editor: imbottiture verticali
