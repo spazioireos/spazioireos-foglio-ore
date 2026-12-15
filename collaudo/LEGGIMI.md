@@ -149,3 +149,7 @@ vedere», riga dei totali della persona con i mesi. Confronto con la rev 39 serv
 ## Rev 41 (15/12/2026)
 
 `fo-rev41.cjs` **10/0**: operatori light con righe più basse (confronto con la rev 40 servita in `/fo40/`): tabella dell'editor da 792 a 552px, caselle ancora alte 34px, totali identici, ora scritta e salvata, 390px senza scorrimento laterale, 0 errori.
+
+## Rev 42 (15/12/2026)
+
+`fo-rev42.cjs` **11/0**: foglio ore del lavoratore con righe più basse (pulsante «🔒 apri indirette» al posto della casella; nel foglio unico il pulsante «➕ AGGIUNGI RIGA…» più largo) e cornice `#00BFFF` del «Σ Totale per mese» dei light. Confronto con la rev 41 servita in `/fo41/`.

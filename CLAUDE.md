@@ -30,7 +30,18 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 41 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («Porta la rev 41 di Fogli ore su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 40).
+  **Attuale: rev 42 · 15dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 41).
+  📏 **rev 42 (15/12/2026, Christian: «abbassa l'interline anche nel foglio ore lavoratori, inoltre il box dei totali operatori light "Σ Totale per mese" sia incorniciato
+  con azzurro celeste elettrico»)**: solo aspetto, nessun dato o calcolo toccato. (1) **Foglio del servizio e foglio unico**: nei giorni con le ore indirette chiuse il
+  pulsante «🔒 apri indirette» sta **al posto** della casella (classe `ind-chiuso`, alto 28px), non più sopra: la casella c'è ancora, disabilitata e nascosta (classe
+  `ti-nasc`), e si vede quando si apre (con le indirette aperte il pulsante «🔓 ⚠ SOLO NON-FRONTALI» resta sopra la casella come prima). Riga tipica da 48 a 33px
+  (telefono da 69 a 45px), tabella del mese da 1550 a 1121px. (2) **Foglio unico**: il pulsante «➕ AGGIUNGI RIGA NEL GIORNO SE DEVI INSERIRE UN ALTRO SERVIZIO» (testo
+  identico) è largo 170px invece di al più 110px e va a capo in 3 righe invece di 10: riga da 139 a 54px, tabella da 4261 a ~1770px. ⚠️ A 1280px le altre colonne del
+  foglio unico si stringono di qualche pixel (ENTR./USC. da 77 a 72px); a 390px la tabella è larga 1111px invece di 1017 e scorre nel suo riquadro (la pagina no).
+  (3) **«Σ Totale per mese»** degli operatori light (admin, `.al-totmese`): cornice **3px azzurro celeste elettrico `#00BFFF`** (era 2px blu `#154889`).
+  Caselle delle ore come prima (28px al computer, 40px al telefono, §10.6). **Provato**: `collaudo/fo-rev42.cjs` **11/0** (confronto con la rev 41 in `/fo41/`;
+  totali identici, apertura delle indirette e ora indiretta salvata, testo del pulsante identico, 390px senza scorrimento laterale, 0 errori).
+  Prima: **rev 41 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («Porta la rev 41 di Fogli ore su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 40).
   📏 **rev 41 (15/12/2026, Christian: «l'interlinea è sempre molto alta, abbassala»)**: solo aspetto, operatori light. Pagina dell'editor: imbottiture verticali
   delle righe da 7-9px a 2px e interlinea 1,05 (riga del nome, riga del servizio, riga del «Σ TOTALE»); i pulsanti «✏️ Modifica» e 🗑 più bassi; la riga «💶 Anno
   scolastico» con le etichette **accanto** alle caselle (prima sopra: due righe) in `limpBox`, che vale anche per l'admin; riquadri dell'admin e del visualizzatore

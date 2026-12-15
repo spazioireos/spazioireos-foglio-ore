@@ -460,6 +460,9 @@ details.come-comp>summary{cursor:pointer;padding:4px 0}
 /* rev 40: operatori light — ogni persona incorniciata in ceruleo (pagina dell'editor; Christian: «3 ceruleo») */
 tbody.lp-box{border:4px solid #007BA7}
 tbody.lp-sep td{height:12px;padding:0;border:none;background:transparent}
+/* rev 42: foglio ore del lavoratore con righe più basse (Christian: «abbassa l'interlinea anche nel foglio ore lavoratori»): con le indirette chiuse il pulsante 🔒 sta al posto della casella */
+.ti.ti-nasc{display:none}
+.tbl .ind-chiuso{min-height:28px}
 .lp-nome-in{position:sticky;left:12px;display:inline-block;max-width:calc(100vw - 60px);white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
@@ -526,7 +529,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 41 · 15dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 42 · 15dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -546,7 +549,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 41 \u00b7 15dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 42 \u00b7 15dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -2752,10 +2755,10 @@ function buildTable(days,nd,y,m,readonly,opts){
       if(editable&&!hasAbs&&indN===0){
         lockBtn=indOpen
           ? `<button onclick="closeInd(${d})" title="Richiudi le ore indirette di questo giorno (solo se vuote)" style="display:block;width:100%;margin-bottom:2px;padding:1px 0;border-radius:5px;border:1px solid #E24B4A;background:#FCEBEB;color:#B02B2B;font-weight:800;font-size:8px;cursor:pointer;line-height:1.1">🔓 ⚠ SOLO NON-FRONTALI</button>`
-          : `<button onclick="openInd(${d})" title="Le ore con l'utenza vanno nelle ORE DIRETTE/FRONTALI. Qui solo programmazione, riunioni, formazione." style="display:block;width:100%;margin-bottom:2px;padding:1px 0;border-radius:5px;border:1px solid #9C5B12;background:#FAEEDA;color:#7A4A0B;font-weight:800;font-size:8px;cursor:pointer;line-height:1.1">🔒 apri indirette</button>`;
+          : `<button onclick="openInd(${d})" title="Le ore con l'utenza vanno nelle ORE DIRETTE/FRONTALI. Qui solo programmazione, riunioni, formazione." class="ind-chiuso" style="display:block;width:100%;padding:1px 0;border-radius:5px;border:1px solid #9C5B12;background:#FAEEDA;color:#7A4A0B;font-weight:800;font-size:8px;cursor:pointer;line-height:1.1">🔒 apri indirette</button>`;
       }
       indN++;
-      h+=`<td class="sep${indCls}"${indWarn}>${lockBtn}<input class="ti${_pc.has(cf)?" ti-err":""}" data-fld="${cf}" value="${esc(normTRead(e[cf]||""))}" ${indDis} oninput="uD(${d},'${cf}',this.value);toggleMot(${d})" onblur="normBlur(this,()=>{uD(${d},'${cf}',this.value);toggleMot(${d})},${d})"></td>`;
+      h+=`<td class="sep${indCls}"${indWarn}>${lockBtn}<input class="ti${_pc.has(cf)?" ti-err":""}${(indLock&&lockBtn)?" ti-nasc":""}" data-fld="${cf}" value="${esc(normTRead(e[cf]||""))}" ${indDis} oninput="uD(${d},'${cf}',this.value);toggleMot(${d})" onblur="normBlur(this,()=>{uD(${d},'${cf}',this.value);toggleMot(${d})},${d})"></td>`;
       h+=`<td${indCls?` class="${indCls.trim()}"`:""}${indWarn}><input class="ti${_pc.has(ct)?" ti-err":""}" data-fld="${ct}" value="${esc(normTRead(e[ct]||""))}" ${indDis} oninput="uD(${d},'${ct}',this.value);toggleMot(${d})" onblur="normBlur(this,()=>{uD(${d},'${ct}',this.value);toggleMot(${d})},${d})"></td>`;
     }
     // Motivazioni (una per fascia indiretta)
@@ -3049,7 +3052,7 @@ async function renderFoglioUnico(){
       h+=`<tr class="${rc}">`;
       if(r===0){
         h+=`<td class="dc" rowspan="${nR}">${d}</td><td class="dn${red?" red":""}" rowspan="${nR}">${dayN(y,m,d)}</td>`;
-        h+=`<td rowspan="${nR}">${monthLocked?"":`<button title="Aggiungi un altro servizio in questo giorno" style="padding:6px 10px;border-radius:8px;border:1.5px solid #0047FF;background:#EAF3FB;color:#0047FF;font-weight:800;font-size:8px;line-height:1.2;cursor:pointer;max-width:110px;white-space:normal" onclick="addRowU(${d})">➕ AGGIUNGI RIGA NEL GIORNO SE DEVI INSERIRE UN ALTRO SERVIZIO</button>`}</td>`;
+        h+=`<td rowspan="${nR}">${monthLocked?"":`<button title="Aggiungi un altro servizio in questo giorno" style="padding:2px 6px;border-radius:8px;border:1.5px solid #0047FF;background:#EAF3FB;color:#0047FF;font-weight:800;font-size:8px;line-height:1.15;cursor:pointer;width:170px;max-width:170px;white-space:normal" onclick="addRowU(${d})">➕ AGGIUNGI RIGA NEL GIORNO SE DEVI INSERIRE UN ALTRO SERVIZIO</button>`}</td>`;
       }
       // Tendina servizio
       const bound=row.si>=0;
@@ -3097,9 +3100,9 @@ async function renderFoglioUnico(){
         if(bound&&!monthLocked&&ii===0){
           lockBtnU=indOpenU
             ? `<button onclick="closeIndU(${d},${row.si})" title="Richiudi le ore indirette (solo se vuote)" style="display:block;width:100%;margin-bottom:2px;padding:1px 2px;border-radius:5px;border:1px solid #E24B4A;background:#FCEBEB;color:#B02B2B;font-weight:800;font-size:8px;cursor:pointer;line-height:1.1">🔓 ⚠ SOLO NON-FRONTALI</button>`
-            : `<button onclick="openIndU(${d},${row.si})" title="Le ore con l'utenza vanno nelle ORE DIRETTE/FRONTALI. Qui solo programmazione, riunioni, formazione." style="display:block;width:100%;margin-bottom:2px;padding:1px 2px;border-radius:5px;border:1px solid #9C5B12;background:#FAEEDA;color:#7A4A0B;font-weight:800;font-size:8px;cursor:pointer;line-height:1.1">🔒 apri indirette</button>`;
+            : `<button onclick="openIndU(${d},${row.si})" title="Le ore con l'utenza vanno nelle ORE DIRETTE/FRONTALI. Qui solo programmazione, riunioni, formazione." class="ind-chiuso" style="display:block;width:100%;padding:1px 2px;border-radius:5px;border:1px solid #9C5B12;background:#FAEEDA;color:#7A4A0B;font-weight:800;font-size:8px;cursor:pointer;line-height:1.1">🔒 apri indirette</button>`;
         }
-        h+=`<td class="${ii===0?"sep":""}">${lockBtnU}<input class="ti${_pcU.has(cf)?" ti-err":""}" ${indDisU} value="${esc(normTRead(e[cf]||""))}" data-fld="${cf}" oninput="uDU(${d},${row.si},'${cf}',this.value)" onblur="normBlur(this,()=>uDU(${d},${row.si},'${cf}',this.value),${d},${row.si})" style="${indStyU}"></td>`;
+        h+=`<td class="${ii===0?"sep":""}">${lockBtnU}<input class="ti${_pcU.has(cf)?" ti-err":""}${(lockBtnU&&!indOpenU)?" ti-nasc":""}" ${indDisU} value="${esc(normTRead(e[cf]||""))}" data-fld="${cf}" oninput="uDU(${d},${row.si},'${cf}',this.value)" onblur="normBlur(this,()=>uDU(${d},${row.si},'${cf}',this.value),${d},${row.si})" style="${indStyU}"></td>`;
         h+=`<td><input class="ti${_pcU.has(ct)?" ti-err":""}" ${indDisU} value="${esc(normTRead(e[ct]||""))}" data-fld="${ct}" oninput="uDU(${d},${row.si},'${ct}',this.value)" onblur="normBlur(this,()=>uDU(${d},${row.si},'${ct}',this.value),${d},${row.si})" style="${indStyU}"></td>`;
         const motCur=motNorm(e[cm]||"");
         const motList=MOT_TYPES.slice();if(motCur&&motList.indexOf(motCur)<0)motList.push(motCur);
@@ -4820,7 +4823,7 @@ async function renderAdminLight(){
     /* rev 33 (04/12/2026, Christian: «Manca il totale per mese nell'operatore light trattato da più editor, mettilo sotto ogni mese»):
        con più schede (più editor o più materie) una riga col totale di ogni mese, allineata ai mesi delle schede. Solo lettura. */
     if(list.length>1){
-      h+=`<div class="al-totmese" style="border:2px solid #154889;border-radius:5px;padding:8px 10px;margin-bottom:6px;background:#EAF1F9">`;
+      h+=`<div class="al-totmese" style="border:3px solid #00BFFF;border-radius:5px;padding:8px 10px;margin-bottom:6px;background:#EAF1F9">`;
       h+=`<div style="font-size:13px;font-weight:800;color:#0E3460;margin-bottom:5px">Σ Totale per mese — ${esc(nm)} (${list.length} schede, ${edKeys.length} editor)</div>`;
       h+=`<div style="overflow-x:auto"><table style="border-collapse:collapse;table-layout:fixed;width:100%;min-width:${(toI-fromI)*56}px"><tr style="background:#154889;color:#fff">`;
       for(let ci=fromI;ci<toI;ci++)h+=`<th style="padding:4px 1px;width:38px;font-size:${LIGHT_MONTHS[ci].length>3?"8px":"10px"};line-height:1.2">${LIGHT_MONTHS[ci]}<span style="display:block;font-size:8px;font-weight:400;opacity:.85">${y}</span></th>`;
