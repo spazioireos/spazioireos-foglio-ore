@@ -4,7 +4,7 @@ Qui i **collaboratori esterni compilano le proprie ore**. ⚠️ **È un'app mul
 altre persone: massima prudenza.** Non è nel menù della pagina integrata come sezione di lavoro,
 c'è solo una scorciatoia per aprirla.
 
-- **Unico file**: `index.html` (**560 KB**, 572.945 byte, misurato il 16/12/2026, rev 44), JavaScript con **template string** (NON JSX/Babel).
+- **Unico file**: `index.html` (**560 KB**, 573.100 byte, misurato il 16/12/2026, rev 44), JavaScript con **template string** (NON JSX/Babel).
 - **Dati**: Firebase progetto `spazio-ireos-foglio-ore`, **condiviso con l'app Dipendenti**
   (collection diverse, ma stesso login e stesse regole di sicurezza). Registrazione **aperta**,
   con **ruoli**: admin / worker / editor / viewer / disabled. Admin: `spazioireos@gmail.com`.
@@ -44,6 +44,16 @@ c'è solo una scorciatoia per aprirla.
   `rev23` 6 · `rev24` 16 · `rev25` 27 · `rev26` 21 · `rev27` 17 · `rev28` 11 · `rev29` 23 · `rev30` 23 · `rev31` 15 · `rev32` 21 · `rev33` 26 · `rev34` 17 · `rev35` 25 · `rev36` 27 ·
   `rev37` 25 · `rev38` 13 · `rev39` 9 · `rev40` 24 · `rev41` 10 · `rev42` 11 · `rev43` 9 · `vfa-unit` 13 · `vfa-e2e` 13 · `fo-audit-a-admin` 26. ⚠️ Attesa aggiornata, non aggirata:
   `fo-rev37` J04 (il pulsante «💾 Salva le ore» era atteso verde). ⚠️ Non verificato con Firebase vero né su un telefono vero.
+  ➕ **Stessa rev 44, seconda parte** (Christian: «adegua anche i vari box o pagine delle app» → «Tutti i Salva»): con la stessa classe `btn-salva-main` (rosso pieno,
+  15px, alto 40px: sono tutti in moduli e finestre, nessuno in una tabella densa) anche **«💾 Salva servizio»** (I miei servizi, era verde), **«💾 Salva correzione»** e
+  **«💾 Salva massimale»** (finestre dell'admin, erano `btn-p` verdi), **«💾 Salva assegnazioni»** (visualizzatore, era marrone), **«💾 Salva» / «💾 Salva modifiche»** del
+  modulo degli operatori light dell'editor e **«💾 Salva»** della finestra dell'admin sui light (erano blu RAL 5005); **«Salva e continua»** del nome al primo accesso
+  con le stesse regole scritte su `#cn-ok` (era verde; da disabilitato, durante il salvataggio, grigiolino). Testi, posizioni e funzioni invariati.
+  **Non toccati** (non sono salvataggi del riquadro, da decidere con Christian se servisse): «✔ Autorizzo le ore e chiudo …» (chiusura del mese, `#chiu-ok`), l'autorizzazione
+  del servizio (spunta), «🔄 Trasferisci selezionati» (light a un altro editor), «Applica a tutti i mesi», «📌 Tieni questo risultato»; i backup («📥 Backup JSON», «📂 Ripristina…»)
+  e gli export non sono salvataggi. **Provato**: `collaudo/fo-rev44b.cjs` **18/0** (confronto con la rev 43 in `/fo43/`: colori di ogni pulsante, e ognuno salva ancora:
+  servizio, nome, modifica del light dell'editor e dell'admin, massimale, assegnazioni; 390px; 0 errori). Batteria rieseguita sulla seconda parte a zero falliti, la stessa
+  di sopra più `fo-rev44` 15 · `fo-rev44b` 18 · `fo-audit-b-telefono` 22.
   Prima: **rev 43 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («rev 43 di Fogli ore su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 42).
   📏 **rev 43 (15/12/2026, Christian: «abbassa l'interlinea anche nella vista admin»)**: solo aspetto. Nella scheda dell'operatore dell'admin (e del visualizzatore),
   linguetta «Per mese», le righe del foglio sono più basse: celle `.admin-mode .tbl td` con imbottitura 1px 4px (era 5px 4px), caselle `.ti` 3px (era 5px, alte 27px

@@ -165,3 +165,7 @@ vedere», riga dei totali della persona con i mesi. Confronto con la rev 39 serv
 del commit `7e3713e`): colori calcolati, posizione, ora scritta e salvata col 💾, «✓ Salvato!» e ritorno al rosso, mese bloccato (nascosto come prima), 390px, 0 errori.
 Secondo argomento facoltativo: cartella delle immagini. Batteria rieseguita sulla rev 44 a zero falliti (vedi CLAUDE.md); `fo-rev37` J04 aggiornato al rosso (attesa, non aggirata).
 ⚠️ Le copie congelate `/fo17/`…`/fo43/` si ricostruiscono dalla storia completa del repository (`git fetch --unshallow` se il clone è parziale).
+
+`fo-rev44b.cjs` **18/0** (rev 44, seconda parte, «Tutti i Salva»): «💾 Salva servizio», «Salva e continua» (nome al primo accesso, anche grigiolino da disabilitato), «💾 Salva» e
+«💾 Salva modifiche» del modulo light dell'editor, «💾 Salva» della finestra light dell'admin, «💾 Salva massimale», «💾 Salva correzione», «💾 Salva assegnazioni»: rossi con la scritta
+gialla e ognuno salva ancora (scrittura nella finta Firestore); 390px; 0 errori. Confronto con la rev 43 in `/fo43/`. Batteria rieseguita a zero falliti, con anche `fo-audit-b-telefono` 22/0.

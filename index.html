@@ -253,9 +253,9 @@ button:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
   border:2px solid #9CA3AF;border-radius:8px;font-family:inherit}
 #chiedi-nome input:focus{border-color:#1D5F8A;outline:none}
 #cn-err{display:none;font-size:13.5px;font-weight:800;color:#B91C1C;margin-top:8px;line-height:1.35}
-#cn-ok{margin-top:12px;width:100%;background:#1D9A63;color:#fff;border:none;border-radius:8px;
-  padding:11px 14px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
-#cn-ok:disabled{background:#9CA3AF;cursor:default}
+#cn-ok{margin-top:12px;width:100%;background:#e10600;color:#ffe600;border:2px solid #7f0000;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.3);
+  padding:11px 14px;min-height:40px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit}   /* rev 44: aspetto dei pulsanti che salvano (era verde #1D9A63) */
+#cn-ok:disabled{background:#e5e7eb;color:#9ca3af;border-color:#cbd5e1;box-shadow:none;cursor:default}
 #cn-dopo{display:none;margin-top:8px;width:100%;background:#E5E7EB;color:#374151;border:none;
   border-radius:8px;padding:9px 14px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
 /* ====== rev 19 (19/11/2026, Christian: «Nu*»): CHIUSURA OBBLIGATORIA DEL MESE ======
@@ -473,7 +473,10 @@ tbody.lp-sep td{height:12px;padding:0;border:none;background:transparent}
 .lp-nome-in{position:sticky;left:12px;display:inline-block;max-width:calc(100vw - 60px);white-space:normal;overflow-wrap:anywhere}
 /* rev 44 (16/12/2026, Christian: «il pulsante salva sia in rosso vivo e scritta gialla in alto a dx, ben visibile e si schiarisca
    o diventi grigiolino se non utilizzabile», uguale in tutte le app): pulsante PRINCIPALE del salvataggio (💾 Salva del foglio
-   e del foglio unico, 💾 Salva le ore degli operatori light). Grigiolino quando è disabilitato (durante il salvataggio). */
+   e del foglio unico, 💾 Salva le ore degli operatori light). Grigiolino quando è disabilitato (durante il salvataggio).
+   Stessa rev 44 («adegua anche i vari box o pagine delle app» → «Tutti i Salva»): anche i pulsanti che salvano nei riquadri e nelle finestre
+   (💾 Salva servizio, 💾 Salva correzione, 💾 Salva massimale, 💾 Salva assegnazioni, 💾 Salva / 💾 Salva modifiche degli operatori light,
+   💾 Salva della finestra dell'admin sui light; «Salva e continua» del nome al primo accesso ha le stesse regole in #cn-ok). */
 button.btn-salva-main{background:#e10600;color:#ffe600;border:2px solid #7f0000;font-weight:900;font-size:15px;min-height:40px;padding:8px 18px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;line-height:1.15}
 button.btn-salva-main:disabled{background:#e5e7eb;color:#9ca3af;border-color:#cbd5e1;box-shadow:none;cursor:default}
 </style>
@@ -1412,7 +1415,7 @@ window.openEditServizioAnag=async function(uid,si){
   b+=`<div style="margin-bottom:10px"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Dettagli</label><input id="ea-det" type="text" value="${esc(cur.dettagli)}" style="width:100%;font-size:14px;padding:8px;background:#FFFDE7;border:1px solid var(--brd);border-radius:6px;text-transform:uppercase"></div>`;
   b+=`<div style="margin-bottom:16px"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Alunno</label><input id="ea-alu" type="text" value="${esc(cur.alunno)}" style="width:100%;font-size:14px;padding:8px;background:#FFFDE7;border:1px solid var(--brd);border-radius:6px;text-transform:uppercase"></div>`;
   b+=`<div style="font-size:11px;color:var(--txt2);margin-bottom:14px">La correzione viene applicata a tutti i mesi in cui questo servizio compare. Le ore non vengono toccate.</div>`;
-  b+=`<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-o" style="padding:8px 16px" onclick="closeEditAnag()">Annulla</button><button class="btn-p" style="padding:8px 18px;width:auto" onclick="confirmEditServizioAnag('${uid}',${si})">💾 Salva correzione</button></div>`;
+  b+=`<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-o" style="padding:8px 16px" onclick="closeEditAnag()">Annulla</button><button class="btn-salva-main" onclick="confirmEditServizioAnag('${uid}',${si})">💾 Salva correzione</button></div>`;
   document.getElementById("editanag-body").innerHTML=b;
   document.getElementById("editanag-modal").style.display="flex";
 };
@@ -1522,7 +1525,7 @@ async function renderMieiServizi(){
     h+=`<div style="flex:1;min-width:100px"><label style="font-size:10px;color:var(--txt2);font-weight:600;display:block;margin-bottom:2px">Comune</label><input id="ms-com-${i}" value="${esc(comune)}" placeholder="Es: Milano" style="font-size:11px;padding:6px 8px;background:#FFFDE7;text-transform:uppercase;width:100%"></div>`;
     h+=`<div style="flex:1;min-width:120px"><label style="font-size:10px;color:var(--txt2);font-weight:600;display:block;margin-bottom:2px">Alunno/Specifica</label><input id="ms-alu-${i}" value="${esc(alunno)}" placeholder="" style="font-size:11px;padding:6px 8px;background:#FFFDE7;text-transform:uppercase;width:100%"></div>`;
     h+=`</div>`;
-    h+=`<div style="margin-top:8px;display:flex;gap:6px"><button style="font-size:11px;padding:6px 14px;font-weight:700;background:#1D9E75;color:#fff;border:none;border-radius:var(--rad);cursor:pointer" onclick="saveServiceAnagrafica(${i})">💾 Salva servizio</button>${hasData?`<button style="font-size:11px;padding:6px 14px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:var(--rad);cursor:pointer" onclick="delServizio(${i})">🗑 Elimina servizio</button>`:""}</div>`;
+    h+=`<div style="margin-top:8px;display:flex;gap:6px"><button class="btn-salva-main" onclick="saveServiceAnagrafica(${i})">💾 Salva servizio</button>${hasData?`<button style="font-size:11px;padding:6px 14px;font-weight:700;background:#FFF0F0;color:#C0392B;border:1px solid #E0A0A0;border-radius:var(--rad);cursor:pointer" onclick="delServizio(${i})">🗑 Elimina servizio</button>`:""}</div>`;
     h+=`</div>`;
   }
   // Pulsante AGGIUNGI UN SERVIZIO (crimson) - solo se ci sono ancora slot liberi e non sto già aggiungendo
@@ -1913,7 +1916,7 @@ async function renderLightEditor(){
     h+=`<div style="flex:1;min-width:110px"><label style="font-size:11px;color:var(--txt2);font-weight:700;display:block;margin-bottom:2px">Materia (solo insegnanti)</label><input id="lo-materia" value="${ed?esc(ed.materia||""):""}" placeholder="Es: MUSICA" ${ed&&ed.ruolo==="Insegnante/Istruttore"?"":"disabled"} style="width:100%;font-size:13px;padding:7px 8px;background:${ed&&ed.ruolo==="Insegnante/Istruttore"?"#FFFDE7":"#EEE"};text-transform:uppercase;font-family:${IF}"></div>`;
     h+=`<div style="flex:1;min-width:120px"><label style="font-size:11px;color:var(--txt2);font-weight:700;display:block;margin-bottom:2px">Comune *</label><input id="lo-comune" value="${ed?esc(ed.comune||""):""}" placeholder="Es: MILANO" style="width:100%;font-size:13px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase;font-family:${IF}"></div>`;
     h+=`<div style="flex:1;min-width:140px"><label style="font-size:11px;color:var(--txt2);font-weight:700;display:block;margin-bottom:2px">Sede (via/piazza) *</label><input id="lo-sede" value="${ed?esc(ed.sede||""):""}" placeholder="Es: VIA ROMA 12" style="width:100%;font-size:13px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase;font-family:${IF}"></div>`;
-    h+=`<button style="padding:8px 18px;font-size:14px;font-weight:700;background:#154889;color:#fff;border:none;border-radius:var(--rad);cursor:pointer;font-family:${IF}" onclick="${ed?"saveEditLightOp()":"addLightOp()"}">💾 ${ed?"Salva modifiche":"Salva"}</button>`;
+    h+=`<button class="btn-salva-main" style="font-family:${IF}" onclick="${ed?"saveEditLightOp()":"addLightOp()"}">💾 ${ed?"Salva modifiche":"Salva"}</button>`;
     h+=`</div></div>`;
   }
   h+=`<div id="led-query">${lqBox()}</div>`;/* rev 32 */
@@ -4372,7 +4375,7 @@ window.manageViewer=async function(viewerUid,viewerName){
     h+=`</div>`;
   }
   h+=`</div></div>`;
-  h+=`<button style="margin-top:16px;padding:9px 22px;font-size:14px;font-weight:700;background:#B87333;color:#fff;border:none;border-radius:var(--rad);cursor:pointer" onclick="saveViewerAssignments('${viewerUid}')">💾 Salva assegnazioni</button>`;
+  h+=`<button class="btn-salva-main" style="margin-top:16px" onclick="saveViewerAssignments('${viewerUid}')">💾 Salva assegnazioni</button>`;
   h+=`</div>`;
   $("app-main").innerHTML=h;
 };
@@ -4871,7 +4874,7 @@ window.adminEditLightOp=async function(opId){
     b+=`<label style="font-size:11px;font-weight:700;color:#555">Materia (solo insegnanti)<input id="al-materia" value="${esc(o.materia||"")}" style="width:100%;font-size:14px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase"></label>`;
     b+=`<label style="font-size:11px;font-weight:700;color:#555">Comune<input id="al-comune" value="${esc(o.comune||"")}" style="width:100%;font-size:14px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase"></label>`;
     b+=`<label style="font-size:11px;font-weight:700;color:#555">Sede (via/piazza)<input id="al-sede" value="${esc(o.sede||"")}" style="width:100%;font-size:14px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase"></label>`;
-    b+=`<div style="display:flex;gap:8px;margin-top:8px"><button onclick="adminSaveLightOp('${opId}')" style="flex:1;padding:9px;font-weight:800;background:#154889;color:#fff;border:none;border-radius:6px;cursor:pointer">💾 Salva</button><button onclick="document.getElementById('al-modal').style.display='none'" style="flex:1;padding:9px;font-weight:700;background:#eee;border:none;border-radius:6px;cursor:pointer">Annulla</button></div>`;
+    b+=`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-salva-main" onclick="adminSaveLightOp('${opId}')" style="flex:1">💾 Salva</button><button onclick="document.getElementById('al-modal').style.display='none'" style="flex:1;padding:9px;font-weight:700;background:#eee;border:none;border-radius:6px;cursor:pointer">Annulla</button></div>`;
     b+=`</div>`;
     document.getElementById("al-body").innerHTML=b;
     document.getElementById("al-modal").style.display="flex";
@@ -4997,7 +5000,7 @@ window.openSvcCapForm=async function(uid,si,wName){
   b+=`<div style="margin-bottom:12px"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Ore massime (tetto) *</label><input id="svccap-hours" type="text" value="${cap?fmtDec(cap.maxHours):""}" placeholder="Es: 200" style="width:100%;font-size:15px;padding:9px;background:#FFFDE7;border:2px solid #f0c000;border-radius:6px"></div>`;
   b+=`<div style="margin-bottom:12px"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Periodo *</label><select id="svccap-ptype" onchange="svcCapYearOpts()" style="width:100%;font-size:14px;padding:9px;background:#FFFDE7;border:1px solid var(--brd);border-radius:6px"><option value="scolastico"${!cap||cap.periodType==="scolastico"?" selected":""}>Anno scolastico</option><option value="civile"${cap&&cap.periodType==="civile"?" selected":""}>Anno civile</option></select></div>`;
   b+=`<div style="margin-bottom:16px"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Anno di riferimento *</label><select id="svccap-year" style="width:100%;font-size:14px;padding:9px;background:#FFFDE7;border:1px solid var(--brd);border-radius:6px"></select></div>`;
-  b+=`<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-o" style="padding:8px 16px" onclick="closeSvcCapForm()">Annulla</button><button class="btn-p" style="padding:8px 18px;width:auto" onclick="confirmSvcCap('${uid}',${si})">💾 Salva massimale</button></div>`;
+  b+=`<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-o" style="padding:8px 16px" onclick="closeSvcCapForm()">Annulla</button><button class="btn-salva-main" onclick="confirmSvcCap('${uid}',${si})">💾 Salva massimale</button></div>`;
   document.getElementById("svccap-body").innerHTML=b;
   document.getElementById("svccap-title").textContent=cap?"Modifica massimale":"Imposta massimale";
   document.getElementById("svccap-modal").style.display="flex";
