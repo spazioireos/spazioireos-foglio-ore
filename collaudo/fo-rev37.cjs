@@ -44,7 +44,8 @@ function pdf(file) {
     const q = await p.evaluate(() => document.getElementById('led-query').innerText + ' | ' + document.getElementById('led-qbtn').textContent);
     c('J03', 'Riquadro dei filtri: titolo, pulsante di chiusura e Report excel', '🔎 Filtri sulle ore… · ✕ Chiudi i filtri · 📥 Report excel', q.slice(0, 80) + ' … ' + q.slice(-20), /🔎 Filtri sulle ore degli operatori light/.test(q) && /✕ Chiudi i filtri/.test(q) && /📥 Report excel/.test(q) && !/query/i.test(q));
     const sb = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === '💾 Salva le ore'); if (!b) return null; const r = b.getBoundingClientRect(), cs = getComputedStyle(b); return cs.backgroundColor + ' ' + Math.round(r.height); });
-    c('J04', 'Pulsante «💾 Salva le ore» verde nella testata, stato «✓ Tutto salvato»', 'rgb(21, 128, 61) · ✓ Tutto salvato', sb + ' · ' + await stato(p), sb && /rgb\(21, 128, 61\)/.test(sb) && /✓ Tutto salvato/.test(await stato(p)));
+    /* dalla rev 44 il pulsante principale del salvataggio è rosso vivo (#e10600) con la scritta gialla: attesa aggiornata, non aggirata */
+    c('J04', 'Pulsante «💾 Salva le ore» nella testata (rosso dalla rev 44), stato «✓ Tutto salvato»', 'rgb(225, 6, 0) · ✓ Tutto salvato', sb + ' · ' + await stato(p), sb && /rgb\(225, 6, 0\)/.test(sb) && /✓ Tutto salvato/.test(await stato(p)));
     // BIANCHI è la prima riga (ordine alfabetico): SET 2026 = colonna 0
     await cella(p, 1).click(); await p.keyboard.press('Control+A'); await p.keyboard.type('7'); await p.waitForTimeout(2300);
     const s1 = await stato(p);

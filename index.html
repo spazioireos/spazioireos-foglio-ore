@@ -471,6 +471,11 @@ tbody.lp-sep td{height:12px;padding:0;border:none;background:transparent}
 @media (max-width:900px){.admin-mode .tbl .ti{padding:10px 0}.admin-mode .tbl .sl{padding:9px 1px}}
 .tbl .ind-chiuso{min-height:28px}
 .lp-nome-in{position:sticky;left:12px;display:inline-block;max-width:calc(100vw - 60px);white-space:normal;overflow-wrap:anywhere}
+/* rev 44 (16/12/2026, Christian: «il pulsante salva sia in rosso vivo e scritta gialla in alto a dx, ben visibile e si schiarisca
+   o diventi grigiolino se non utilizzabile», uguale in tutte le app): pulsante PRINCIPALE del salvataggio (💾 Salva del foglio
+   e del foglio unico, 💾 Salva le ore degli operatori light). Grigiolino quando è disabilitato (durante il salvataggio). */
+button.btn-salva-main{background:#e10600;color:#ffe600;border:2px solid #7f0000;font-weight:900;font-size:15px;min-height:40px;padding:8px 18px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;line-height:1.15}
+button.btn-salva-main:disabled{background:#e5e7eb;color:#9ca3af;border-color:#cbd5e1;box-shadow:none;cursor:default}
 </style>
 </head>
 <body>
@@ -536,7 +541,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 43 · 15dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 44 · 16dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -556,7 +561,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 43 \u00b7 15dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 44 \u00b7 16dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -1861,7 +1866,7 @@ async function renderLightEditor(){
   const uid=CU.uid;const sy=ls.schoolYear;
   const ops=await loadLightOps(uid);ls._ops=ops;/* rev 32: per la query */
   const IF="'Inter','Segoe UI',sans-serif";
-  let h=`<div class="topbar"><div><h1>🗂️ Operatori light</h1><div class="sub">${esc(CUD.name)} — Editor</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="btn-s" style="background:#15803D;color:#fff;border:none;font-weight:800" onclick="lightSalva()" title="Salva le ore scritte e rimanda quelle non arrivate nel database">💾 Salva le ore</button><button class="btn-o btn-s" style="background:#EAF1F9;color:#0E3460;border:1px solid #B5C9E3" onclick="ws.view='home';renderWorker()">🏠 Home</button><button class="btn-o btn-s" onclick="esci()">Esci</button></div></div>`;
+  let h=`<div class="topbar"><div><h1>🗂️ Operatori light</h1><div class="sub">${esc(CUD.name)} — Editor</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="btn-o btn-s" style="background:#EAF1F9;color:#0E3460;border:1px solid #B5C9E3" onclick="ws.view='home';renderWorker()">🏠 Home</button><button class="btn-o btn-s" onclick="esci()">Esci</button><button class="btn-salva-main" onclick="lightSalva()" title="Salva le ore scritte e rimanda quelle non arrivate nel database">💾 Salva le ore</button></div></div>`;
   h+=`<div style="padding:14px 14px 0;font-family:${IF}">`+instrBox("Qui gestisci gli <b>operatori light</b>: persone che fanno poche ore e non hanno un loro accesso. Premi <b>➕ Aggiungi operatore light</b> per inserirne uno (nome, ruolo, se è pagato o volontario, e il <b>luogo del servizio</b>: comune e sede). Poi scrivi le <b>ore mese per mese</b> nella tabella, a quarti d'ora (0,25 · 0,50 · 0,75 o numeri interi). Puoi inserire la stessa persona più volte se insegna materie diverse.","led")+`</div>`;
   h+=`<div style="padding:6px 14px 0"><span class="ls-stato-in" role="status" style="display:inline-block;color:#fff;font-size:13px;font-weight:800;padding:4px 10px;border-radius:12px;background:#15803D;font-family:${IF}">✓ Tutto salvato</span></div>`;   /* rev 37 */
   // Controls: solo Anno scolastico + traccia saltate
@@ -2441,7 +2446,7 @@ async function renderWorker(){
   for(let yy=2025;yy<=2035;yy++)h+=`<option value="${yy}"${yy===y?" selected":""}>${yy}</option>`;
   h+=`</select>`;
   h+=`<span style="font-size:13px;font-weight:700;color:#DC143C">👉 Controlla che sia il mese giusto!</span>`;
-  h+=`<button id="btn-save" style="padding:8px 16px;font-size:13px;font-weight:700;background:#1D9E75;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-left:auto;${monthLocked?'display:none':''}" onclick="manualSave()">💾 Salva</button>`;
+  h+=`<button id="btn-save" class="btn-salva-main" style="margin-left:auto;${monthLocked?'display:none':''}" onclick="manualSave()">💾 Salva</button>`;
   h+=`</div>`;
   if(_pend&&y===_pend.y&&m===_pend.m)h+=chiuFascia(_pend);   /* rev 19 */
   h+=`<div class="svc-tabs">`;
@@ -2995,7 +3000,7 @@ async function renderFoglioUnico(){
   for(let yy=2025;yy<=2035;yy++)h+=`<option value="${yy}"${yy===y?" selected":""}>${yy}</option>`;
   h+=`</select>`;
   h+=`<span style="font-size:13px;font-weight:700;color:#DC143C">👉 Controlla che sia il mese giusto!</span>`;
-  h+=`<button id="btn-save-u" style="padding:8px 16px;font-size:13px;font-weight:700;background:#1D9E75;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-left:auto;${monthLocked?'display:none':''}" onclick="manualSaveU()">💾 Salva</button>`;
+  h+=`<button id="btn-save-u" class="btn-salva-main" style="margin-left:auto;${monthLocked?'display:none':''}" onclick="manualSaveU()">💾 Salva</button>`;
   h+=`</div>`;
   h+=`<div style="padding:6px 14px;background:#EAF3FB;border-left:8px solid #0047FF;border-bottom:2px solid #0047FF;font-size:12px;font-weight:700;color:#1a1a1a">📋 FOGLIO UNICO — scrivi qui le ore di tutti i tuoi servizi; vengono comunque salvate divise per servizio</div>`;
   if(_pend&&y===_pend.y&&m===_pend.m)h+=chiuFascia(_pend);   /* rev 19 */
@@ -3229,9 +3234,9 @@ window.manualSaveU=async function(){
     for(let i=0;i<20;i++){const ts=cache[tsId(uid,y,m,i)];if(!ts||!ts.mansione)continue;
       {const _ok=await saveTS(uid,y,m,i,ts.days||{},ts.mansione||"",ts.sede||"",ts.dettagli||"",ts.comune||"",ts.alunno||"",CUD.name);
        if(_ok===false)throw new Error("scrittura non riuscita");}}
-    if(btn){btn.textContent="✓ Salvato!";btn.style.background="#145A3E";setTimeout(()=>{btn.textContent="💾 Salva";btn.style.background="#1D9E75";btn.disabled=false},1500)}
+    if(btn){btn.textContent="✓ Salvato!";btn.style.background="#145A3E";btn.style.color="#fff";setTimeout(()=>{btn.textContent="💾 Salva";btn.style.background="";btn.style.color="";btn.disabled=false},1500)}
   }catch(ex){
-    if(btn){btn.textContent="Errore!";btn.style.background="#E24B4A";setTimeout(()=>{btn.textContent="💾 Salva";btn.style.background="#1D9E75";btn.disabled=false},2000)}
+    if(btn){btn.textContent="Errore!";btn.style.background="#E24B4A";btn.style.color="#fff";setTimeout(()=>{btn.textContent="💾 Salva";btn.style.background="";btn.style.color="";btn.disabled=false},2000)}
   }
 };
 // Alla perdita di focus di un campo orario: converte 900->09:00 ecc., salva, poi verifica le sovrapposizioni del giorno.
@@ -3467,9 +3472,9 @@ window.manualSave=async function(){
   clearTimeout(svTimer);clearTimeout(snTimer);
   try{const _ok=await saveTS(uid,y,m,si,ts.days||{},ts.mansione||"",ts.sede||"",ts.dettagli||"",ts.comune||"",ts.alunno||"",CUD.name);
     if(_ok===false)throw new Error("scrittura non riuscita");
-    btn.textContent="✓ Salvato!";btn.style.background="#145A3E";
-    setTimeout(()=>{btn.textContent="💾 Salva";btn.style.background="#1D9E75";btn.disabled=false},1500);
-  }catch(ex){btn.textContent="Errore!";btn.style.background="#E24B4A";setTimeout(()=>{btn.textContent="💾 Salva";btn.style.background="#1D9E75";btn.disabled=false},2000)}
+    btn.textContent="✓ Salvato!";btn.style.background="#145A3E";btn.style.color="#fff";
+    setTimeout(()=>{btn.textContent="💾 Salva";btn.style.background="";btn.style.color="";btn.disabled=false},1500);
+  }catch(ex){btn.textContent="Errore!";btn.style.background="#E24B4A";btn.style.color="#fff";setTimeout(()=>{btn.textContent="💾 Salva";btn.style.background="";btn.style.color="";btn.disabled=false},2000)}
 };
 
 let snTimer=null;

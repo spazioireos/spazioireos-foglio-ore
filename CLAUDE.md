@@ -4,7 +4,7 @@ Qui i **collaboratori esterni compilano le proprie ore**. ⚠️ **È un'app mul
 altre persone: massima prudenza.** Non è nel menù della pagina integrata come sezione di lavoro,
 c'è solo una scorciatoia per aprirla.
 
-- **Unico file**: `index.html` (**469 KB**, 480.667 byte, misurato il 19/11/2026, rev 19), JavaScript con **template string** (NON JSX/Babel).
+- **Unico file**: `index.html` (**560 KB**, 572.945 byte, misurato il 16/12/2026, rev 44), JavaScript con **template string** (NON JSX/Babel).
 - **Dati**: Firebase progetto `spazio-ireos-foglio-ore`, **condiviso con l'app Dipendenti**
   (collection diverse, ma stesso login e stesse regole di sicurezza). Registrazione **aperta**,
   con **ruoli**: admin / worker / editor / viewer / disabled. Admin: `spazioireos@gmail.com`.
@@ -30,7 +30,21 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 43 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («rev 43 di Fogli ore su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 42).
+  **Attuale: rev 44 · 16dic26 — sul ramo di lavoro, in attesa del via libera di Christian per `main`** (prima su `main` la rev 43).
+  🔴 **rev 44 (16/12/2026, Christian: «d'ora in poi in tutte le app il pulsante salva sia in rosso vivo e scritta gialla in alto a dx, ben visibile e si schiarisca
+  o diventi grigiolino se non utilizzabile», poi «parti» sull'anteprima)**: solo aspetto del pulsante **principale** del salvataggio, uguale in tutte le app. Classe nuova
+  **`btn-salva-main`** (in fondo al `<style>`): fondo `#e10600`, scritta `#ffe600`, bordo 2px `#7f0000`, peso 900, 15px, alto almeno 40px, imbottitura 8px 18px, angoli 8px,
+  ombra `0 2px 6px rgba(0,0,0,.3)`; **disabilitato** (`:disabled`) grigiolino `#e5e7eb`, scritta `#9ca3af`, bordo `#cbd5e1`, niente ombra. Vale per `#btn-save` (foglio del
+  servizio, era verde `#1D9E75`), `#btn-save-u` (foglio unico, idem) e «💾 Salva le ore» degli operatori light dell'editor (era verde `#15803D`; ora **ultimo a destra**
+  della testata, dopo «🏠 Home» ed «Esci»). Testi invariati; il pulsante resta nascosto nel mese bloccato; `margin-left:auto` come prima. Il pulsante è sempre utilizzabile
+  (l'app salva anche da sola), quindi è grigio solo mentre salva («Salvataggio...»); «✓ Salvato!» (verde scuro) ed «Errore!» restano come conferme di un attimo, poi torna rosso
+  (`btn.style.background=""` invece del verde). **Non toccati** i pulsanti dentro i moduli («💾 Salva servizio», «Salva massimale», …). **Provato**: `collaudo/fo-rev44.cjs`
+  **15/0** (confronto con la rev 43 in `/fo43/`; colori calcolati, posizione, ora scritta e salvata col 💾 nel foglio e nel light, foglio unico, mese bloccato, 390px senza
+  scorrimento laterale, 0 errori). Batteria a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev18` 41 · `rev19` 41 · `rev22` 10 ·
+  `rev23` 6 · `rev24` 16 · `rev25` 27 · `rev26` 21 · `rev27` 17 · `rev28` 11 · `rev29` 23 · `rev30` 23 · `rev31` 15 · `rev32` 21 · `rev33` 26 · `rev34` 17 · `rev35` 25 · `rev36` 27 ·
+  `rev37` 25 · `rev38` 13 · `rev39` 9 · `rev40` 24 · `rev41` 10 · `rev42` 11 · `rev43` 9 · `vfa-unit` 13 · `vfa-e2e` 13 · `fo-audit-a-admin` 26. ⚠️ Attesa aggiornata, non aggirata:
+  `fo-rev37` J04 (il pulsante «💾 Salva le ore» era atteso verde). ⚠️ Non verificato con Firebase vero né su un telefono vero.
+  Prima: **rev 43 · 15dic26 — approvata da Christian e portata su `main` il 15/12/2026 («rev 43 di Fogli ore su main»), da verificare da lui con Firebase vero** (prima su `main` la rev 42).
   📏 **rev 43 (15/12/2026, Christian: «abbassa l'interlinea anche nella vista admin»)**: solo aspetto. Nella scheda dell'operatore dell'admin (e del visualizzatore),
   linguetta «Per mese», le righe del foglio sono più basse: celle `.admin-mode .tbl td` con imbottitura 1px 4px (era 5px 4px), caselle `.ti` 3px (era 5px, alte 27px
   invece di 31), tendine `.sl` e `.mot` 3px, cella della motivazione (sola lettura) imbottitura 1px 7px e interlinea 1,1 (era 4px 7px e 1,25). Al telefono le caselle

@@ -157,3 +157,11 @@ vedere», riga dei totali della persona con i mesi. Confronto con la rev 39 serv
 ## Rev 42 (15/12/2026)
 
 `fo-rev42.cjs` **11/0**: foglio ore del lavoratore con righe più basse (pulsante «🔒 apri indirette» al posto della casella; nel foglio unico il pulsante «➕ AGGIUNGI RIGA…» più largo) e cornice `#00BFFF` del «Σ Totale per mese» dei light. Confronto con la rev 41 servita in `/fo41/`.
+
+## Rev 44 (16/12/2026)
+
+`fo-rev44.cjs` **15/0**: pulsante principale del salvataggio rosso vivo `#e10600` con la scritta gialla `#ffe600` (classe `btn-salva-main`), grigiolino quando disabilitato:
+`#btn-save` (foglio), `#btn-save-u` (foglio unico), «💾 Salva le ore» (light, ora ultimo a destra della testata). Confronto con la rev 43 servita in `/fo43/` (`localizza.py`
+del commit `7e3713e`): colori calcolati, posizione, ora scritta e salvata col 💾, «✓ Salvato!» e ritorno al rosso, mese bloccato (nascosto come prima), 390px, 0 errori.
+Secondo argomento facoltativo: cartella delle immagini. Batteria rieseguita sulla rev 44 a zero falliti (vedi CLAUDE.md); `fo-rev37` J04 aggiornato al rosso (attesa, non aggirata).
+⚠️ Le copie congelate `/fo17/`…`/fo43/` si ricostruiscono dalla storia completa del repository (`git fetch --unshallow` se il clone è parziale).
