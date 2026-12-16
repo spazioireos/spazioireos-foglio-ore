@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 44 · 16dic26 — sul ramo di lavoro, in attesa del via libera di Christian per `main`** (prima su `main` la rev 43).
+  **Attuale: rev 44 · 16dic26 — approvata da Christian e portata su `main` il 16/12/2026 («Tutto su main»)** (prima su `main` la rev 43).
   🔴 **rev 44 (16/12/2026, Christian: «d'ora in poi in tutte le app il pulsante salva sia in rosso vivo e scritta gialla in alto a dx, ben visibile e si schiarisca
   o diventi grigiolino se non utilizzabile», poi «parti» sull'anteprima)**: solo aspetto del pulsante **principale** del salvataggio, uguale in tutte le app. Classe nuova
   **`btn-salva-main`** (in fondo al `<style>`): fondo `#e10600`, scritta `#ffe600`, bordo 2px `#7f0000`, peso 900, 15px, alto almeno 40px, imbottitura 8px 18px, angoli 8px,
