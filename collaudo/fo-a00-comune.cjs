@@ -51,7 +51,7 @@ function ts(uid, y, m, si, days, anag) {
 
 async function apri(browser, seed, opz) {
   opz = opz || {};
-  const ctx = await browser.newContext({ viewport: opz.viewport || { width: 1280, height: 900 }, acceptDownloads: true });
+  const ctx = await browser.newContext({ viewport: opz.viewport || { width: 1280, height: 900 }, acceptDownloads: true, deviceScaleFactor: opz.dsf || 1 });   // dsf facoltativo (rev 45: anteprime nitide)
   const esterni = [];
   await ctx.route('**/*', r => { const x = r.request().url(); if (x.startsWith(BASE) || x.startsWith('data:') || x.startsWith('blob:') || x === 'about:blank') return r.continue(); esterni.push(x); return r.abort(); });
   if (seed) await ctx.addInitScript(s => { window.__FAKEFB_SEED__ = s; }, seed);

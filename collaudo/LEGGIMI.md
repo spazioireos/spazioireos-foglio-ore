@@ -169,3 +169,14 @@ Secondo argomento facoltativo: cartella delle immagini. Batteria rieseguita sull
 `fo-rev44b.cjs` **18/0** (rev 44, seconda parte, «Tutti i Salva»): «💾 Salva servizio», «Salva e continua» (nome al primo accesso, anche grigiolino da disabilitato), «💾 Salva» e
 «💾 Salva modifiche» del modulo light dell'editor, «💾 Salva» della finestra light dell'admin, «💾 Salva massimale», «💾 Salva correzione», «💾 Salva assegnazioni»: rossi con la scritta
 gialla e ognuno salva ancora (scrittura nella finta Firestore); 390px; 0 errori. Confronto con la rev 43 in `/fo43/`. Batteria rieseguita a zero falliti, con anche `fo-audit-b-telefono` 22/0.
+
+## Rev 45 (17/12/2026)
+
+`fo-rev45.cjs` **38/0** (Christian: «fai subito i Salva spostati in alto a destra del loro riquadro … e «Annulla» lascialo in fondo con pulsante morello e scritta gialla»).
+Confronto con la rev 44 servita in `/fo44/` (`git show d76b7e1:index.html`, poi `localizza.py` in `comune/.banco/fo44/index.html`). Per ogni pulsante che salva
+(«💾 Salva servizio», «Salva e continua», «💾 Salva» / «💾 Salva modifiche» del modulo light, «💾 Salva» della finestra light dell'admin, «💾 Salva massimale»,
+«💾 Salva correzione», «💾 Salva assegnazioni»): distanza dall'alto e da destra del suo riquadro, sopra tutte le caselle, non coperto (`elementFromPoint`) e senza coprire
+caselle, rosso, grigiolino da disabilitato, e salva ancora (scrittura nella finta Firestore). Per i tre «Annulla» delle finestre dell'admin: sotto tutte le caselle,
+morello `#5b2a6b` con la scritta `#ffe600`, grigiolino da disabilitato, chiude senza scrivere. `#btn-save`, `#btn-save-u` e «💾 Salva le ore» ancora a destra in alto;
+390px senza scorrimento laterale; 0 errori. Secondo argomento facoltativo: cartella delle immagini (`fo-a00` accetta ora `dsf`, la densità dei pixel, di serie 1).
+Batteria sulla rev 45 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev18` 41 · `rev19` 41 · `rev25` 27 · `rev32` 21 · `rev33` 26 · `rev34` 17 · `rev35` 25 · `rev36` 27 · `rev37` 25 · `rev40` 24 · `rev41` 10 · `rev44` 15 · `rev44b` 18 · `vfa-unit` 13 · `vfa-e2e` 13 · `fo-audit-a-admin` 26 · `fo-audit-b-telefono` 22 · `fo-audit-tour` 104. Nessuna attesa da aggiornare.

@@ -30,7 +30,25 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 44 · 16dic26 — approvata da Christian e portata su `main` il 16/12/2026 («Tutto su main»)** (prima su `main` la rev 43).
+  **Attuale: rev 45 · 17dic26 — sul ramo di lavoro, non su `main`** (su `main` la rev 44).
+  🔴 **rev 45 (17/12/2026, Christian: «fai subito i Salva spostati in alto a destra del loro riquadro (usa il rosso acceso come colore pulsante) e «Annulla»
+  lascialo in fondo con pulsante morello e scritta gialla. Se non utilizzabili siano grigiolini»; prima: «in tutte le app il pulsante SALVA stesse in alto a destra
+  della pagina o del box o della tabella interessata, purché in posizione non nascosta e non nascondente»)**: solo posizione e aspetto, testi, funzioni, `id` e dati invariati.
+  Classe nuova **`.salva-testa`** (riga del titolo in flex, il Salva a destra con `margin-left:auto`; al telefono va a capo restando a destra; nessun `position`).
+  **Spostati nella riga del titolo, a destra**: «💾 Salva servizio» (I miei servizi: era in fondo al riquadro accanto a «🗑 Elimina servizio», che resta in fondo),
+  «💾 Salva» / «💾 Salva modifiche» del modulo light dell'editor (era in fondo alla fila delle caselle), «💾 Salva assegnazioni» (visualizzatore: era in fondo alla
+  pagina; ora nella riga di «1️⃣ Operatori ordinari che … può vedere:», uno solo), «Salva e continua» del nome al primo accesso (`#cn-ok`, era a tutta larghezza
+  sotto le caselle; ora accanto a «Come ti chiami?», `#cn-testa`; «Lo faccio dopo» resta in fondo). Nelle tre finestre dell'admin il titolo sta in una riga col
+  posto del Salva (`#editanag-salva`, `#svccap-salva`, `#al-salva`, riempiti all'apertura): «💾 Salva correzione», «💾 Salva massimale» (il titolo «Imposta /
+  Modifica massimale» cambia come prima), «💾 Salva» della finestra light dell'admin. **Già in alto a destra, non toccati**: `#btn-save`, `#btn-save-u` (barra
+  sotto la testata, a destra), «💾 Salva le ore» (testata degli operatori light). **«Annulla»** delle tre finestre (correzione, massimale, light dell'admin):
+  in fondo a destra, classe nuova **`btn-annulla-main`** (fondo morello `#5b2a6b`, scritta `#ffe600`, bordo 2px `#3b1846`, 800, 15px, alto almeno 38px, angoli
+  8px; disabilitato grigiolino `#e5e7eb`/`#9ca3af`/`#cbd5e1`); prima bianco (`btn-o`) o grigio `#eee` a metà larghezza accanto al Salva. Non ci sono altri
+  «Annulla» fatti a pulsante; i `confirm()` del browser non si toccano. **Provato**: `collaudo/fo-rev45.cjs` **38/0** (confronto con la rev 44 in `/fo44/`:
+  per ogni Salva distanza dall'alto e da destra del riquadro, sopra tutte le caselle, non coperto e senza coprire caselle, rosso, grigiolino da disabilitato,
+  salva ancora; per ogni Annulla in fondo, morello, chiude senza scrivere; 390px senza scorrimento laterale; 0 errori). `fo-a00` accetta `dsf` (anteprime nitide).
+  Batteria sulla rev 45 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev18` 41 · `rev19` 41 · `rev25` 27 · `rev32` 21 · `rev33` 26 · `rev34` 17 · `rev35` 25 · `rev36` 27 · `rev37` 25 · `rev40` 24 · `rev41` 10 · `rev44` 15 · `rev44b` 18 · `vfa-unit` 13 · `vfa-e2e` 13 · `fo-audit-a-admin` 26 · `fo-audit-b-telefono` 22 · `fo-audit-tour` 104. Nessuna attesa da aggiornare. ⚠️ Non verificato con Firebase vero né su un telefono vero.
+  Prima: **rev 44 · 16dic26 — approvata da Christian e portata su `main` il 16/12/2026 («Tutto su main»)** (prima su `main` la rev 43).
   🔴 **rev 44 (16/12/2026, Christian: «d'ora in poi in tutte le app il pulsante salva sia in rosso vivo e scritta gialla in alto a dx, ben visibile e si schiarisca
   o diventi grigiolino se non utilizzabile», poi «parti» sull'anteprima)**: solo aspetto del pulsante **principale** del salvataggio, uguale in tutte le app. Classe nuova
   **`btn-salva-main`** (in fondo al `<style>`): fondo `#e10600`, scritta `#ffe600`, bordo 2px `#7f0000`, peso 900, 15px, alto almeno 40px, imbottitura 8px 18px, angoli 8px,
