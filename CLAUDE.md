@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 45 · 17dic26 — sul ramo di lavoro, non su `main`** (su `main` la rev 44).
+  **Attuale: rev 45 · 17dic26 — approvata da Christian e portata su `main` il 17/12/2026 («metti su main cio' che hai fatto»)** (su `main` la rev 44).
   🔴 **rev 45 (17/12/2026, Christian: «fai subito i Salva spostati in alto a destra del loro riquadro (usa il rosso acceso come colore pulsante) e «Annulla»
   lascialo in fondo con pulsante morello e scritta gialla. Se non utilizzabili siano grigiolini»; prima: «in tutte le app il pulsante SALVA stesse in alto a destra
   della pagina o del box o della tabella interessata, purché in posizione non nascosta e non nascondente»)**: solo posizione e aspetto, testi, funzioni, `id` e dati invariati.
