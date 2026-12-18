@@ -180,3 +180,13 @@ caselle, rosso, grigiolino da disabilitato, e salva ancora (scrittura nella fint
 morello `#5b2a6b` con la scritta `#ffe600`, grigiolino da disabilitato, chiude senza scrivere. `#btn-save`, `#btn-save-u` e «💾 Salva le ore» ancora a destra in alto;
 390px senza scorrimento laterale; 0 errori. Secondo argomento facoltativo: cartella delle immagini (`fo-a00` accetta ora `dsf`, la densità dei pixel, di serie 1).
 Batteria sulla rev 45 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev18` 41 · `rev19` 41 · `rev25` 27 · `rev32` 21 · `rev33` 26 · `rev34` 17 · `rev35` 25 · `rev36` 27 · `rev37` 25 · `rev40` 24 · `rev41` 10 · `rev44` 15 · `rev44b` 18 · `vfa-unit` 13 · `vfa-e2e` 13 · `fo-audit-a-admin` 26 · `fo-audit-b-telefono` 22 · `fo-audit-tour` 104. Nessuna attesa da aggiornare.
+
+## Rev 46 (18/12/2026)
+
+`fo-rev46.cjs` **10/0** (Christian: «alla domanda finale che si fa al lavoratore chiedi, se vuole ferie e permessi, di rientrare e compilare» → «Va bene A, ma
+facciamo capire che diamo se maturati»). Confronto con la rev 45 servita in `/fo45/` (`git show 056e519:index.html`, poi `localizza.py` in
+`comune/.banco/fo45/index.html`). Data finta 01/12/2026. Dipendente (`residui/<uid>.dip`): la riga ambra `chiu-matur` c'è col testo esatto, dentro il riquadro
+della domanda e sotto le due risposte (invariate), 14px, pulsante «👀 Rivedi il foglio di novembre» alto 40px che riapre novembre modificabile; chiudendo con
+«Sì» `completamento:"si"` e `meseChiuso` su tutti e due i servizi come prima; 390px senza scorrimento laterale; esterno senza domanda né riga; 0 errori.
+Con una cartella come argomento salva le anteprime PNG (rev 45 prima, rev 46 a 1280 e 390px). Batteria sulla rev 46 a zero falliti: `fo-rev19` 41 · `rev27` 17 ·
+`rev34` 17 · `rev35` 25 · `rev45` 38.

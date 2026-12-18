@@ -281,6 +281,7 @@ button:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
 #chiu-box .chiu-dom p{margin:0 0 8px;font-size:15px;font-weight:700;color:#1f4e82;line-height:1.35}
 #chiu-box .chiu-opt{display:flex;gap:9px;align-items:center;border:1.5px solid #b9d5f1;background:#fff;border-radius:8px;
   padding:9px 10px;margin-bottom:6px;font-size:14.5px;min-height:44px;box-sizing:border-box;cursor:pointer}
+#chiu-box .chiu-matur{background:#FFF3DF;border:2px solid #C77E00;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px;color:#5A3E1B;line-height:1.35}
 #chiu-box .chiu-opt.sel{border-color:#1f4e82;background:#dbeafe;font-weight:700}
 #chiu-box .chiu-opt input{width:20px;height:20px;flex:none;margin:0;accent-color:#1f4e82}
 #chiu-box .chiu-chk{display:flex;gap:9px;align-items:flex-start;font-size:14px;font-weight:800;color:#5A3E1B;margin:9px 0;
@@ -552,7 +553,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 45 · 17dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 46 · 18dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -572,7 +573,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 45 \u00b7 17dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 46 \u00b7 18dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -1263,7 +1264,9 @@ function chiuHtml(P){
   if(P.dip===true){
     h+=`<div class="chiu-dom"><p>Se non avessi raggiunto con le ore dichiarate lavorate in questo mese il dovuto contrattuale, vuoi che ti siano assegnati ferie/permessi a completamento o lasci così?</p>`;
     h+=`<label class="chiu-opt"><input type="radio" name="chiu-comp" value="si" onchange="chiuAgg()"><span>Sì, assegnatemi ferie/permessi a completamento</span></label>`;
-    h+=`<label class="chiu-opt"><input type="radio" name="chiu-comp" value="no" onchange="chiuAgg()"><span>No, lascio così</span></label></div>`;
+    h+=`<label class="chiu-opt"><input type="radio" name="chiu-comp" value="no" onchange="chiuAgg()"><span>No, lascio così</span></label>`;
+    /* rev 46 (Christian, 18/12/2026): rientrare e compilare, e ferie/permessi solo se maturati */
+    h+=`<div class="chiu-matur">ℹ️ Ferie e permessi si assegnano <b>solo se li hai maturati</b>. Se vuoi ferie o permessi, rientra nel foglio di ${n.m} e scrivili tu prima di chiudere.<br><button type="button" class="chiu-rev" onclick="chiuRivedi()">👀 Rivedi il foglio di ${n.m}</button></div></div>`;
   }
   h+=`<label class="chiu-chk"><input type="checkbox" id="chiu-chk" onchange="chiuAgg()"><span>Confermo di aver inserito tutto (ferie e permessi compresi)</span></label>`;
   h+=`<button type="button" id="chiu-ok" disabled onclick="chiudiMese()">✔ Autorizzo le ore e chiudo ${n.m}</button>`;

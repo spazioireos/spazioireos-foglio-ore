@@ -30,7 +30,14 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 45 · 17dic26 — approvata da Christian e portata su `main` il 17/12/2026 («metti su main cio' che hai fatto»)** (su `main` la rev 44).
+  **Attuale: rev 46 · 18dic26 — sul ramo di lavoro, in attesa del Nu\* di Christian** (su `main` la rev 45).
+  ℹ️ **rev 46 (18/12/2026, Christian: «In fogli ore alla domanda finale che si fa al lavoratore chiedi, se vuole ferie e permessi, di rientrare e compilare»
+  → «Va bene A, ma facciamo capire che diamo se maturati»)**: nel riquadro della chiusura del mese, solo per i **dipendenti**, dentro il riquadro azzurro
+  della domanda e sotto le due risposte (invariate, `completamento` come prima: Dipendenti non cambia) una riga ambra (classe `chiu-matur`, #FFF3DF, bordo
+  2px #C77E00, 14px): «ℹ️ Ferie e permessi si assegnano **solo se li hai maturati**. Se vuoi ferie o permessi, rientra nel foglio di ‹mese› e scrivili tu
+  prima di chiudere.» col pulsante «👀 Rivedi il foglio di ‹mese›» (`chiuRivedi`, lo stesso di sopra). ⚠️ Dicitura nuova, scritta da Claude. **Provato**:
+  `collaudo/fo-rev46.cjs` **10/0** (confronto con la rev 45 in `/fo45/`); `fo-rev19` 41 · `rev27` 17 · `rev34` 17 · `rev35` 25 · `rev45` 38 a zero falliti.
+  Prima: **rev 45 · 17dic26 — approvata da Christian e portata su `main` il 17/12/2026 («metti su main cio' che hai fatto»)** (su `main` la rev 44).
   ✅ **Decisione di Christian del 17/12/2026 («va bene, tieni tutte e tre le scelte»)**: in «Come ti chiami?» il pulsante «Salva e continua» resta in alto a destra, prima delle caselle anche nell'ordine del tasto Tab. Non riproporre lo spostamento.
   🔴 **rev 45 (17/12/2026, Christian: «fai subito i Salva spostati in alto a destra del loro riquadro (usa il rosso acceso come colore pulsante) e «Annulla»
   lascialo in fondo con pulsante morello e scritta gialla. Se non utilizzabili siano grigiolini»; prima: «in tutte le app il pulsante SALVA stesse in alto a destra
