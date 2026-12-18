@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 46 · 18dic26 — sul ramo di lavoro, in attesa del Nu\* di Christian** (su `main` la rev 45).
+  **Attuale: rev 46 · 18dic26 — approvata da Christian e portata su `main` il 18/12/2026 («Nu\* per portare la rev 46 di Fogli ore su main»)** (prima su `main` la rev 45).
   ℹ️ **rev 46 (18/12/2026, Christian: «In fogli ore alla domanda finale che si fa al lavoratore chiedi, se vuole ferie e permessi, di rientrare e compilare»
   → «Va bene A, ma facciamo capire che diamo se maturati»)**: nel riquadro della chiusura del mese, solo per i **dipendenti**, dentro il riquadro azzurro
   della domanda e sotto le due risposte (invariate, `completamento` come prima: Dipendenti non cambia) una riga ambra (classe `chiu-matur`, #FFF3DF, bordo
