@@ -30,7 +30,14 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 46 · 18dic26 — approvata da Christian e portata su `main` il 18/12/2026 («Nu\* per portare la rev 46 di Fogli ore su main»)** (prima su `main` la rev 45).
+  **In anteprima sul ramo: rev 47 · 18dic26 — NON su `main`, NON ancora provata con la batteria**: colori dei pulsanti come USOINT ver187 e Dipendenti ver243
+  (Christian, 18/12/2026: «in tutti i progetti ove ci sono report excel da caricare o scaricare il pulsante sia verde ral 6037, se vi sono word il pulsante sia blu ral 5005.
+  Eventuali altri pulsanti già non segnalati, siano color tortora ral 1020 …», «Elimina divenga rosso #960018», «le regole di cambio colore pulsante si applicano a tutte le app
+  eccetto comandi precedenti»). Uno `<script>` prima di `</body>` mette `data-col` sui soli `<button>` (le caselle delle ore light usano `data-col` per altro e non si toccano):
+  Excel verde `#008B29` (anche «📥 Report excel» delle schermate light), cancellare rosso `#960018`, gli altri tortora `#d8cdb0` con scritta morello `#5b2a6b`; restano come
+  prima Salva, Annulla, i pulsanti blu RAL 5005 delle schermate light (rev 33), il riquadro della chiusura del mese (rev 19), le bande, le linguette e la scelta del periodo, le
+  schede della home e dei servizi, i comandi dentro la tabella del mese, i link dell'accesso. Anteprima mostrata a Christian; in attesa del suo Nu\*.
+  Su `main`: **rev 46 · 18dic26 — approvata da Christian e portata su `main` il 18/12/2026 («Nu\* per portare la rev 46 di Fogli ore su main»)** (prima su `main` la rev 45).
   ℹ️ **rev 46 (18/12/2026, Christian: «In fogli ore alla domanda finale che si fa al lavoratore chiedi, se vuole ferie e permessi, di rientrare e compilare»
   → «Va bene A, ma facciamo capire che diamo se maturati»)**: nel riquadro della chiusura del mese, solo per i **dipendenti**, dentro il riquadro azzurro
   della domanda e sotto le due risposte (invariate, `completamento` come prima: Dipendenti non cambia) una riga ambra (classe `chiu-matur`, #FFF3DF, bordo

@@ -553,7 +553,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 46 · 18dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 47 · 18dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -573,7 +573,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 46 \u00b7 18dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 47 \u00b7 18dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -5340,6 +5340,42 @@ window.exportExcel=async function(){
     alert("Backup Excel scaricato con successo!");
   }catch(e){console.error(e);fine();alert("Errore export: "+e.message)}
 };
+</script>
+<script>
+/* rev 47 (Christian, 18/12/2026, come USOINT ver187 e Dipendenti ver243): colori dei pulsanti uguali in tutte le app. Excel = verde RAL 6037,
+   Word = blu RAL 5005, cancellare = rosso #960018, tutti gli altri = tortora chiaro con scritta morello in grassetto. Restano come sono i pulsanti
+   con indicazioni già date: Salva rosso, Annulla morello, le schermate degli operatori light in blu RAL 5005 (rev 33), il riquadro della chiusura
+   del mese (rev 19), le bande, le linguette, le schede della home e dei servizi, i comandi dentro la tabella del mese.
+   Il colore si mette con l'attributo data-col sui soli <button> (le caselle delle ore light usano data-col per altro: qui non si toccano). */
+(function(){
+var st=document.createElement('style');st.textContent=
+'button[data-col=xls]:not(:disabled){background:#008B29!important;color:#fff!important;box-shadow:inset 0 0 0 2px #00611d!important;border-color:#00611d!important;font-weight:700!important}'+
+'button[data-col=doc]:not(:disabled){background:#154889!important;color:#fff!important;box-shadow:inset 0 0 0 2px #0e3460!important;border-color:#0e3460!important;font-weight:700!important}'+
+'button[data-col=del]:not(:disabled){background:#960018!important;color:#fff!important;box-shadow:inset 0 0 0 2px #5e000f!important;border-color:#5e000f!important;font-weight:700!important}'+
+'button[data-col=alt]:not(:disabled){background:#d8cdb0!important;color:#5b2a6b!important;box-shadow:inset 0 0 0 2px #a08f65!important;border-color:#a08f65!important;font-weight:700!important}'+
+'button[data-col=xls]:disabled,button[data-col=doc]:disabled,button[data-col=del]:disabled,button[data-col=alt]:disabled{background:#e5e7eb!important;color:#9ca3af!important;border-color:#cbd5e1!important;box-shadow:none!important}';
+document.head.appendChild(st);
+function colTipo(b){
+ var t=(b.innerText||b.textContent||'').replace(/\s+/g,' ').trim(),ti=b.title||'',bg=getComputedStyle(b).backgroundColor.replace(/\s/g,'');
+ if(b.hasAttribute('data-col-tieni'))return 'keep';
+ if(bg==='rgb(225,6,0)'||bg==='rgb(91,42,107)')return 'keep';                          /* Salva rosso, Annulla morello */
+ if(/btn-salva-main|btn-annulla-main/.test(b.className))return 'keep';
+ if(!t)return 'keep';
+ if(b.closest('.tbl,.tbl-wrap,#chiusura-velo,#banda-salv,#banda-ass,#banda-lett,.svc-tab,.tab-a,.homecard,.link-btn,.revtag'))return 'keep';
+ if(/btn-solo on|svc-tab|tab-a|homecard|link-btn/.test(b.className))return 'keep';
+ if(/Excel|xlsx/i.test(t))return 'xls';                                                   /* anche nelle schermate light: vale l'ultima regola */
+ if(bg==='rgb(21,72,137)'||bg==='rgb(14,52,96)')return 'keep';                             /* schermate degli operatori light, blu RAL 5005 (rev 33) */
+ if(/Word|docx/i.test(t))return 'doc';
+ if(/Elimina|🗑|Svuota|^Togli|Cancella|Rimuovi/.test(t)||(/^✕$/.test(t)&&/Elimina|Togli|Rimuovi/.test(ti)))return 'del';
+ if(/^[0-9]+° (SERVIZIO|servizio)|^[12]️⃣ Un foglio/.test(t))return 'keep';               /* schede dei servizi e scelta del foglio */
+ if(/^(Mese|Anno civile|Anno scolastico)$/.test(t))return 'keep';                          /* scelta del periodo, come le linguette */
+ return 'alt';
+}
+var att=false;
+function colGiro(){att=false;var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++){var b=bs[i],t=b.textContent+'|'+b.title+'|'+b.className;if(b.getAttribute('data-colt')===t&&b.hasAttribute('data-col'))continue;b.setAttribute('data-colt',t);b.setAttribute('data-col',colTipo(b));}}
+function avvia(){colGiro();new MutationObserver(function(){if(!att){att=true;requestAnimationFrame(colGiro)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});}
+if(document.body)avvia();else document.addEventListener('DOMContentLoaded',avvia);
+})();
 </script>
 </body>
 </html>
