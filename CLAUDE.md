@@ -36,7 +36,15 @@ c'è solo una scorciatoia per aprirla.
   della domanda e sotto le due risposte (invariate, `completamento` come prima: Dipendenti non cambia) una riga ambra (classe `chiu-matur`, #FFF3DF, bordo
   2px #C77E00, 14px): «ℹ️ Ferie e permessi si assegnano **solo se li hai maturati**. Se vuoi ferie o permessi, rientra nel foglio di ‹mese› e scrivili tu
   prima di chiudere.» col pulsante «👀 Rivedi il foglio di ‹mese›» (`chiuRivedi`, lo stesso di sopra). ⚠️ Dicitura nuova, scritta da Claude. **Provato**:
-  `collaudo/fo-rev46.cjs` **10/0** (confronto con la rev 45 in `/fo45/`); `fo-rev19` 41 · `rev27` 17 · `rev34` 17 · `rev35` 25 · `rev45` 38 a zero falliti.
+  `collaudo/fo-rev46.cjs` (confronto con la rev 45 in `/fo45/`); `fo-rev19` 41 · `rev27` 17 · `rev34` 17 · `rev35` 25 · `rev45` 38 · `fo-a01` 27 · `a04` 50 · `rev25` 27 · `rev26` 21 · `rev29` 23 · `rev38` 13 · `vfa-e2e` 13 · `fo-a03` 38 · `a07` 8 · `fo-audit-a-admin` 26 a zero falliti.
+  ➕ **Stessa rev 46** (Christian: «aggiungi nella «🔎 Vista d'insieme» un riquadro «⚠️ Orari da sistemare» con una riga per persona e servizio, da toccare
+  per aprire il foglio. Solo lettura, nessun dato cambiato»): funzione nuova `buildOrariDaSistemare(docs,workers,perLabel)`, chiamata subito dopo
+  `buildAutorizzazioni`. Per ogni foglio del periodo (worker/editor) con `problemiMese` (le stesse regole della rev 25: entrata senza uscita e viceversa,
+  uscita non dopo l'entrata, ore indirette senza motivo) una riga «NOME · Mese anno · N° servizio — SEDE» e sotto, in rosso, i giorni (al più 6, poi
+  «… e altri N»); toccando la riga si apre il foglio di quel mese (`as.view='worker'`, linguetta «Per mese»). Titolo «⚠️ Orari da sistemare — ‹periodo›
+  (N)», riquadro bianco col bordo rosso #DC2626 e la testata #FDECEC (classi `ods-box`, `ods-tbl`). Senza fogli da sistemare il riquadro non compare.
+  Solo lettura, nessun calcolo toccato. ⚠️ Dicitura nuova, scritta da Claude: la riga di spiegazione. **Provato**: `fo-rev46` **19/0** (N10-N18: confronto
+  con la rev 45, mese e anno civile, chi è in regola non compare, la riga apre il foglio, 0 scritture, 390px senza scorrimento laterale).
   Prima: **rev 45 · 17dic26 — approvata da Christian e portata su `main` il 17/12/2026 («metti su main cio' che hai fatto»)** (su `main` la rev 44).
   ✅ **Decisione di Christian del 17/12/2026 («va bene, tieni tutte e tre le scelte»)**: in «Come ti chiami?» il pulsante «Salva e continua» resta in alto a destra, prima delle caselle anche nell'ordine del tasto Tab. Non riproporre lo spostamento.
   🔴 **rev 45 (17/12/2026, Christian: «fai subito i Salva spostati in alto a destra del loro riquadro (usa il rosso acceso come colore pulsante) e «Annulla»

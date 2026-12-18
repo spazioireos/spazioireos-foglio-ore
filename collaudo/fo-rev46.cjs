@@ -1,7 +1,8 @@
 // fo-rev46 — rev 46 (Christian, 18/12/2026: «In fogli ore alla domanda finale che si fa al lavoratore chiedi, se vuole ferie e permessi,
 // di rientrare e compilare» → «Va bene A, ma facciamo capire che diamo se maturati»). Nel riquadro della chiusura del mese, per i DIPENDENTI,
 // sotto la domanda e le due risposte (invariate) una riga ambra: ferie e permessi solo se maturati, rientra nel foglio e scrivili tu,
-// col pulsante «👀 Rivedi il foglio di ‹mese›». Confronto con la rev 45 in /fo45/. SOLO DATI INVENTATI.
+// col pulsante «👀 Rivedi il foglio di ‹mese›». E (stessa rev, Christian: «aggiungi nella «🔎 Vista d'insieme» un riquadro «⚠️ Orari da sistemare» con una
+// riga per persona e servizio, da toccare per aprire il foglio. Solo lettura») il riquadro dell'admin. Confronto con la rev 45 in /fo45/. SOLO DATI INVENTATI.
 // Uso: NODE_PATH=/opt/node-tools/node_modules PORTA=8340 node collaudo/fo-rev46.cjs [cartella-png]
 const H = require('./fo-a00-comune.cjs'); const { c } = H; const path = require('path'); const fs = require('fs');
 const PNG = process.argv[2] || ''; if (PNG) fs.mkdirSync(PNG, { recursive: true });
@@ -63,6 +64,45 @@ const info = p => p.evaluate(() => {
   // ---------- rev 46: esterno ----------
   { const t = await apri(b, H.URL, WE, 'e46'); const i = await info(t.page);
     c('N08', 'esterno: niente domanda e niente riga nuova (come prima)', 'assente', 'riga=' + i.c + ' domanda=' + !!i.domT, !i.c && !i.domT); err = err.concat(await H.fine(t)); }
+  // ---------- Vista d'insieme dell'admin: «⚠️ Orari da sistemare» ----------
+  const ADM = H.u('ADMIN0001', H.ADMIN, 'admin', 'AMMINISTRAZIONE', 'PROVA');
+  const WX = H.u('WRK00003', 'storto.prova@esempio.it', 'worker', 'VERDI', 'LUCA');
+  const semeA = tag => H.seme('r46a-' + tag, [ADM, WE, WX], Object.assign({},
+    H.ts(WE.auth.uid, 2026, 11, 0, D(), { workerName: 'ROSSI MARIO' }),
+    H.ts(WX.auth.uid, 2026, 11, 0, { 3: { t1f: '09:00', t1t: '13:00' }, 6: { t1f: '09:00' }, 7: { t1f: '14:00', t1t: '09:00' }, 8: { t1f: '08:00', t1t: '10:00', iF: '10:00', iT: '11:00' } }, { workerName: 'VERDI LUCA' }),
+    H.ts(WX.auth.uid, 2026, 11, 1, { 9: { t1t: '12:00' } }, { workerName: 'VERDI LUCA', sede: 'Casa di quartiere' }),
+    H.ts(WX.auth.uid, 2026, 10, 0, { 2: { t1f: '09:00', t1t: '12:00' } }, { workerName: 'VERDI LUCA' })));
+  const vista = async (url, Wd, per, tag) => { const t = await H.apri(b, semeA(tag), { viewport: { width: Wd, height: 900 }, url, oggi: '2026-12-15T09:00:00', dsf: PNG ? 2 : 1 });
+    await H.entra(t, ADM.auth.email); await t.page.evaluate(([per]) => { as.view = 'insieme'; as.viPer = per; as.year = 2026; as.month = 11; return renderAdmin(); }, [per]);
+    await t.page.waitForSelector('.aut-box', { timeout: 15000 }); await t.page.waitForTimeout(600); return t; };
+  const leggiODS = p => p.evaluate(() => { const bx = document.querySelector('.ods-box'); if (!bx) return null; const r = bx.getBoundingClientRect(), aut = document.querySelector('.aut-box').getBoundingClientRect();
+    return { tit: bx.querySelector('div').innerText.trim(), righe: [...bx.querySelectorAll('tr')].map(x => x.innerText.replace(/\s+/g, ' ').trim()), dopoAut: r.top >= aut.bottom - 1,
+      fsMin: Math.min.apply(null, [...bx.querySelectorAll('div,td')].filter(x => x.innerText.trim()).map(x => parseFloat(getComputedStyle(x).fontSize))), sw: [document.documentElement.scrollWidth, innerWidth] }; });
+  { const t = await vista(U45, 1280, 'mese', 'a45'); const o = await leggiODS(t.page);
+    c('N10', 'rev 45: nella Vista d\'insieme nessun riquadro «Orari da sistemare»', 'assente', 'riquadro=' + !!o, !o); err = err.concat(await H.fine(t)); }
+  { const t = await vista(H.URL, 1280, 'mese', 'a46'); const p = t.page; const o = await leggiODS(p);
+    if (PNG) await p.locator('.ods-box').screenshot({ path: path.join(PNG, 'fo-rev46-orari-1280.png') });
+    c('N11', 'rev 46: riquadro «⚠️ Orari da sistemare — Novembre 2026 (2)» sotto «Chi ha autorizzato»', 'titolo · 2 righe · dopo', o && (o.tit + ' | ' + o.righe.length + ' | dopo=' + o.dopoAut),
+      o && o.tit === '⚠️ Orari da sistemare — Novembre 2026 (2)' && o.righe.length === 2 && o.dopoAut);
+    const r0 = o ? o.righe[0] : '', r1 = o ? o.righe[1] : '';
+    c('N12', 'riga del 1° servizio: nome, mese, servizio e i tre giorni da sistemare (uscita mancante, rovesciata, motivo mancante)', 'VERDI LUCA · Novembre 2026 · 1° servizio …', r0,
+      r0.indexOf('VERDI LUCA · Novembre 2026 · 1° servizio — SCUOLA') === 0 && r0.indexOf("giorno 6: manca l'uscita della") > 0 && r0.indexOf('giorno 7: nella') > 0 && r0.indexOf('giorno 8: manca il motivo') > 0 && r0.indexOf('giorno 3') < 0);
+    c('N13', 'riga del 2° servizio: entrata mancante; nessuna riga per chi è in regola (ROSSI) né per ottobre (fuori periodo)', '2° servizio, giorno 9', r1,
+      r1.indexOf('2° servizio — CASA DI QUARTIERE') > 0 && r1.indexOf("giorno 9: manca l'entrata") > 0 && o.righe.join(' ').indexOf('ROSSI') < 0 && o.righe.join(' ').indexOf('Ottobre') < 0);
+    c('N14', 'scritte non sotto i 12,5px', '≥12,5', o && o.fsMin, o && o.fsMin >= 12.5);
+    const s0 = (await H.scritture(t)).length;
+    await p.locator('.ods-box tr').nth(1).click(); await p.waitForTimeout(1500);
+    const st = await p.evaluate(() => ({ view: as.view, uid: as.uid, y: as.year, m: as.month, sub: as.subTab, box: !!document.body.innerText.match(/Orari da sistemare \(finché restano/) }));
+    c('N15', 'toccando la riga si apre il foglio di VERDI LUCA di novembre, col riquadro rosso del servizio', 'worker WRK00003 2026/11', JSON.stringify(st),
+      st.view === 'worker' && st.uid === 'WRK00003' && st.y === 2026 && st.m === 11 && st.box);
+    c('N16', 'solo lettura: nessuna scrittura nel database', '0', String((await H.scritture(t)).length - s0), (await H.scritture(t)).length === s0);
+    err = err.concat(await H.fine(t)); }
+  { const t = await vista(H.URL, 1280, 'civile', 'a46c'); const o = await leggiODS(t.page);
+    c('N17', 'anno civile 2026: anche ottobre? no (ottobre è in regola); stesse 2 righe col titolo dell\'anno', 'Anno civile 2026 (2)', o && o.tit, o && o.tit === '⚠️ Orari da sistemare — Anno civile 2026 (2)');
+    err = err.concat(await H.fine(t)); }
+  { const t = await vista(H.URL, 390, 'mese', 'a46t'); const o = await leggiODS(t.page);
+    if (PNG) await t.page.locator('.ods-box').screenshot({ path: path.join(PNG, 'fo-rev46-orari-390.png') });
+    c('N18', '390px: la pagina non scorre di lato e il riquadro sta nello schermo', '390', o && o.sw.join('/'), o && o.sw[0] <= o.sw[1]); err = err.concat(await H.fine(t)); }
   c('N09', 'nessun errore di pagina', '0', String(err.length) + ' ' + err.join(' / ').slice(0, 150), err.length === 0);
   await b.close(); H.riepilogo('fo-rev46');
 })();

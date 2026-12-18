@@ -183,10 +183,13 @@ Batteria sulla rev 45 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a0
 
 ## Rev 46 (18/12/2026)
 
-`fo-rev46.cjs` **10/0** (Christian: «alla domanda finale che si fa al lavoratore chiedi, se vuole ferie e permessi, di rientrare e compilare» → «Va bene A, ma
+`fo-rev46.cjs` **19/0** (Christian: «alla domanda finale che si fa al lavoratore chiedi, se vuole ferie e permessi, di rientrare e compilare» → «Va bene A, ma
 facciamo capire che diamo se maturati»). Confronto con la rev 45 servita in `/fo45/` (`git show 056e519:index.html`, poi `localizza.py` in
 `comune/.banco/fo45/index.html`). Data finta 01/12/2026. Dipendente (`residui/<uid>.dip`): la riga ambra `chiu-matur` c'è col testo esatto, dentro il riquadro
 della domanda e sotto le due risposte (invariate), 14px, pulsante «👀 Rivedi il foglio di novembre» alto 40px che riapre novembre modificabile; chiudendo con
 «Sì» `completamento:"si"` e `meseChiuso` su tutti e due i servizi come prima; 390px senza scorrimento laterale; esterno senza domanda né riga; 0 errori.
 Con una cartella come argomento salva le anteprime PNG (rev 45 prima, rev 46 a 1280 e 390px). Batteria sulla rev 46 a zero falliti: `fo-rev19` 41 · `rev27` 17 ·
 `rev34` 17 · `rev35` 25 · `rev45` 38.
+Stessa rev 46, Vista d'insieme dell'admin (N10-N18): riquadro «⚠️ Orari da sistemare — ‹periodo› (N)» sotto «Chi ha autorizzato», una riga per persona,
+servizio e mese coi giorni da sistemare (uscita mancante, rovesciata, motivo delle indirette, entrata mancante); chi è in regola non compare; anno civile; la riga
+apre il foglio di quel mese; 0 scritture; 390px senza scorrimento laterale; anteprime `fo-rev46-orari-1280.png` e `-390.png`.

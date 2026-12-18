@@ -3714,6 +3714,25 @@ async function buildAutorizzazioni(docs,periods,workers,per,perLabel){
   h+=`</div>`;
   return h;
 }
+/* rev 46 (Christian, 18/12/2026): nella Vista d'insieme l'elenco degli orari da sistemare, una riga per persona, servizio e mese. Solo lettura. */
+function buildOrariDaSistemare(docs,workers,perLabel){
+  const nome={};for(const w of workers)nome[w.id]=w.name||"";
+  const righe=[];
+  for(const d of docs){if(!d||!d.workerUid||nome[d.workerUid]===undefined||!d.days)continue;
+    const pr=problemiMese(d.days,daysIn(d.month,d.year));if(!pr.length)continue;
+    righe.push({uid:d.workerUid,name:nome[d.workerUid],y:d.year,m:d.month,si:d.serviceIdx||0,luogo:d.sede||d.mansione||"",pr:pr})}
+  if(!righe.length)return"";
+  righe.sort(function(a,b){return a.name.localeCompare(b.name)||a.y-b.y||a.m-b.m||a.si-b.si});
+  let h=`<div class="ods-box" style="margin:10px 14px 4px;background:#fff;border:1.5px solid #DC2626;border-radius:12px;overflow:hidden">`;
+  h+=`<div style="background:#FDECEC;padding:10px 14px;font-weight:800;font-size:15px;color:#7F1D1D">⚠️ Orari da sistemare — ${esc(perLabel)} (${righe.length})</div>`;
+  h+=`<div style="padding:8px 14px;font-size:13px;color:#333;line-height:1.5">Ogni riga è un servizio di un mese con giorni da correggere: entrata senza uscita, uscita senza entrata, uscita non dopo l'entrata, ore indirette senza motivo. Finché restano, il lavoratore non può autorizzare quel servizio né chiudere il mese. Tocca una riga per aprire il foglio.</div>`;
+  h+=`<table class="ods-tbl" style="width:100%;border-collapse:collapse;font-size:14px">`;
+  for(const r of righe){const pr=r.pr.slice(0,6).join(" · ")+(r.pr.length>6?" · … e altri "+(r.pr.length-6):"");
+    h+=`<tr style="border-top:1px solid #F4C7C7;cursor:pointer" onclick="as.view='worker';as.uid='${r.uid}';as.name='${escJ(r.name)}';as.subTab='mese';as.year=${r.y};as.month=${r.m};renderAdmin()">`;
+    h+=`<td style="padding:7px 14px;line-height:1.4"><div><b>${esc(r.name)}</b> · ${esc(MONTHS[r.m-1]+" "+r.y)} · ${esc(SVC_LABELS[r.si]||(r.si+1)+"° servizio")}${r.luogo?" — "+esc(r.luogo.toUpperCase()):""}</div><div style="color:#7F1D1D">${esc(pr)}</div></td></tr>`}
+  h+=`</table></div>`;
+  return h;
+}
 async function renderAdminInsieme(){
   as.view="insieme";
   const per=as.viPer||"civile";
@@ -3816,6 +3835,7 @@ async function renderAdminInsieme(){
     }
   }
   try{h+=await buildAutorizzazioni(docs,periods,_wk,per,perLabel)}catch(e){console.error(e)}   /* rev 26: chi ha autorizzato */
+  try{h+=buildOrariDaSistemare(docs,_wk,perLabel)}catch(e){console.error(e)}   /* rev 46: orari da sistemare */
   h+=`<div style="padding:10px 14px 24px">`;
   for(const uid of opUids){
     const od=opData[uid];
