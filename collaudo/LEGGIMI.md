@@ -193,3 +193,14 @@ Con una cartella come argomento salva le anteprime PNG (rev 45 prima, rev 46 a 1
 Stessa rev 46, Vista d'insieme dell'admin (N10-N18): riquadro «⚠️ Orari da sistemare — ‹periodo› (N)» sotto «Chi ha autorizzato», una riga per persona,
 servizio e mese coi giorni da sistemare (uscita mancante, rovesciata, motivo delle indirette, entrata mancante); chi è in regola non compare; anno civile; la riga
 apre il foglio di quel mese; 0 scritture; 390px senza scorrimento laterale; anteprime `fo-rev46-orari-1280.png` e `-390.png`.
+
+`fo-rev47.cjs` **21/0** (Christian, 18/12/2026: colori dei pulsanti come USOINT ver187 e Dipendenti ver243: Excel verde RAL 6037, Word blu RAL 5005,
+cancellare rosso #960018, gli altri tortora con scritta morello; restano Salva, Annulla e i pulsanti già decisi). Confronto con la rev 46 servita in `/fo46/`
+(`git show db9f2e1:index.html`, poi `localizza.py` in `comune/.banco/fo46/index.html`). 12 schermate (accesso, lavoratore home/configura/foglio/unico, editor
+light e modulo light, admin operatori/scheda mese/Vista d'insieme/light/massimali) a 1280 e 390px: stessi pulsanti con le stesse scritte, larghezza della
+pagina identica, i pulsanti lasciati com'erano con gli stessi colori, Excel / cancellare / tortora coi colori giusti; Salva del foglio, blu RAL 5005 dei light,
+comandi della tabella del mese, finestra «Correggi anagrafica servizio» (Salva rosso, Annulla morello) e riquadro della chiusura del mese (data finta 01/12/2026)
+uguali alla rev 46; «🗑 Elimina servizio» chiede ancora conferma e annullando non scrive niente; «📥 Backup Excel» scarica ancora; contrasto; 0 errori.
+Batteria sulla rev 47 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev18` 41 · `rev19` 41 · `rev25` 27 ·
+`rev27` 17 · `rev29` 23 · `rev33` 26 · `rev34` 17 · `rev35` 25 · `rev36` 27 · `rev37` 25 · `rev38` 13 · `rev40` 24 · `rev42` 11 · `rev44` 15 · `rev44b` 18 ·
+`rev45` 38 · `rev46` 19 · `vfa-unit` 13 · `vfa-e2e` 13 · `fo-audit-a-admin` 26 · `fo-audit-b-telefono` 22.

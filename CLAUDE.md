@@ -30,14 +30,26 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **In anteprima sul ramo: rev 47 · 18dic26 — NON su `main`, NON ancora provata con la batteria**: colori dei pulsanti come USOINT ver187 e Dipendenti ver243
-  (Christian, 18/12/2026: «in tutti i progetti ove ci sono report excel da caricare o scaricare il pulsante sia verde ral 6037, se vi sono word il pulsante sia blu ral 5005.
-  Eventuali altri pulsanti già non segnalati, siano color tortora ral 1020 …», «Elimina divenga rosso #960018», «le regole di cambio colore pulsante si applicano a tutte le app
-  eccetto comandi precedenti»). Uno `<script>` prima di `</body>` mette `data-col` sui soli `<button>` (le caselle delle ore light usano `data-col` per altro e non si toccano):
-  Excel verde `#008B29` (anche «📥 Report excel» delle schermate light), cancellare rosso `#960018`, gli altri tortora `#d8cdb0` con scritta morello `#5b2a6b`; restano come
-  prima Salva, Annulla, i pulsanti blu RAL 5005 delle schermate light (rev 33), il riquadro della chiusura del mese (rev 19), le bande, le linguette e la scelta del periodo, le
-  schede della home e dei servizi, i comandi dentro la tabella del mese, i link dell'accesso. Anteprima mostrata a Christian; in attesa del suo Nu\*.
-  Su `main`: **rev 46 · 18dic26 — approvata da Christian e portata su `main` il 18/12/2026 («Nu\* per portare la rev 46 di Fogli ore su main»)** (prima su `main` la rev 45).
+  **Attuale: rev 47 · 18dic26 — approvata da Christian e portata su `main` il 18/12/2026 («Nu\*» sull'anteprima)** (prima su `main` la rev 46).
+  🎨 **rev 47 (18/12/2026, Christian: «in tutti i progetti ove ci sono report excel da caricare o scaricare il pulsante sia verde ral 6037, se vi sono word il pulsante sia
+  blu ral 5005. Eventuali altri pulsanti già non segnalati, siano color tortora ral 1020 …», «restano come sono i pulsanti per i quali già ti ho chiesto specifiche modifiche,
+  ad esempio SALVA», «Elimina divenga rosso #960018», «le regole di cambio colore pulsante si applicano a tutte le app eccetto comandi precedenti»)**: solo colori dei pulsanti,
+  testi e funzioni invariati; stesse regole di USOINT ver187 e Dipendenti ver243. Uno `<script>` semplice prima di `</body>` dà ai soli `<button>` l'attributo **`data-col`**
+  (`colTipo`, `colGiro`, MutationObserver con un giro per fotogramma; le caselle delle ore light usano `data-col` per altro e non si toccano: il foglio di stile guarda solo
+  `button[...]`): **`xls`** Excel verde RAL 6037 `#008B29`, scritta bianca («📥 Backup Excel», «⬇️ Scarica Excel», e «📥 Report excel» delle schermate light, che era blu);
+  **`doc`** Word blu RAL 5005 (in Fogli ore nessuno); **`del`** cancellare rosso `#960018`, scritta bianca («🗑 Elimina servizio», «🗑 Elimina definitivamente», «🗑 Togli», i 🗑);
+  **`alt`** tutti gli altri tortora chiaro `#d8cdb0`, scritta morello `#5b2a6b` grassetto (bordo = ombra interna di 2px, così i pulsanti non si allargano); non utilizzabili
+  grigiolini. Diventano tortora anche tre pulsanti che avevano un colore loro: «🔒 Chiudi ‹mese›» dell'admin (era rosso), «✅ Autorizzo e chiudo il mese» / «✅ Autorizzo questo
+  servizio» (erano verdi), «Disattiva operatore» (era rosa): approvati da Christian con l'anteprima. **`keep`** (come prima): Salva rosso e Annulla morello (rev 44/45), i pulsanti
+  blu RAL 5005 delle schermate light (rev 33), il riquadro della chiusura del mese (rev 19), le bande, le linguette e la scelta Mese / Anno civile / Anno scolastico, «Solo i giorni
+  compilati» acceso, le schede della home e dei servizi, i comandi dentro la tabella del mese, i link dell'accesso; `data-col-tieni` su un pulsante lo lascia com'è. Contrasto:
+  morello su tortora 6,68:1, bianco su #960018 9,09:1, ⚠️ bianco sul verde RAL 6037 4,44:1 (colore scelto da Christian). **Provato**: `collaudo/fo-rev47.cjs` **21/0** (confronto
+  con la rev 46 in `/fo46/` su 12 schermate a 1280 e 390px: stessi pulsanti con le stesse scritte, larghezza della pagina identica, i «keep» con gli stessi colori; «🗑 Elimina
+  servizio» chiede ancora conferma; «📥 Backup Excel» scarica ancora; finestra «Correggi anagrafica servizio» con Salva rosso e Annulla morello; 0 errori). Batteria sulla rev 47
+  a zero falliti, nessuna attesa da aggiornare: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev18` 41 · `rev19` 41 · `rev25` 27 ·
+  `rev27` 17 · `rev29` 23 · `rev33` 26 · `rev34` 17 · `rev35` 25 · `rev36` 27 · `rev37` 25 · `rev38` 13 · `rev40` 24 · `rev42` 11 · `rev44` 15 · `rev44b` 18 · `rev45` 38 ·
+  `rev46` 19 · `vfa-unit` 13 · `vfa-e2e` 13 · `fo-audit-a-admin` 26 · `fo-audit-b-telefono` 22. ⚠️ Non verificato con Firebase vero né su un telefono vero.
+  Prima: **rev 46 · 18dic26 — approvata da Christian e portata su `main` il 18/12/2026 («Nu\* per portare la rev 46 di Fogli ore su main»)** (prima su `main` la rev 45).
   ℹ️ **rev 46 (18/12/2026, Christian: «In fogli ore alla domanda finale che si fa al lavoratore chiedi, se vuole ferie e permessi, di rientrare e compilare»
   → «Va bene A, ma facciamo capire che diamo se maturati»)**: nel riquadro della chiusura del mese, solo per i **dipendenti**, dentro il riquadro azzurro
   della domanda e sotto le due risposte (invariate, `completamento` come prima: Dipendenti non cambia) una riga ambra (classe `chiu-matur`, #FFF3DF, bordo
