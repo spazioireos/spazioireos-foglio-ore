@@ -7,6 +7,7 @@
 // Uso: NODE_PATH=/opt/node-tools/node_modules PORTA=8340 node collaudo/fo-rev47.cjs
 const H = require('./fo-a00-comune.cjs'); const { c } = H;
 const U46 = H.URL.replace('/fo/', '/fo46/');
+const norm = t => t.replace(/[\u2190-\u21ff\u2300-\u23ff\u25a0-\u27bf\u2900-\u29ff\u2b00-\u2bff\ufe0f]|[\u{1F300}-\u{1FAFF}]/gu, '').replace(/^\+\s/, '').replace(/\s+/g, ' ').trim(); // rev 48: icone tolte prima del confronto
 const ADM = H.u('ADMIN0001', H.ADMIN, 'admin', 'AMMINISTRAZIONE', 'PROVA');
 const W1 = H.u('WRK00001', 'rossi.prova@esempio.it', 'worker', 'ROSSI', 'MARIO');
 const ED = H.u('EDT00001', 'editor.prova@esempio.it', 'editor', 'EDITORI', 'ELIO', { viewableWorkers: ['WRK00001'] });
@@ -56,7 +57,7 @@ const mappa = s => { const m = {}; s.b.forEach(x => { (m[x.t] = m[x.t] || []).pu
     if (W === 1280) c('P00', 'rev 46: nessun pulsante con data-col (i colori di prima)', '0', String(nomi.reduce((s, n) => s + A[n].b.filter(x => x.k).length, 0)), nomi.every(n => A[n].b.every(x => !x.k)));
     let testiUg = true, swUg = true, keepUg = true, colOk = true, dett = [];
     for (const n of nomi) {
-      const ta = A[n].b.map(x => x.t).join('|'), tb = B[n].b.map(x => x.t).join('|'); if (ta !== tb) { testiUg = false; dett.push(n + ': testi diversi'); }
+      const ta = A[n].b.map(x => norm(x.t)).join('|'), tb = B[n].b.map(x => norm(x.t)).join('|'); if (ta !== tb) { testiUg = false; dett.push(n + ': testi diversi'); }
       if (A[n].sw[0] !== B[n].sw[0]) { swUg = false; dett.push(n + ': larghezza ' + A[n].sw[0] + '→' + B[n].sw[0]); }
       B[n].b.forEach((x, i) => { const y = A[n].b[i];
         if (x.k === 'keep' || !x.k) { if (y && (y.bg !== x.bg || y.fg !== x.fg)) { keepUg = false; dett.push(n + ' keep «' + x.t.slice(0, 25) + '» ' + y.bg + '→' + x.bg); } }
@@ -97,7 +98,7 @@ const mappa = s => { const m = {}; s.b.forEach(x => { (m[x.t] = m[x.t] || []).pu
     await p.evaluate(() => { as.view = 'list'; return renderAdmin(); }); await p.waitForTimeout(500);
     const dl = p.waitForEvent('download', { timeout: 20000 }).catch(() => null);
     await p.locator('button', { hasText: '📥 Backup Excel' }).first().click(); const f = await dl;
-    c('P13', '«📥 Backup Excel» (verde) scarica ancora il file', 'Foglio Ore … .xlsx', f ? f.suggestedFilename() : '(nessun file)', !!f && /^Foglio Ore - .*rev47.*\.xlsx$/.test(f.suggestedFilename()));
+    c('P13', '«📥 Backup Excel» (verde) scarica ancora il file', 'Foglio Ore … .xlsx', f ? f.suggestedFilename() : '(nessun file)', !!f && /^Foglio Ore - .*rev4\d.*\.xlsx$/.test(f.suggestedFilename()));
     err = err.concat(await H.fine(t)); }
   { const s = H.seme('r47-chiu', [WD], Object.assign({}, H.ts('WRK00002', 2026, 11, 0, giorni, { workerName: 'BIANCHI ANNA' }), { 'residui/WRK00002': { dip: true } }));
     const ch = async url => { const t = await H.apri(b, s, { viewport: { width: 1280, height: 900 }, url, oggi: '2026-12-01T09:00:00' }); await H.entra(t, WD.auth.email);

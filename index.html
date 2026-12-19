@@ -553,7 +553,7 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 47 · 18dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 48 · 19dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
@@ -573,7 +573,7 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 47 \u00b7 18dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 48 \u00b7 19dic26"; /* la stessa targhetta mostrata in basso a destra */
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -5371,8 +5371,30 @@ function colTipo(b){
  if(/^(Mese|Anno civile|Anno scolastico)$/.test(t))return 'keep';                          /* scelta del periodo, come le linguette */
  return 'alt';
 }
+/* Icone colorate accanto ai nomi dei pulsanti tortora (Christian, 19/12/2026: «Per i pulsanti tortora usa delle iconcine carine di fianco al nome, se
+   possibile»). Solo sui pulsanti «alt», fuori dalle tabelle e dalle griglie dei mesi: il simbolo in bianco e nero davanti al nome diventa a colori
+   (⬇→⬇️, ↻→🔄, ✎→✏️, +→➕ …) e alcuni nomi senza simbolo ne ricevono uno (Chiudi, Esci, Conferma …). Cambia solo il testo che si vede. */
+var ICO_G=[[/^(\u2b07|\u21e9)\ufe0f?/,'\u2b07\ufe0f'],[/^\u2b06\ufe0f?/,'\u2b06\ufe0f'],[/^(\u2b05|\u2190)\ufe0f?/,'\u2b05\ufe0f'],[/^(\u21bb|\u21ba)/,'\ud83d\udd04'],
+ [/^\u270e/,'\u270f\ufe0f'],[/^\u2601\ufe0f?/,'\u2601\ufe0f'],[/^\u25c0\ufe0f?/,'\u25c0\ufe0f'],[/^\u21a9\ufe0f?/,'\u21a9\ufe0f'],[/^\u2922/,'\u2194\ufe0f'],
+ [/^\u29c9/,'\ud83d\udcd1'],[/^(\u2714|\u2713)\ufe0f?/,'\u2705'],[/^(\u21e2|\u2192)/,'\u27a1\ufe0f'],[/^\+(?=\s)/,'\u2795'],[/^\u2935\ufe0f?/,'\u2935\ufe0f'],
+ [/^\u25be/,'\ud83d\udd3d'],[/^\u25b4/,'\ud83d\udd3c']];
+var ICO_T=[[/^(Chiudi)$/,'\u21a9\ufe0f '],[/^(Esci|Logout)$/,'\ud83d\udeaa '],[/^(Conferma)$/,'\u2705 '],[/^(Accedi)$/,'\ud83d\udd11 '],[/^(Registrati)$/,'\ud83d\udcdd '],
+ [/^Inizia da zero/,'\ud83c\udd95 '],[/^Applica questo colore/,'\ud83c\udfa8 '],[/^Auto \(default\)$/,'\u2728 '],[/^(tutti)$/,'\u2611\ufe0f '],[/^(nessuno)$/,'\u2b1c '],
+ [/^Recupera da Google Drive$/,'\u2601\ufe0f '],[/^Entra come amministratore$/,'\ud83d\udd11 ']];
+function colIcona(b){
+ if(!b.closest||b.closest('table,.uso-mesi-scroll,.grid-wrap,.tbl-wrap'))return false;
+ var w=document.createTreeWalker(b,4,null,false),n=null,x;while((x=w.nextNode())){if(/\S/.test(x.nodeValue)){n=x;break;}}
+ if(!n)return false;
+ var tt=(b.textContent||'').replace(/^\s+|\s+$/g,''),v=n.nodeValue,lead=v.match(/^\s*/)[0],s=v.slice(lead.length),o=s,i;
+ if(tt.indexOf(s.replace(/\s+$/,''))!==0)return false;
+ if(/Domicilio = residenza/.test(tt))s=s.replace(/^(\u21e9|\u2b07)\ufe0f?/,'\ud83c\udfe0');
+ else{for(i=0;i<ICO_G.length;i++){if(ICO_G[i][0].test(s)){s=s.replace(ICO_G[i][0],ICO_G[i][1]);break;}}
+  if(s===o&&s.replace(/\s+$/,'')===tt){for(i=0;i<ICO_T.length;i++){if(ICO_T[i][0].test(tt)){s=ICO_T[i][1]+s;break;}}}}
+ s=s.replace(/\u25b6(?!\ufe0f)(\s*)$/,'\u25b6\ufe0f$1');
+ if(s===o)return false;n.nodeValue=lead+s;return true;
+}
 var att=false;
-function colGiro(){att=false;var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++){var b=bs[i],t=b.textContent+'|'+b.title+'|'+b.className;if(b.getAttribute('data-colt')===t&&b.hasAttribute('data-col'))continue;b.setAttribute('data-colt',t);b.setAttribute('data-col',colTipo(b));}}
+function colGiro(){att=false;var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++){var b=bs[i],t=b.textContent+'|'+b.title+'|'+b.className;if(b.getAttribute('data-colt')===t&&b.hasAttribute('data-col'))continue;var c=colTipo(b);if(c==='alt'&&colIcona(b))t=b.textContent+'|'+b.title+'|'+b.className;b.setAttribute('data-colt',t);b.setAttribute('data-col',c);}}
 function avvia(){colGiro();new MutationObserver(function(){if(!att){att=true;requestAnimationFrame(colGiro)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});}
 if(document.body)avvia();else document.addEventListener('DOMContentLoaded',avvia);
 })();

@@ -194,6 +194,9 @@ Stessa rev 46, Vista d'insieme dell'admin (N10-N18): riquadro «⚠️ Orari da 
 servizio e mese coi giorni da sistemare (uscita mancante, rovesciata, motivo delle indirette, entrata mancante); chi è in regola non compare; anno civile; la riga
 apre il foglio di quel mese; 0 scritture; 390px senza scorrimento laterale; anteprime `fo-rev46-orari-1280.png` e `-390.png`.
 
+`fo-rev48.cjs` **23/0** (Christian, 19/12/2026: icone colorate sui pulsanti tortora fuori dalle tabelle): confronto con la rev 47 in `/fo47/` (copia
+con `localizza.py` su `origin/main` della rev 47): stessi pulsanti salvo le icone, solo i tortora cambiano, stessi colori, larghezza identica, nessuna icona doppia, 1280 e 390px.
+
 `fo-rev47.cjs` **21/0** (Christian, 18/12/2026: colori dei pulsanti come USOINT ver187 e Dipendenti ver243: Excel verde RAL 6037, Word blu RAL 5005,
 cancellare rosso #960018, gli altri tortora con scritta morello; restano Salva, Annulla e i pulsanti già decisi). Confronto con la rev 46 servita in `/fo46/`
 (`git show db9f2e1:index.html`, poi `localizza.py` in `comune/.banco/fo46/index.html`). 12 schermate (accesso, lavoratore home/configura/foglio/unico, editor

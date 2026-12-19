@@ -30,7 +30,18 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 47 · 18dic26 — approvata da Christian e portata su `main` il 18/12/2026 («Nu\*» sull'anteprima)** (prima su `main` la rev 46).
+  **Attuale: rev 48 · 19dic26 — portata su `main` il 19/12/2026 («Nu\* online e main»)** (prima su `main` la rev 47).
+  🙂 **rev 48 (19/12/2026, Christian: «Per i pulsanti tortora usa delle iconcine carine di fianco al nome, se possibile.» → «Nu\* online e main»)**: solo i pulsanti tortora
+  (`data-col=alt`) fuori dalle tabelle (`table`, `.tbl-wrap`) prendono un'icona colorata accanto al nome, messa dallo script dei colori (funzione nuova `colIcona`, chiamata
+  da `colGiro`; tabelle `ICO_G`/`ICO_T`, stesso codice di Collaboratori rev 40, USOINT ver189, Dipendenti ver245): simbolo in bianco e nero davanti → emoji (← → ⬅️, ✎ → ✏️,
+  ✔ → ✅, «+ » → ➕…) e alcune scritte senza simbolo ricevono un'icona davanti (Esci 🚪, Accedi 🔑, Registrati 📝, Chiudi ↩️…). Solo il testo del pulsante, una volta;
+  colori, funzioni, larghezze invariati. ⚠️ Icone scelte da Claude. **Provato**: `collaudo/fo-rev48.cjs` **23/0** (confronto con la rev 47 in `/fo47/` su 12 schermate a 1280 e
+  390px: stessi pulsanti salvo le icone, cambiano solo i tortora fuori dalle tabelle, stessi colori, larghezza identica, nessuna icona doppia dopo due ridisegni, «🗑 Elimina
+  servizio» chiede ancora conferma, «📥 Backup Excel» scarica ancora, 0 errori). Batteria a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 · `a06` 10 ·
+  `a07` 8 · `fo-rev18` 41 · `rev19` 41 · `rev25` 27 · `rev27` 17 · `rev29` 23 · `rev33` 26 · `rev34` 17 · `rev35` 25 · `rev36` 27 · `rev37` 25 · `rev38` 13 · `rev40` 24 · `rev42` 11 ·
+  `rev44` 15 · `rev44b` 18 · `rev45` 38 · `rev46` 19 · `rev47` 21 · `vfa-unit` 13 · `vfa-e2e` 13 · `fo-audit-a-admin` 26 · `fo-audit-b-telefono` 22. ⚠️ Attesa aggiornata, non aggirata:
+  `fo-rev47` P01 (icone tolte prima del confronto) e P13 (revisione nel nome del file). ⚠️ Non verificato con Firebase vero né su un telefono vero.
+  Prima: **rev 47 · 18dic26 — approvata da Christian e portata su `main` il 18/12/2026 («Nu\*» sull'anteprima)** (prima su `main` la rev 46).
   🎨 **rev 47 (18/12/2026, Christian: «in tutti i progetti ove ci sono report excel da caricare o scaricare il pulsante sia verde ral 6037, se vi sono word il pulsante sia
   blu ral 5005. Eventuali altri pulsanti già non segnalati, siano color tortora ral 1020 …», «restano come sono i pulsanti per i quali già ti ho chiesto specifiche modifiche,
   ad esempio SALVA», «Elimina divenga rosso #960018», «le regole di cambio colore pulsante si applicano a tutte le app eccetto comandi precedenti»)**: solo colori dei pulsanti,
