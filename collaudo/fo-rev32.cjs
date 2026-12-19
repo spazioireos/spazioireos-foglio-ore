@@ -70,7 +70,7 @@ const gruppi = p => p.evaluate(() => [...document.querySelectorAll('#lq-ris tbod
   c('Q06', 'raggruppata per materia con le righe di dettaglio', 'ARTE, MUSICA (ROSSI + VERDI) e le righe ↳', g1.join(' · '), g1[0] === 'ARTE=' + it(somma(['L2'], 'hours', scol(2026))) && g1.some(x => x === 'MUSICA=' + it(somma(['L1', 'L4'], 'hours', scol(2026)))) && g1.some(x => /^↳ ROSSI MARIO · MUSICA · MILANO \/ VIA ALFA 1/.test(x)));
   /* tieni e nuova query: filtro ruolo + periodo Set-Dic */
   await p.click('button:has-text("📌 Tieni questo risultato")'); await p.waitForTimeout(200);
-  await p.click('button:has-text("↺ Azzera filtri")'); await p.waitForTimeout(200);
+  await p.click('button:has-text("Azzera filtri")'); await p.waitForTimeout(200);
   await p.evaluate(() => { document.querySelector('details[data-lq="retrib"]').open = true; }); await p.waitForTimeout(100);
   const vR = await p.evaluate(() => ls._lqVals.retrib.indexOf('VOLONTARIO'));
   await p.check('details[data-lq="retrib"] input[value="' + vR + '"]'); await p.waitForTimeout(200);
@@ -81,7 +81,7 @@ const gruppi = p => p.evaluate(() => [...document.querySelectorAll('#lq-ris tbod
   const pin = await p.evaluate(() => [...document.querySelectorAll('.lq-pin')].map(x => x.querySelector('span').textContent));
   c('Q08', 'la prima query resta tenuta sotto', '1 query tenuta, raggruppata per materia', pin.join(' | '), pin.length === 1 && /Filtri 1 tenuti/.test(pin[0]) && /materia/.test(pin[0]));
   /* anno civile 2027 con le ore saltate */
-  await p.click('button:has-text("↺ Azzera filtri")'); await p.waitForTimeout(200);
+  await p.click('button:has-text("Azzera filtri")'); await p.waitForTimeout(200);
   await p.selectOption('#lq-tipo', 'civ'); await p.waitForTimeout(200);
   await p.selectOption('#lq-anno', '2027'); await p.waitForTimeout(200);
   await p.check('#lq-salt'); await p.waitForTimeout(200);
