@@ -16,7 +16,7 @@ async function prova(id, desc, fn) {
 }
 await env.clearFirestore();
 await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
-  await setDoc(doc(d, 'users/uidADMIN'), { name: 'AMM', role: 'admin', email: 'spazioireos@gmail.com' });
+  await setDoc(doc(d, 'users/WRK42IBgJsZXgtaSxtP5cAAhJ4B3'), { name: 'AMM', role: 'admin', email: 'spazioireos@gmail.com' });
   await setDoc(doc(d, 'users/uidW1'), { name: 'w1@esempio.it', role: 'worker', email: 'w1@esempio.it' });
   await setDoc(doc(d, 'users/uidDIS'), { name: 'DIS', role: 'disabled' });
   await setDoc(doc(d, 'users/uidED'), { name: 'ED', role: 'editor', viewableWorkers: [] });
@@ -30,7 +30,7 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
 const W1 = env.authenticatedContext('uidW1', { email: 'w1@esempio.it' }).firestore();
 const DIS = env.authenticatedContext('uidDIS', { email: 'dis@esempio.it' }).firestore();
 const ED = env.authenticatedContext('uidED', { email: 'ed@esempio.it' }).firestore();
-const ADM = env.authenticatedContext('uidADMIN', { email: 'spazioireos@gmail.com' }).firestore();
+const ADM = env.authenticatedContext('WRK42IBgJsZXgtaSxtP5cAAhJ4B3', { email: 'spazioireos@gmail.com' }).firestore();
 const ANON = env.unauthenticatedContext().firestore();
 await prova('X1', 'operatore corregge il PROPRIO nome (set merge su users esistente: riquadro «chiedi nome»)', () => setDoc(doc(W1, 'users/uidW1'), { cognome: 'ROSSI', nome: 'MARIO', name: 'ROSSI MARIO' }, { merge: true }));
 await prova('X2', 'operatore si promuove admin (update role)', () => updateDoc(doc(W1, 'users/uidW1'), { role: 'admin' }));

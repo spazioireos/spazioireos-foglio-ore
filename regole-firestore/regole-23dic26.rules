@@ -5,10 +5,13 @@ service cloud.firestore {
     // 23/12/2026 (Fase 0, F2; Christian: «sì», mail dell'amministratore confermata il 23/12/2026):
     // l'amministrazione e' l'account spazioireos@gmail.com CON LA MAIL CONFERMATA da Google.
     // Prima bastava la mail scritta nell'account, anche non confermata.
+    // In piu' (Christian: «sì» alla strada B) deve essere PROPRIO quell'account, riconosciuto dal suo codice (uid).
+    // ⚠️ Se un giorno l'account dell'amministrazione venisse cancellato e rifatto, il codice cambia: va aggiornato qui.
     function amministrazione() {
       return request.auth != null &&
         request.auth.token.email == "spazioireos@gmail.com" &&
-        request.auth.token.email_verified == true;
+        request.auth.token.email_verified == true &&
+        request.auth.uid == "WRK42IBgJsZXgtaSxtP5cAAhJ4B3";
     }
 
     // 29/11/2026: il mese di un foglio ore e' bloccato dall'admin?

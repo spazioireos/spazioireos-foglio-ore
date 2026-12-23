@@ -34,7 +34,7 @@ async function semina() {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (c) => {
     const d = c.firestore();
-    await setDoc(doc(d, 'users/uidADMIN'),  { name:'CANONICA CHRISTIAN', role:'admin', email:ADMIN_MAIL });
+    await setDoc(doc(d, 'users/WRK42IBgJsZXgtaSxtP5cAAhJ4B3'),  { name:'CANONICA CHRISTIAN', role:'admin', email:ADMIN_MAIL });
     await setDoc(doc(d, 'users/uidW1'),     { name:'ROSSI MARIO',  role:'worker' });
     await setDoc(doc(d, 'users/uidW2'),     { name:'VERDI LUCIA',  role:'worker' });
     await setDoc(doc(d, 'users/uidVIEW'),   { name:'BIANCHI ANNA', role:'viewer', viewableWorkers:['uidW1'], viewableLightEditors:['uidED'] });
@@ -48,7 +48,7 @@ async function semina() {
     await setDoc(doc(d, 'caps/uidW1_2026'), { cap:1000 });
     await setDoc(doc(d, 'locks/2026_10'), { locked:true });
     await setDoc(doc(d, 'lightsheets/L1'), { editorUid:'uidED', nome:'MARRONI IDA' });
-    await setDoc(doc(d, 'report-ore-mensile/uidADMIN'), { dipendenti:[], dati:{} });
+    await setDoc(doc(d, 'report-ore-mensile/WRK42IBgJsZXgtaSxtP5cAAhJ4B3'), { dipendenti:[], dati:{} });
     await setDoc(doc(d, 'residui/uidW1'), { tetto:500, usate:412.5, restano:87.5, periodo:'scolastico', anno:2026 });
     await setDoc(doc(d, 'residui/uidW2'), { tetto:300, usate:100, restano:200, periodo:'scolastico', anno:2026 });
   });
@@ -56,7 +56,7 @@ async function semina() {
 
 const W1    = () => env.authenticatedContext('uidW1').firestore();
 const W2    = () => env.authenticatedContext('uidW2').firestore();
-const ADMIN = () => env.authenticatedContext('uidADMIN', { email: ADMIN_MAIL, email_verified: true }).firestore();
+const ADMIN = () => env.authenticatedContext('WRK42IBgJsZXgtaSxtP5cAAhJ4B3', { email: ADMIN_MAIL, email_verified: true }).firestore();
 const VIEW  = () => env.authenticatedContext('uidVIEW').firestore();
 const ED    = () => env.authenticatedContext('uidED').firestore();
 const NUOVO = () => env.authenticatedContext('uidNUOVO', { email:'intruso@example.com', email_verified:true }).firestore();
@@ -90,7 +90,7 @@ await prova('A8 operatore scrive sui tetti (caps)', 'negato',
 await prova('A9 operatore apre/chiude il blocco del mese (locks)', 'negato',
   () => setDoc(doc(W1(), 'locks/2026_10'), { locked:false }));
 await prova('A10 operatore legge il Report Ore mensile dei dipendenti', 'negato',
-  () => getDoc(doc(W1(), 'report-ore-mensile/uidADMIN')));
+  () => getDoc(doc(W1(), 'report-ore-mensile/WRK42IBgJsZXgtaSxtP5cAAhJ4B3')));
 await prova('A11 operatore legge il foglio light di un editor', 'negato',
   () => getDoc(doc(W1(), 'lightsheets/L1')));
 await prova('A12 utente non autorizzato legge l\'elenco completo dei fogli ore', 'negato',
@@ -129,7 +129,7 @@ await prova('N13 ADMIN scrive i massimali (svccaps)', 'permesso',
 await prova('N14 ADMIN chiude il mese (locks)', 'permesso',
   () => setDoc(doc(ADMIN(), 'locks/2026_10'), { locked:true }));
 await prova('N15 ADMIN legge e scrive il Report Ore mensile', 'permesso',
-  () => setDoc(doc(ADMIN(), 'report-ore-mensile/uidADMIN'), { dipendenti:[{id:1,nome:'ROSSI MARIO'}] }, { merge:true }));
+  () => setDoc(doc(ADMIN(), 'report-ore-mensile/WRK42IBgJsZXgtaSxtP5cAAhJ4B3'), { dipendenti:[{id:1,nome:'ROSSI MARIO'}] }, { merge:true }));
 await prova('N16 ADMIN cancella un documento utente', 'permesso',
   () => deleteDoc(doc(ADMIN(), 'users/uidDIS')));
 

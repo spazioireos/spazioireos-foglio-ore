@@ -14,13 +14,13 @@ const env = await initializeTestEnvironment({ projectId: 'demo-sp-anag', firesto
 await env.clearFirestore();
 await env.withSecurityRulesDisabled(async c => {
   const d = c.firestore();
-  await setDoc(doc(d, 'users/uidADMIN'), { name: 'AMMINISTRAZIONE', role: 'admin', email: ADMIN });
+  await setDoc(doc(d, 'users/WRK42IBgJsZXgtaSxtP5cAAhJ4B3'), { name: 'AMMINISTRAZIONE', role: 'admin', email: ADMIN });
   await setDoc(doc(d, 'users/uidW1'), { name: 'ROSSI MARIO', role: 'worker' });
   await setDoc(doc(d, 'users/uidVIEW'), { name: 'BIANCHI ANNA', role: 'viewer', viewableWorkers: ['uidW1'] });
   await setDoc(doc(d, 'users/uidED'), { name: 'NERI LUCA', role: 'editor' });
   await setDoc(doc(d, 'anagrafiche/A1'), { cognome: 'ROSSI', nome: 'MARIO', cf: 'XXX' });
 });
-const adm = env.authenticatedContext('uidADMIN', { email: ADMIN, email_verified: true }).firestore(); // 23/12/2026: la mail dell'amministratore e' confermata (regole-23dic26)
+const adm = env.authenticatedContext('WRK42IBgJsZXgtaSxtP5cAAhJ4B3', { email: ADMIN, email_verified: true }).firestore(); // 23/12/2026: la mail dell'amministratore e' confermata (regole-23dic26)
 const w1 = env.authenticatedContext('uidW1', { email: 'rossi@esempio.it' }).firestore();
 const vw = env.authenticatedContext('uidVIEW', { email: 'bianchi@esempio.it' }).firestore();
 const ed = env.authenticatedContext('uidED', { email: 'neri@esempio.it' }).firestore();
@@ -36,7 +36,7 @@ await prova('A08 visualizzatore NON legge', 'negato', () => getDoc(doc(vw, 'anag
 await prova('A09 editor NON legge', 'negato', () => getDocs(collection(ed, 'anagrafiche')));
 await prova('A10 senza accesso NON legge', 'negato', () => getDoc(doc(anon, 'anagrafiche/A1')));
 await prova('A11 operatore NON cancella', 'negato', () => deleteDoc(doc(w1, 'anagrafiche/A1')));
-await prova('A12 report-ore-mensile ancora solo admin (operatore negato)', 'negato', () => getDoc(doc(w1, 'report-ore-mensile/uidADMIN')));
+await prova('A12 report-ore-mensile ancora solo admin (operatore negato)', 'negato', () => getDoc(doc(w1, 'report-ore-mensile/WRK42IBgJsZXgtaSxtP5cAAhJ4B3')));
 // 14/12/2026: incarichi dei titolari di partita IVA (regole-14dic26.rules): stesso trattamento delle anagrafiche
 if (/incarichiPiva/.test(fs.readFileSync(RULES, 'utf8'))) {
   await prova('P01 admin crea un incarico', 'permesso', () => setDoc(doc(adm, 'incarichiPiva/I1'), { anaId: 'A1', tariffa: 25 }));
