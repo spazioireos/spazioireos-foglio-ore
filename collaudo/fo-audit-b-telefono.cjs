@@ -87,12 +87,12 @@ async function apriTel(browser, seed) {
   // 5. assenza (giovedì 19)
   const sAss = riga(19).locator('select[onchange^="onAbs"]');
   await sAss.scrollIntoViewIfNeeded(); await sAss.selectOption('FERIE'); passo(2); await p.waitForTimeout(900);
-  const g19 = await giorno(19);
+  let g19 = await giorno(19); for (let t = 0; t < 10 && !(g19 && g19.absence === 'FERIE'); t++) { await p.waitForTimeout(500); g19 = await giorno(19); } // l'assenza si scrive in un batch: sotto carico serve più di 900 ms
   const disab19 = await cella(19, 't1f').isDisabled();
   c('B09', 'assenza FERIE', 'salvata e orari del giorno bloccati', JSON.stringify(g19) + ' · orari bloccati ' + disab19, g19 && g19.absence === 'FERIE' && disab19);
   // 6. correzione (16: uscita 12:30 → 13:00)
   await cella(16, 't1t').tap(); passo(); await p.keyboard.press('Control+A'); await p.keyboard.type('13:00'); passo(); await cella(16, 't1f').tap(); await p.waitForTimeout(900);
-  const g16b = await giorno(16);
+  let g16b = await giorno(16); for (let t = 0; t < 10 && !(g16b && g16b.t1t === '13:00'); t++) { await p.waitForTimeout(500); g16b = await giorno(16); } // il salvataggio parte 600 ms dopo: sotto carico serve più di 900 ms
   c('B10', 'correzione di un orario', 't1t 13:00', JSON.stringify(g16b), g16b.t1t === '13:00');
   // 7. orario non valido (20)
   const d0 = t.dialoghi.length;

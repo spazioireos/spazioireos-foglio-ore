@@ -208,3 +208,6 @@ uguali alla rev 46; «🗑 Elimina servizio» chiede ancora conferma e annulland
 Batteria sulla rev 47 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev18` 41 · `rev19` 41 · `rev25` 27 ·
 `rev27` 17 · `rev29` 23 · `rev33` 26 · `rev34` 17 · `rev35` 25 · `rev36` 27 · `rev37` 25 · `rev38` 13 · `rev40` 24 · `rev42` 11 · `rev44` 15 · `rev44b` 18 ·
 `rev45` 38 · `rev46` 19 · `vfa-unit` 13 · `vfa-e2e` 13 · `fo-audit-a-admin` 26 · `fo-audit-b-telefono` 22.
+
+## Collaudo integrato del 23/12/2026 (dopo Fase 0 e prime versioni della Fase 1)
+`fo-audit-b-telefono` B09 e B10: al posto di 900 ms fissi aspetta (al più 5 s) che assenza e orario arrivino nel database; sotto carico fallivano. 3/3 giri 22/0.
