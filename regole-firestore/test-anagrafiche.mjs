@@ -20,7 +20,7 @@ await env.withSecurityRulesDisabled(async c => {
   await setDoc(doc(d, 'users/uidED'), { name: 'NERI LUCA', role: 'editor' });
   await setDoc(doc(d, 'anagrafiche/A1'), { cognome: 'ROSSI', nome: 'MARIO', cf: 'XXX' });
 });
-const adm = env.authenticatedContext('uidADMIN', { email: ADMIN }).firestore();
+const adm = env.authenticatedContext('uidADMIN', { email: ADMIN, email_verified: true }).firestore(); // 23/12/2026: la mail dell'amministratore e' confermata (regole-23dic26)
 const w1 = env.authenticatedContext('uidW1', { email: 'rossi@esempio.it' }).firestore();
 const vw = env.authenticatedContext('uidVIEW', { email: 'bianchi@esempio.it' }).firestore();
 const ed = env.authenticatedContext('uidED', { email: 'neri@esempio.it' }).firestore();
