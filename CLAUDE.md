@@ -76,6 +76,7 @@ c'è solo una scorciatoia per aprirla.
   Solo lettura, nessun calcolo toccato. ⚠️ Dicitura nuova, scritta da Claude: la riga di spiegazione. **Provato**: `fo-rev46` **19/0** (N10-N18: confronto
   con la rev 45, mese e anno civile, chi è in regola non compare, la riga apre il foglio, 0 scritture, 390px senza scorrimento laterale).
   Prima: **rev 45 · 17dic26 — approvata da Christian e portata su `main` il 17/12/2026 («metti su main cio' che hai fatto»)** (su `main` la rev 44).
+  🚫 **Decisione di Christian del 24/12/2026 («la frase non va bene. Lascia come prima»)**: la riga ambra «ℹ️ Ferie e permessi si assegnano **solo se li hai maturati**…» della chiusura del mese (rev 46) resta com'è; respinta l'aggiunta «solo per arrivare alle ore del contratto … le ore in più diventerebbero straordinario». Non riproporla.
   ✅ **Decisione di Christian del 17/12/2026 («va bene, tieni tutte e tre le scelte»)**: in «Come ti chiami?» il pulsante «Salva e continua» resta in alto a destra, prima delle caselle anche nell'ordine del tasto Tab. Non riproporre lo spostamento.
   🔴 **rev 45 (17/12/2026, Christian: «fai subito i Salva spostati in alto a destra del loro riquadro (usa il rosso acceso come colore pulsante) e «Annulla»
   lascialo in fondo con pulsante morello e scritta gialla. Se non utilizzabili siano grigiolini»; prima: «in tutte le app il pulsante SALVA stesse in alto a destra
