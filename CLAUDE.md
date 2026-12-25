@@ -1603,3 +1603,13 @@ backup di prova). **Resta solo quello che è su GitHub.** Quindi:
    controllare che sia identica); le copie vecchie restano. Prima copia: 19/11/2026 alle 07.41 — Fogli ore rev 17,
    Collaboratori rev 20, Dipendenti ver182 (ramo di lavoro) e ver181 (quella pubblicata, «PUBBLICATA» nel nome),
    USOINT ver138, pagina integrata rev 6.
+5. 🔀 **Dal 25/12/2026 il Drive è quello di christianmnop@gmail.com** (Christian, 24-25/12/2026: «Possiamo agire sul drive di
+   christianmnop@gmail.com anziché su spazioireos@gmail.com?» → ricollegato lo strumento Google Drive → «Per ora metti su
+   christianmnop@gmail.com»). Lo strumento Google Drive di Claude è collegato a **un solo account** e ora è christianmnop.
+   Nel suo Drive c'è una cartella nuova **«Dati collaudo Spazio Ireos»** con la sottocartella **«Copie delle app»**: lì
+   vanno da adesso le copie delle app (prima copia 25/12/2026 alle 08.04: Fogli ore rev 48, Collaboratori rev 44, Dipendenti
+   ver253, USOINT ver191, pagina integrata rev 21, Anagrafiche rev 16, Titolari P.IVA rev 13). ⚠️ La cartella vecchia con lo
+   stesso nome resta nel Drive di **spazioireos** con i backup veri (Dipendenti, cedolini, prospetti, modelli Word) e le copie
+   di prima: **Claude non la vede più** finché Christian non la condivide con christianmnop o non carica lì i file che
+   servono (per esempio per «V bp\*»). Le copie vecchie di spazioireos Claude non le può più cestinare. I pulsanti di backup
+   nelle app (Collaboratori, pagina integrata) usano l'account con cui si entra nel browser: non cambiano.
