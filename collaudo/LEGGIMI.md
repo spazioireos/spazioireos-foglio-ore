@@ -212,7 +212,7 @@ Batteria sulla rev 47 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a0
 ## Collaudo integrato del 23/12/2026 (dopo Fase 0 e prime versioni della Fase 1)
 `fo-audit-b-telefono` B09 e B10: al posto di 900 ms fissi aspetta (al più 5 s) che assenza e orario arrivino nel database; sotto carico fallivano. 3/3 giri 22/0.
 
-## Rev 49 (26/12/2026, sul ramo, da approvare): registro delle modifiche (Fase 2, passo 2c)
+## Rev 49 (26/12/2026, su `main`): registro delle modifiche (Fase 2, passo 2c)
 - `fo-rev49.cjs` **28/0** (banco comune 8340, confronto con la rev 48 in `/fo48/`; copia della rev 48: `python3 localizza.py <rev48> .banco/fo48/index.html`).
 - Emulatore: `regole-firestore/test-registro.mjs` **22/0** (R10b/R10c nuovi).
 - Batteria sulla rev 49 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev19` 41 · `rev25` 27 · `rev34` 17 · `rev35` 25 · `rev37` 25 · `rev45` 38 · `rev46` 19 · `rev47` 21 · `rev48` 23 · `vfa-e2e` 13 · `fo-audit-a-admin` 26 · `fo-audit-b-telefono` 22.

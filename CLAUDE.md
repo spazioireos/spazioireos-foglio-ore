@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 49 · 26dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 48).
+  **Attuale: rev 49 · 26dic26 — portata su `main` il 26/12/2026 insieme a Collaboratori rev 46 e alla pagina integrata rev 23 («Nu\*»)** (prima su `main` la rev 48).
   📜 **rev 49 (26/12/2026, Fase 2, passo 2c; Christian: «Prepara il passo 2c»)**: REGISTRO DELLE MODIFICHE con la libreria comune **v2** (`<script>` di
   `https://spazioireos.github.io/rendicontazione-usoint/comune/v2/gestionale.js` dopo Firebase; senza libreria l'app funziona come prima). Funzioni nuove accanto a `FO_REV`:
   `foReg(azione, oggetto, campi, nota)` (scrive nella collection `registro` con `GSI.registro.scrivi`, destinazione «esterni»), `foRegPuo` (il lavoratore scrive SOLO
