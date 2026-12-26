@@ -104,7 +104,7 @@ const mappa = s => { const m = {}; s.b.forEach(x => { (m[x.t] = m[x.t] || []).pu
     await p.evaluate(() => { as.view = 'list'; return renderAdmin(); }); await p.waitForTimeout(500);
     const dl = p.waitForEvent('download', { timeout: 20000 }).catch(() => null);
     await p.locator('button', { hasText: '📥 Backup Excel' }).first().click(); const f = await dl;
-    c('P13', '«📥 Backup Excel» (verde) scarica ancora il file', 'Foglio Ore … .xlsx', f ? f.suggestedFilename() : '(nessun file)', !!f && /^Foglio Ore - .*rev48.*\.xlsx$/.test(f.suggestedFilename()));
+    c('P13', '«📥 Backup Excel» (verde) scarica ancora il file', 'Foglio Ore … .xlsx', f ? f.suggestedFilename() : '(nessun file)', !!f && /^Foglio Ore - .*rev(4[89]|[5-9]\d).*\.xlsx$/.test(f.suggestedFilename()));   /* rev 48 o successiva: attesa aggiornata */
     err = err.concat(await H.fine(t)); }
   { const s = H.seme('r48-chiu', [WD], Object.assign({}, H.ts('WRK00002', 2026, 11, 0, giorni, { workerName: 'BIANCHI ANNA' }), { 'residui/WRK00002': { dip: true } }));
     const ch = async url => { const t = await H.apri(b, s, { viewport: { width: 1280, height: 900 }, url, oggi: '2026-12-01T09:00:00' }); await H.entra(t, WD.auth.email);

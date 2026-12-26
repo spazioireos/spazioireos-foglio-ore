@@ -30,7 +30,22 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 48 · 19dic26 — portata su `main` il 19/12/2026 («Nu\* online e main»)** (prima su `main` la rev 47).
+  **Attuale: rev 49 · 26dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 48).
+  📜 **rev 49 (26/12/2026, Fase 2, passo 2c; Christian: «Prepara il passo 2c»)**: REGISTRO DELLE MODIFICHE con la libreria comune **v2** (`<script>` di
+  `https://spazioireos.github.io/rendicontazione-usoint/comune/v2/gestionale.js` dopo Firebase; senza libreria l'app funziona come prima). Funzioni nuove accanto a `FO_REV`:
+  `foReg(azione, oggetto, campi, nota)` (scrive nella collection `registro` con `GSI.registro.scrivi`, destinazione «esterni»), `foRegPuo` (il lavoratore scrive SOLO
+  «chiusura del mese»; le altre azioni solo l'account `ADMIN_EMAIL` con ruolo admin: sono le regole `regole-25dic26.rules`), `foRegRiprova` (righe in attesa, 2,5 s dopo
+  l'accesso), `foUtenteDi`, `foCambi`, `foRuoloTxt`. Si registrano solo gli EVENTI CHIAVE, DOPO l'azione riuscita: **chiusura del mese** del lavoratore (oggetto `{uid, nome,
+  mese}`, una riga per servizio «aperto → chiuso · Dirette … · Indirette … · Totale … · Assenze … gg» e, per i dipendenti, la risposta sul completamento); dell'admin:
+  **riapertura del mese**, **blocco / sblocco del mese**, **modifica nome operatore**, **cambio di ruolo**, **operatore disattivato / riattivato / eliminato**,
+  **correzione anagrafica del servizio**, **massimale impostato / modificato / tolto**, **assegnazioni del visualizzatore**, **trasferimento operatori light**,
+  **modifica / eliminazione operatore light**, **correzione ore** e **correzione importi** di un operatore light, **ripristino da backup** (questa si aspetta, al più 10 s,
+  perché poi la pagina si ricarica). Le ore battute NON si registrano (l'app salva da sola). Se la riga non si scrive resta in attesa nel browser e parte al prossimo
+  accesso. Pagina, pulsanti, dati e calcoli invariati; nessuna dicitura a video nuova (diciture del registro scritte da Claude: azioni ed etichette dei campi).
+  **Provato**: `collaudo/fo-rev49.cjs` **28/0** (confronto con la rev 48 in `/fo48/`: chiusura con riga valida per le regole, registro rifiutato → riga in attesa e scritta al
+  rientro, senza libreria, 12 azioni dell'admin, lavoratore ed editor senza righe, testo e larghezza identici a 1280 e 390px, 0 errori); emulatore `test-registro.mjs`
+  **22/0** (R10b/R10c: la riga esatta della chiusura passa le regole pubblicate). Batteria a zero falliti: vedi `collaudo/LEGGIMI.md`. ⚠️ Non verificato con Firebase vero.
+  Prima: **rev 48 · 19dic26 — portata su `main` il 19/12/2026 («Nu\* online e main»)** (prima su `main` la rev 47).
   🙂 **rev 48 (19/12/2026, Christian: «Per i pulsanti tortora usa delle iconcine carine di fianco al nome, se possibile.» → «Nu\* online e main»)**: solo i pulsanti tortora
   (`data-col=alt`) fuori dalle tabelle (`table`, `.tbl-wrap`) prendono un'icona colorata accanto al nome, messa dallo script dei colori (funzione nuova `colIcona`, chiamata
   da `colGiro`; tabelle `ICO_G`/`ICO_T`, stesso codice di Collaboratori rev 40, USOINT ver189, Dipendenti ver245): simbolo in bianco e nero davanti → emoji (← → ⬅️, ✎ → ✏️,

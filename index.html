@@ -553,11 +553,12 @@ Hai sbagliato qualcosa? Tranquillo! <strong>Cancella e riscrivi</strong>, si agg
   </div>
 </div>
 <div id="app-main" class="hide"></div>
-<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 48 · 19dic26</div>
+<div class="revtag" title="Revisione dell'app" aria-hidden="true">rev 49 · 26dic26</div>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.min.js"></script>
+<script src="https://spazioireos.github.io/rendicontazione-usoint/comune/v2/gestionale.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyA-xbQcfzd6YwMT8y-YV7WDBCw-iwFH__k",authDomain:"spazio-ireos-foglio-ore.firebaseapp.com",projectId:"spazio-ireos-foglio-ore",storageBucket:"spazio-ireos-foglio-ore.firebasestorage.app",messagingSenderId:"230937360062",appId:"1:230937360062:web:5b10aa7246904ad13dd0ef"};
@@ -573,7 +574,30 @@ const auth=firebase.auth(),db=firebase.firestore();
    massimali già creati. `residui` NON c'è di proposito: lo scrive l'app Dipendenti con
    «📤 Pubblica i residui» e si rifà da sola, qui è di sola lettura. */
 const FO_SCHEMA=1;
-const FO_REV="rev 48 \u00b7 19dic26"; /* la stessa targhetta mostrata in basso a destra */
+const FO_REV="rev 49 \u00b7 26dic26"; /* la stessa targhetta mostrata in basso a destra */
+/* rev 49 (26/12/2026, Fase 2c; Christian: «Prepara il passo 2c»): REGISTRO DELLE MODIFICHE (libreria comune v2, collection «registro»).
+   Si registrano solo gli EVENTI CHIAVE: la chiusura del mese del lavoratore (le regole gli lasciano scrivere SOLO quella riga, e non la legge)
+   e le azioni dell'amministratore (riapertura e blocco dei mesi, ruoli, nomi, servizi, massimali, operatori light, ripristino).
+   Non le ore battute: l'app salva da sola ogni 600 ms. La riga si scrive DOPO l'azione riuscita e non la blocca mai; se non si scrive
+   resta in attesa nel browser e riparte al prossimo accesso. Senza la libreria l'app funziona come prima. */
+const FO_REG_COLL="registro",FO_REG_DEST="esterni";
+function foRegUt(){try{const u=auth.currentUser;return u?{uid:u.uid,email:u.email||""}:null}catch(e){return null}}
+function foRegPuo(azione){const u=foRegUt();if(!u||!CUD)return false;
+  if(azione==="chiusura del mese")return true;
+  return CUD.role==="admin"&&String(u.email||"").toLowerCase()===String(ADMIN_EMAIL).toLowerCase()}
+function foReg(azione,oggetto,campi,nota){
+  try{if(!window.GSI||!GSI.registro||!foRegPuo(azione))return Promise.resolve(null);
+    const r={app:"Fogli ore",rev:FO_REV.replace(/ \u00b7.*$/,""),azione:azione,oggetto:oggetto||{},campi:campi||[]};if(nota)r.nota=nota;
+    return GSI.registro.scrivi(db.collection(FO_REG_COLL),FO_REG_DEST,r,foRegUt());
+  }catch(e){console.error(e);return Promise.resolve(null)}}
+function foRegRiprova(){try{if(window.GSI&&GSI.registro&&GSI.registro.inAttesa(FO_REG_DEST)){const u=foRegUt();if(u)GSI.registro.riprova(db.collection(FO_REG_COLL),FO_REG_DEST,u)}}catch(e){}}
+function foRegMese(y,m){return MONTHS[m-1]+" "+y}
+const FO_RUOLI={worker:"Operatore",editor:"Editor",viewer:"Visualizzatore",disabled:"Disattivato",admin:"Amministratore"};
+function foRuoloTxt(r){return FO_RUOLI[r]||r||""}
+/* nome e ruolo di un account (per la riga del registro): lettura breve, mai bloccante */
+async function foUtenteDi(uid){try{const d=await Promise.race([db.collection("users").doc(uid).get(),new Promise(r=>setTimeout(()=>r(null),4000))]);const x=d&&d.exists?(d.data()||{}):{};return {name:x.name||"",role:x.role||""}}catch(e){return {name:"",role:""}}}
+function foCambi(et,a,b){const c=[];Object.keys(et).forEach(function(k){const p=a&&a[k]!==undefined&&a[k]!==null?String(a[k]):"",d=b&&b[k]!==undefined&&b[k]!==null?String(b[k]):"";if(p!==d)c.push({c:et[k],p:p,d:d})});return c}
+function foLightNum(v){return v===undefined||v===null||v===""?"":(typeof lightTxt==="function"?lightTxt(v):String(v))}
 const FO_COLL=["users","timesheets","lightsheets","svccaps","caps","locks"];
 db.enablePersistence().catch(()=>{});
 
@@ -842,7 +866,7 @@ const _suAuth=async u=>{
        `users` (registrazione interrotta a metà) viene battezzato qui con la propria mail.
        Segnalato a Christian, non corretto: servirebbe decidere cosa fare di quegli account. */
     else{CUD={name:u.email,email:u.email,role:u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase()?"admin":"worker"};try{await db.collection("users").doc(u.uid).set({...CUD,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){console.error(e);_authCaduta(u);return}/* rev 21: anche questa scrittura può cadere (registrazione rimasta a metà) */}}if(nomeDaSistemare(CUD,u)){try{await chiediNomeCognome(u)}catch(_cn){console.error(_cn)}}   /* rev 15 (punto 14) */
-  $("loading").classList.add("hide");$("app-login").classList.add("hide");$("app-main").classList.remove("hide");document.body.classList.toggle("admin-mode",CUD.role==="admin"||CUD.role==="viewer");chiuTogli();_chiuPend=null;if(CUD.role==="admin")renderAdmin();else if(CUD.role==="viewer")renderViewer();else{_chiuLogin=true;renderWorker();setTimeout(giornaleRecupera,1500)}statoAgg()}
+  $("loading").classList.add("hide");$("app-login").classList.add("hide");$("app-main").classList.remove("hide");document.body.classList.toggle("admin-mode",CUD.role==="admin"||CUD.role==="viewer");setTimeout(foRegRiprova,2500);/* rev 49 */chiuTogli();_chiuPend=null;if(CUD.role==="admin")renderAdmin();else if(CUD.role==="viewer")renderViewer();else{_chiuLogin=true;renderWorker();setTimeout(giornaleRecupera,1500)}statoAgg()}
   else{try{clearTimeout(svTimer);clearTimeout(snTimer);for(const t in fuT)clearTimeout(fuT[t]);}catch(e){}
     _daSalvare={};_pendingSave=null;
     ws={year:new Date().getFullYear(),month:new Date().getMonth()+1,si:0,view:"home",addingService:false,fuExtra:{}};/* rev 21 */
@@ -1321,7 +1345,7 @@ window.chiudiMese=async function(){
   _chiudendo=true;
   const b=document.getElementById("chiu-ok"),bTxt=b?b.textContent:"";if(b){b.disabled=true;b.textContent="..."}
   const attesa=ms=>new Promise(r=>setTimeout(()=>r("attesa"),ms));
-  let ok=true;
+  let ok=true,_chiOra=[];   /* rev 49: servizi chiusi adesso (per il registro) */
   try{
     /* prima le ore ancora in sospeso (come «Esci», rev 18) */
     clearTimeout(svTimer);clearTimeout(snTimer);for(const t in fuT)clearTimeout(fuT[t]);_pendingSave=null;
@@ -1337,7 +1361,7 @@ window.chiudiMese=async function(){
         const up={workerConfirmed:true,workerConfirmedAt:iso,meseChiuso:true,meseChiusoAt:iso};
         if(P.dip===true)up.completamento=comp;
         const r=await Promise.race([db.collection("timesheets").doc(k).update(up).then(()=>true,e=>{console.error(e);return false}),attesa(8000)]);
-        if(r===true){if(cache[k])Object.assign(cache[k],up)}else ok=false}
+        if(r===true){if(cache[k])Object.assign(cache[k],up);_chiOra.push(i)}else ok=false}
     }
   }catch(e){console.error(e);ok=false}
   finally{_chiudendo=false}
@@ -1346,6 +1370,14 @@ window.chiudiMese=async function(){
     const e2=document.getElementById("chiu-err");if(e2)e2.textContent=NOLINEA;
     return;
   }
+  /* rev 49: riga del registro della chiusura (le regole la accettano solo se è del lavoratore stesso) */
+  try{const _c=[],nd=daysIn(P.m,P.y);
+    for(let i=0;i<20;i++){const t=cache[tsId(CU.uid,P.y,P.m,i)];if(!t||t.meseChiuso!==true)continue;const dd=t.days||{};let to=0,ti=0,ta=0;
+      for(let d=1;d<=nd;d++){const e=dd[d]||{};if(e.absence){ta++;continue}to+=calcOrd(e);ti+=calcInd(e)}
+      _c.push({c:SVC_LABELS[i]+" — "+String(t.sede||t.mansione||"").toUpperCase(),p:_chiOra.indexOf(i)>=0?"aperto":"chiuso",d:"chiuso · Dirette "+(fmtDec(to)||"0,00")+" · Indirette "+(fmtDec(ti)||"0,00")+" · Totale "+(fmtDec(to+ti)||"0,00")+" · Assenze "+ta+" gg"})}
+    if(P.dip===true)_c.push({c:"Ferie/permessi a completamento",p:"",d:comp==="si"?"Sì, assegnatemi ferie/permessi a completamento":"No, lascio così"});
+    foReg("chiusura del mese",{uid:CU.uid,nome:CUD.name||"",mese:foRegMese(P.y,P.m)},_c);
+  }catch(e){console.error(e)}
   _chiuPend=null;chiuTogli();
   const now=new Date();
   if(ws.view==="foglio"||ws.view==="unico"){ws.year=now.getFullYear();ws.month=now.getMonth()+1;ws.fuExtra={}}
@@ -1414,6 +1446,7 @@ window.openEditServizioAnag=async function(uid,si){
   const cy=new Date().getFullYear(),cm=new Date().getMonth()+1;
   const anag=await loadSvcAnag(uid,cy,cm,si);
   const cur={mansione:(anag&&anag.mansione)||"",sede:(anag&&anag.sede)||"",comune:(anag&&anag.comune)||"",dettagli:(anag&&anag.dettagli)||"",alunno:(anag&&anag.alunno)||""};
+  window._eaPrima={uid:uid,si:si,v:cur};   /* rev 49: per il registro */
   let b=`<div style="font-size:13px;color:var(--txt2);margin-bottom:12px">${SVC_LABELS[si]}</div>`;
   b+=`<div style="margin-bottom:10px"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Mansione</label><select id="ea-mans" style="width:100%;font-size:14px;padding:8px;background:#FFFDE7;border:1px solid var(--brd);border-radius:6px">`;
   MANSIONI.forEach(function(mn){b+=`<option value="${esc(mn)}"${mn===cur.mansione?" selected":""}>${mn||"—"}</option>`;});
@@ -1450,6 +1483,8 @@ window.confirmEditServizioAnag=async function(uid,si){
       n++;
     }
     closeEditAnag();
+    try{const _pv=(window._eaPrima&&window._eaPrima.uid===uid&&window._eaPrima.si===si)?window._eaPrima.v:{};const _cm=foCambi({mansione:"Mansione",sede:"Sede",comune:"Comune",dettagli:"Dettagli",alunno:"Alunno"},_pv,{mansione:mansione,sede:sede,comune:comune,dettagli:dettagli,alunno:alunno});
+      if(n&&_cm.length){const u=await foUtenteDi(uid);foReg("correzione anagrafica del servizio",{uid:uid,nome:u.name,tipo:SVC_LABELS[si]},_cm,"applicata in "+n+" mese/i")}}catch(e2){}   /* rev 49 */
     alert("Anagrafica corretta in "+n+" mese/i.");
     if(as.view==="massimali"){renderAdminMassimali();}else{renderAdminWorker();}
   }catch(e){console.error(e);alert("Errore: "+e.message);}
@@ -2328,6 +2363,8 @@ async function _saveLightImp(opId,sy,campo,v,el,chi){
     var _o=(ls._ops||[]).find(function(x){return x.id===opId});
     if(_o){if(!_o.importi)_o.importi={};if(!_o.importi[sy])_o.importi[sy]={};if(nuovo===null)delete _o.importi[sy][campo];else _o.importi[sy][campo]=nuovo}
     if(el){el.setAttribute("data-val",dopo);el.value=campo==="note"?(nuovo||""):eurTxt(nuovo)}
+    if(chi==="adm"){(async function(){try{const _n=(_o&&_o.name)||((await db.collection("lightsheets").doc(opId).get()).data()||{}).name||"";const _et={ora:"Importo orario lordo",forf:"Importo forfettario lordo",note:"Altre note"};const _f=function(x){return x===""||x===null?"":(campo==="note"?String(x):eurTxt(Number(x)))};
+      foReg("correzione importi operatore light",{nome:_n,tipo:"operatore light"},[{c:(_et[campo]||campo)+" — a.s. "+sy+"-"+(Number(sy)+1),p:_f(prima),d:_f(dopo)}])}catch(e2){}})()}   /* rev 49 */
     if(chi==="adm")renderAdmin();
   }catch(e){console.error(e);if(el)el.value=el.getAttribute("data-orig")||"";alert(erroreRete(e)?"⚠️ Dato NON salvato. Non c'è collegamento: riprova quando torna la linea.":"Errore salvataggio: "+e.message)}
 }
@@ -2936,7 +2973,10 @@ window.adminReopenMonth=async function(uid,si){
   if(!confirm("Riaprire il mese chiuso dal lavoratore?\n\nSi riaprono tutti i servizi chiusi di questo mese ("+ks.length+"): l'autorizzazione del lavoratore verra' rimossa; potra' re-inserire e richiudere.")) return;
   const up={workerConfirmed:false,workerConfirmedAt:null,meseChiuso:false,meseChiusoAt:null,completamento:firebase.firestore.FieldValue.delete()};
   const batch=db.batch();ks.forEach(function(k){batch.update(db.collection("timesheets").doc(k),up)});
-  batch.commit().then(function(){ks.forEach(function(k){if(cache[k]){cache[k].workerConfirmed=false;cache[k].workerConfirmedAt=null;cache[k].meseChiuso=false;cache[k].meseChiusoAt=null;delete cache[k].completamento;}});renderAdmin();}).catch(function(e){alert("Errore nel riaprire: "+(e&&e.message?e.message:e));});
+  const _pNome=foUtenteDi(uid);   /* rev 49 */
+  batch.commit().then(function(){const _cp=ks.map(function(k){return cache[k]&&cache[k].completamento}).filter(Boolean),_comp=_cp.indexOf("si")>=0?"chiede ferie/permessi a completamento":(_cp.length?"lascia così":"");
+    _pNome.then(function(u){foReg("riapertura del mese",{uid:uid,nome:u.name||as.name||"",mese:foRegMese(y,m)},[{c:"Mese chiuso dal lavoratore",p:"sì",d:"no"},{c:"Servizi riaperti",p:"",d:String(ks.length)}].concat(_comp?[{c:"Risposta sul completamento",p:_comp,d:""}]:[]))});
+    ks.forEach(function(k){if(cache[k]){cache[k].workerConfirmed=false;cache[k].workerConfirmedAt=null;cache[k].meseChiuso=false;cache[k].meseChiusoAt=null;delete cache[k].completamento;}});renderAdmin();}).catch(function(e){alert("Errore nel riaprire: "+(e&&e.message?e.message:e));});
 };
 window.reopenMonth=function(si){
   /* rev 19 (Christian: «dopo la chiusura riapre solo l'admin»): il lavoratore non riapre più da sé */
@@ -3607,6 +3647,7 @@ window.delWorker=async function(uid,wName){
     for(const doc of capSnap.docs){await db.collection("svccaps").doc(doc.id).delete();}
     // Elimino il documento operatore
     await db.collection("users").doc(uid).delete();
+    foReg("operatore eliminato",{uid:uid,nome:wName},[{c:"Scheda dell'operatore",p:"presente",d:"eliminata"},{c:"Servizi configurati (vuoti) cancellati",p:String(snap.size),d:"0"},{c:"Massimali cancellati",p:String(capSnap.size),d:"0"}],"non aveva mai inserito ore");   /* rev 49 */
     alert("Operatore "+wName+" eliminato.\n\nNota: l'accesso di login resta in Firebase finché non lo rimuovi dalla Console (Authentication). Te lo posso spiegare.");
     renderAdminList();
   }catch(e){console.error(e);alert("Errore durante l'eliminazione: "+e.message);}
@@ -3627,6 +3668,7 @@ window.renameWorker=async function(uid,curName){
   if(!confirm("Confermi il nuovo nome?\n\n"+full))return;
   try{
     await db.collection("users").doc(uid).update({name:full,cognome:cg,nome:nm});
+    if(cur!==full)foReg("modifica nome operatore",{uid:uid,nome:full},[{c:"Nome",p:cur,d:full}]);   /* rev 49 */
     alert("Nome aggiornato: "+full);
     renderAdminList();
   }catch(e){console.error(e);alert("Errore: "+e.message);}
@@ -4295,6 +4337,7 @@ window.toggleMonthLock=async function(y,m,lock){
   if(!confirm(action+" "+MONTHS[m-1]+" "+y+" per TUTTI gli operatori?"))return;
   try{
     await db.collection("locks").doc(y+"_"+m).set({locked:lock,year:y,month:m,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    foReg(lock?"blocco del mese":"sblocco del mese",{nome:"Tutti gli operatori",mese:foRegMese(y,m)},[{c:"Mese bloccato per tutti",p:lock?"no":"sì",d:lock?"sì":"no"}]);   /* rev 49 */
     alert(MONTHS[m-1]+" "+y+(lock?" chiuso!":" riaperto!"));
     renderAdmin();
   }catch(e){console.error(e);alert("Errore: "+e.message)}
@@ -4304,8 +4347,10 @@ window.toggleMonthLock=async function(y,m,lock){
 window.disableWorker=async function(uid,name){
   if(!confirm("Sei sicuro di voler disattivare l'operatore "+name+"?\n\nL'operatore non potrà più accedere al sistema.\nI dati compilati verranno conservati."))return;
   if(!confirm("CONFERMA DEFINITIVA: disattivare "+name+"?"))return;
+  const _pu=foUtenteDi(uid);   /* rev 49: ruolo di prima, per il registro */
   try{
     await db.collection("users").doc(uid).update({role:"disabled",disabledAt:firebase.firestore.FieldValue.serverTimestamp()});
+    _pu.then(function(u){foReg("operatore disattivato",{uid:uid,nome:name},[{c:"Ruolo",p:foRuoloTxt(u.role),d:"Disattivato"}])});
     alert("Operatore "+name+" disattivato.");
     as.view="list";renderAdmin();
   }catch(e){console.error(e);alert("Errore: "+e.message)}
@@ -4322,6 +4367,7 @@ window.openTransferLight=async function(editorUid,editorName){
   const editors=[];usnap.forEach(d=>{if(d.id!==editorUid)editors.push({id:d.id,...d.data()})});
   if(!editors.length){alert("Non ci sono altri editor a cui trasferire. Imposta prima un altro operatore come Editor.");return}
   ops.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  window._trDa={uid:editorUid,name:editorName,ops:{}};ops.forEach(function(o){window._trDa.ops[o.id]=o.name||o.id});   /* rev 49 */
   editors.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
   let h=`<div class="topbar"><div><h1>🔄 Sposta operatori light</h1><div class="sub">Da: ${esc(editorName)}</div></div><button class="btn-o btn-s" onclick="esci()">Esci</button></div>`;
   h+=`<div style="padding:8px 14px"><button class="btn-o btn-s" onclick="as.view='worker';renderAdmin()">← Torna</button></div>`;
@@ -4350,22 +4396,27 @@ window.doTransferLight=async function(fromUid){
     for(const opId of checked){
       await db.collection("lightsheets").doc(opId).update({editorUid:destUid,editorName:destName,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
     }
+    try{const T=window._trDa||{ops:{}};foReg("trasferimento operatori light",{uid:fromUid,nome:T.uid===fromUid?T.name:""},checked.map(function(id){return {c:"Operatore light "+(T.ops[id]||id),p:T.uid===fromUid?T.name:"",d:destName}}))}catch(e2){}   /* rev 49 */
     alert("Trasferiti "+checked.length+" operatore/i light a "+destName+"!");
     as.view="worker";renderAdmin();
   }catch(e){console.error(e);alert("Errore: "+e.message)}
 };
 window.setAsEditor=async function(uid,name){
   if(!confirm("Impostare "+name+" come Editor?\n\nResterà un operatore ordinario (con il suo foglio ore), ma in più potrà gestire gli operatori light."))return;
+  const _pu=foUtenteDi(uid);   /* rev 49: ruolo di prima, per il registro */
   try{
     await db.collection("users").doc(uid).update({role:"editor",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    _pu.then(function(u){foReg("cambio di ruolo",{uid:uid,nome:name},[{c:"Ruolo",p:foRuoloTxt(u.role),d:"Editor"}])});
     alert(name+" è ora un Editor. Nel suo menu troverà il pulsante 🗂️ Operatori light.");
     as.view="list";renderAdmin();
   }catch(e){console.error(e);alert("Errore: "+e.message)}
 };
 window.setAsViewer=async function(uid,name){
   if(!confirm("Impostare "+name+" come Visualizzatore?\n\nNon potrà più compilare il proprio foglio ore.\nPotrà solo consultare i fogli degli operatori che gli assegnerai."))return;
+  const _pu=foUtenteDi(uid);   /* rev 49: ruolo di prima, per il registro */
   try{
     await db.collection("users").doc(uid).update({role:"viewer",viewableWorkers:[],updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    _pu.then(function(u){foReg("cambio di ruolo",{uid:uid,nome:name},[{c:"Ruolo",p:foRuoloTxt(u.role),d:"Visualizzatore"}])});
     alert(name+" è ora un Visualizzatore. Clicca su ⚙ nella sezione Visualizzatori per assegnargli gli operatori da vedere.");
     as.view="list";renderAdmin();
   }catch(e){console.error(e);alert("Errore: "+e.message)}
@@ -4377,6 +4428,7 @@ window.manageViewer=async function(viewerUid,viewerName){
   const current=vData.viewableWorkers||[];
   const currentLightEditors=vData.viewableLightEditors||[];
   const canLight=vData.canViewLight===true;
+  window._viewerPrima={uid:viewerUid,name:viewerName,vw:current.slice(),cl:canLight,le:currentLightEditors.slice(),nomi:{}};workers.forEach(function(w){window._viewerPrima.nomi[w.id]=w.name||w.id});   /* rev 49 */
   // Editors list
   const editors=workers.filter(w=>w.role==="editor");
   let h=`<div class="topbar"><div><h1>👁️ ${esc(viewerName)}</h1><div class="sub">${vData.role==="editor"?"Editor — assegnazione operatori da visualizzare":"Gestione Visualizzatore"}</div></div><button class="btn-o btn-s" onclick="esci()">Esci</button></div>`;
@@ -4417,14 +4469,21 @@ window.saveViewerAssignments=async function(viewerUid){
   document.querySelectorAll(".light-ed-cb").forEach(cb=>{if(cb.checked)lightEds.push(cb.value)});
   try{
     await db.collection("users").doc(viewerUid).update({viewableWorkers:selected,canViewLight:canLight,viewableLightEditors:lightEds,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    try{const P0=window._viewerPrima;if(P0&&P0.uid===viewerUid){const nm=function(a){return a.map(function(x){return P0.nomi[x]||x}).sort().join(", ")};const _c=[];
+      if(nm(P0.vw)!==nm(selected))_c.push({c:"Operatori ordinari che può vedere",p:nm(P0.vw),d:nm(selected)});
+      if(P0.cl!==canLight)_c.push({c:"Può vedere il riepilogo degli operatori light",p:P0.cl?"sì":"no",d:canLight?"sì":"no"});
+      if(nm(P0.le)!==nm(lightEds))_c.push({c:"Editor light che può vedere",p:nm(P0.le),d:nm(lightEds)});
+      if(_c.length)foReg("assegnazioni del visualizzatore",{uid:viewerUid,nome:P0.name},_c)}}catch(e2){}   /* rev 49 */
     alert("Assegnazioni salvate!\n"+selected.length+" operatore/i ordinario/i"+(canLight?"\nRiepilogo light: "+lightEds.length+" editor":""));
     as.view="list";renderAdmin();
   }catch(e){console.error(e);alert("Errore: "+e.message)}
 };
 window.revertToWorker=async function(uid,name){
   if(!confirm("Riportare "+name+" a Operatore?\n\nPotrà di nuovo compilare il proprio foglio ore."))return;
+  const _pu=foUtenteDi(uid);   /* rev 49: ruolo di prima, per il registro */
   try{
     await db.collection("users").doc(uid).update({role:"worker",viewableWorkers:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    _pu.then(function(u){foReg("cambio di ruolo",{uid:uid,nome:name},[{c:"Ruolo",p:foRuoloTxt(u.role),d:"Operatore"}])});
     alert(name+" è di nuovo un Operatore.");
     as.view="list";renderAdmin();
   }catch(e){console.error(e);alert("Errore: "+e.message)}
@@ -4892,7 +4951,7 @@ window.adminEditLightOp=async function(opId){
   try{
     const d=await db.collection("lightsheets").doc(opId).get();
     if(!d.exists){alert("Scheda non trovata.");return}
-    const o=d.data();const parts=(o.name||"").split(" ");const cog=parts.shift()||"";const nom=parts.join(" ");
+    const o=d.data();window._alPrima={id:opId,o:o};   /* rev 49 */const parts=(o.name||"").split(" ");const cog=parts.shift()||"";const nom=parts.join(" ");
     let b=`<div style="display:flex;flex-direction:column;gap:8px">`;
     b+=`<label style="font-size:11px;font-weight:700;color:#555">1° COGNOME<input id="al-cog" value="${esc(cog)}" style="width:100%;font-size:14px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase"></label>`;
     b+=`<label style="font-size:11px;font-weight:700;color:#555">2° NOME<input id="al-nom" value="${esc(nom)}" style="width:100%;font-size:14px;padding:7px 8px;background:#FFFDE7;text-transform:uppercase"></label>`;
@@ -4923,6 +4982,8 @@ window.adminSaveLightOp=async function(opId){
   if(!comune||!sede){alert("Inserisci comune e sede (via/piazza).");return}
   try{
     await db.collection("lightsheets").doc(opId).update({name:normNome(cog+" "+nom),ruolo:ruolo,retrib:retrib,materia:materia,comune:comune,sede:sede});
+    try{const A=(window._alPrima&&window._alPrima.id===opId)?window._alPrima.o:{};const nv={name:normNome(cog+" "+nom),ruolo:ruolo,retrib:retrib,materia:materia,comune:comune,sede:sede};const _c=foCambi({name:"Nome",ruolo:"Ruolo",retrib:"Retribuzione",materia:"Materia",comune:"Comune",sede:"Sede"},A,nv);
+      if(_c.length)foReg("modifica operatore light",{nome:nv.name,tipo:"operatore light"},_c,A.editorName?"editor: "+A.editorName:"")}catch(e2){}   /* rev 49 */
     document.getElementById("al-modal").style.display="none";
     renderAdminLight();
   }catch(e){console.error(e);alert("Errore salvataggio: "+e.message)}
@@ -4930,16 +4991,21 @@ window.adminSaveLightOp=async function(opId){
 window.adminDelLightOp=async function(opId,name){
   if(!confirm("Eliminare DEFINITIVAMENTE l'operatore light \""+name+"\"?\n\nVerranno rimossi la scheda e tutte le ore inserite.\n\nL'operazione non è annullabile."))return;
   if(!confirm("Conferma finale: elimino definitivamente \""+name+"\"?"))return;
+  let _lo=null;try{const _d=await db.collection("lightsheets").doc(opId).get();_lo=_d.exists?_d.data():null}catch(e2){}   /* rev 49: per il registro */
   try{
     await db.collection("lightsheets").doc(opId).delete();
+    try{let tot=0;const H=(_lo&&_lo.hours)||{};Object.keys(H).forEach(function(yy){Object.keys(H[yy]||{}).forEach(function(c){const v=Number(H[yy][c]);if(isFinite(v))tot+=v})});
+      foReg("operatore light eliminato",{nome:(_lo&&_lo.name)||name,tipo:"operatore light"},[{c:"Scheda",p:"presente",d:"eliminata"},{c:"Ore registrate in tutto",p:fmtDec(tot)||"0,00",d:""}],_lo&&_lo.editorName?"editor: "+_lo.editorName:"")}catch(e2){}
     alert("Operatore light eliminato definitivamente.");
     renderAdminLight();
   }catch(e){console.error(e);alert("Errore eliminazione: "+e.message)}
 };
 window.reactivateWorker=async function(uid,name){
   if(!confirm("Riattivare \""+name+"\" come Operatore?\n\nPotrà di nuovo accedere e compilare il proprio foglio ore."))return;
+  const _pu=foUtenteDi(uid);   /* rev 49: ruolo di prima, per il registro */
   try{
     await db.collection("users").doc(uid).update({role:"worker",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    _pu.then(function(u){foReg("operatore riattivato",{uid:uid,nome:name},[{c:"Ruolo",p:foRuoloTxt(u.role),d:"Operatore"}])});
     alert("\""+name+"\" riattivato.");
     renderAdminList();
   }catch(e){console.error(e);alert("Errore: "+e.message)}
@@ -4953,6 +5019,7 @@ window.delWorkerPermanent=async function(uid,name){
     const capSnap=await db.collection("svccaps").where("workerUid","==",uid).get();
     for(const doc of capSnap.docs){await db.collection("svccaps").doc(doc.id).delete();}
     await db.collection("users").doc(uid).delete();
+    foReg("operatore eliminato",{uid:uid,nome:name},[{c:"Scheda dell'operatore (disattivato)",p:"presente",d:"eliminata"},{c:"Fogli ore cancellati",p:String(snap.size),d:"0"},{c:"Massimali cancellati",p:String(capSnap.size),d:"0"}]);   /* rev 49 */
     alert("\""+name+"\" eliminato definitivamente.\n\nNota: l'accesso di login resta in Firebase finché non lo rimuovi dalla Console (Authentication).");
     renderAdminList();
   }catch(e){console.error(e);alert("Errore eliminazione: "+e.message)}
@@ -5025,6 +5092,7 @@ async function renderAdminMassimali(){
 // Apre il form modale per impostare/modificare il massimale di un servizio
 window.openSvcCapForm=async function(uid,si,wName){
   const cap=await loadSvcCap(uid,si);
+  window._capPrima={uid:uid,si:si,cap:cap,nome:wName};   /* rev 49 */
   const y=as.year;
   let b=`<div style="font-size:13px;color:var(--txt2);margin-bottom:12px">Operatore: <strong>${esc(wName)}</strong> · ${SVC_LABELS[si]}</div>`;
   b+=`<div style="margin-bottom:12px"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Ore massime (tetto) *</label><input id="svccap-hours" type="text" value="${cap?fmtDec(cap.maxHours):""}" placeholder="Es: 200" style="width:100%;font-size:15px;padding:9px;background:#FFFDE7;border:2px solid #f0c000;border-radius:6px"></div>`;
@@ -5056,10 +5124,17 @@ window.confirmSvcCap=async function(uid,si){
   const ptype=document.getElementById("svccap-ptype").value;
   const year=parseInt(document.getElementById("svccap-year").value,10);
   const ok=await saveSvcCap(uid,si,hours,ptype,year);
-  if(ok){closeSvcCapForm();renderAdminMassimali();}
+  if(ok){try{const C=(window._capPrima&&window._capPrima.uid===uid&&window._capPrima.si===si)?window._capPrima:{cap:null,nome:""};const lp=function(c){return c?(c.periodType==="civile"?"Anno civile "+c.periodYear:"Anno scolastico "+c.periodYear+"/"+String((c.periodYear+1)%100).padStart(2,"0")):""};
+      const nuovo={maxHours:parseFloat(String(hours).replace(",",".")),periodType:ptype,periodYear:year},_c=[];
+      const hp=C.cap?fmtDec(C.cap.maxHours):"",hd=fmtDec(nuovo.maxHours);if(hp!==hd)_c.push({c:"Ore massime (tetto)",p:hp,d:hd});
+      if(lp(C.cap)!==lp(nuovo))_c.push({c:"Periodo",p:lp(C.cap),d:lp(nuovo)});
+      if(_c.length)foReg(C.cap?"massimale modificato":"massimale impostato",{uid:uid,nome:C.nome||"",tipo:SVC_LABELS[si]},_c)}catch(e2){}   /* rev 49 */
+    closeSvcCapForm();renderAdminMassimali();}
 };
 window.removeSvcCap=async function(uid,si){
+  const _prima=await loadSvcCap(uid,si);   /* rev 49: per il registro */
   const ok=await delSvcCap(uid,si);
+  if(ok){try{const u=await foUtenteDi(uid);foReg("massimale tolto",{uid:uid,nome:u.name,tipo:SVC_LABELS[si]},_prima?[{c:"Ore massime (tetto)",p:fmtDec(_prima.maxHours),d:""},{c:"Periodo",p:_prima.periodType==="civile"?"Anno civile "+_prima.periodYear:"Anno scolastico "+_prima.periodYear+"/"+String((_prima.periodYear+1)%100).padStart(2,"0"),d:""}]:[])}catch(e2){}}
   if(ok)renderAdminMassimali();
 };
 window.adminEditLightHour=async function(opId,y,ci,v){
@@ -5068,10 +5143,11 @@ window.adminEditLightHour=async function(opId,y,ci,v){
   try{
     const d=await db.collection("lightsheets").doc(opId).get();
     if(!d.exists)return;
-    const data=d.data();const hours=data.hours||{};
+    const data=d.data();const _pv=foLightNum(((data.hours||{})[y]||{})[ci]);   /* rev 49 */const hours=data.hours||{};
     if(!hours[y])hours[y]={};
     if(val===null)delete hours[y][ci];else hours[y][ci]=val;
     await db.collection("lightsheets").doc(opId).update({hours:hours});
+    if(_pv!==foLightNum(val))foReg("correzione ore operatore light",{nome:data.name||"",tipo:"operatore light"},[{c:"Ore "+LIGHT_MONTHS[ci]+" "+y,p:_pv,d:foLightNum(val)}],data.editorName?"editor: "+data.editorName:"");
     renderAdmin();
   }catch(e){console.error(e);alert("Errore: "+e.message)}
 };
@@ -5081,10 +5157,11 @@ window.adminEditLightSkip=async function(opId,y,ci,v){
   try{
     const d=await db.collection("lightsheets").doc(opId).get();
     if(!d.exists)return;
-    const data=d.data();const skip=data.skip||{};
+    const data=d.data();const _pv=foLightNum(((data.skip||{})[y]||{})[ci]);   /* rev 49 */const skip=data.skip||{};
     if(!skip[y])skip[y]={};
     if(val===null)delete skip[y][ci];else skip[y][ci]=val;
     await db.collection("lightsheets").doc(opId).update({skip:skip});
+    if(_pv!==foLightNum(val))foReg("correzione ore operatore light",{nome:data.name||"",tipo:"operatore light"},[{c:"Ore saltate "+LIGHT_MONTHS[ci]+" "+y,p:_pv,d:foLightNum(val)}],data.editorName?"editor: "+data.editorName:"");
     renderAdmin();
   }catch(e){console.error(e);alert("Errore: "+e.message)}
 };
@@ -5277,6 +5354,8 @@ window.importJSONFile=async function(inp){
       }
     }
   }catch(e){ console.error(e); falliti.push("errore inatteso: "+e.message); }
+  /* rev 49: riga del registro del ripristino; si aspetta che arrivi (al più 10 s) perché subito dopo la pagina si ricarica */
+  try{ if(scritti>0){ const _f=String(file.name||""); await foReg("ripristino da backup",{nome:"Database di Fogli ore"},FO_COLL.filter(function(c){return c in v.conta}).map(function(c){return {c:"Documenti di «"+c+"» nel file",p:"",d:String(v.conta[c])}}).concat([{c:"Documenti rimessi",p:"",d:String(scritti)}]),"backup"+(d.exportDate?(" del "+String(d.exportDate).slice(0,10)):"")+(_f?(" · file «"+_f+"»"):"")+(falliti.length?" · ripristino finito a metà":"")); } }catch(e2){}
   if(btn){ btn.disabled=false; btn.textContent="📂 Ripristina backup JSON"; }
 
   if(!falliti.length){
