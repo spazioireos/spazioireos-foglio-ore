@@ -30,7 +30,15 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 49 · 26dic26 — portata su `main` il 26/12/2026 insieme a Collaboratori rev 46 e alla pagina integrata rev 23 («Nu\*»)** (prima su `main` la rev 48).
+  **Attuale: rev 50 · 27dic26 — sul ramo di lavoro, da portare su `main` col «main»/«Nu\*» di Christian** (su `main` la rev 49).
+  🛡️ **rev 50 (27/12/2026; Christian: «Nu\*» al passaggio delle altre app alla libreria comune v3, una alla volta, cominciando da Fogli ore)**: unica modifica, si carica
+  la **libreria comune v3** (`…/comune/v3/gestionale.js`) al posto della v2: la riprova delle righe del registro rimaste in attesa nel browser non le manda più due volte
+  (collaudo del 27/12, B14-C7: con la v2 due riprova insieme, per esempio due schede che rientrano nello stesso momento, scrivevano 4 righe invece di 2). Le righe in attesa
+  lasciate dalla rev 49 (v2, senza segno «k») si mandano una volta sola. `foReg`, `foRegPuo`, `foRegRiprova`, pagina, dati e calcoli invariati; nessuna dicitura nuova.
+  **Provato**: `collaudo/fo-rev50.cjs` **13/0** (banco comune 8340, confronto con la rev 49 in `/fo49/`: là 4 righe; tre cicli con 2 righe; chiusura del mese con rev 50;
+  registro rifiutato → in attesa → al rientro una riga sola anche con una riprova in più; riga della v2; senza libreria; testo e larghezza identici a 1280 e 390px; 0 errori).
+  ⚠️ Attese aggiornate, non aggirate: `fo-rev49` R04 (revisione letta dal file) e R07 (blocca `gestionale-v*.js`). ⚠️ Non verificato con Firebase vero.
+  Prima: **rev 49 · 26dic26 — portata su `main` il 26/12/2026 insieme a Collaboratori rev 46 e alla pagina integrata rev 23 («Nu\*»)** (prima su `main` la rev 48).
   📜 **rev 49 (26/12/2026, Fase 2, passo 2c; Christian: «Prepara il passo 2c»)**: REGISTRO DELLE MODIFICHE con la libreria comune **v2** (`<script>` di
   `https://spazioireos.github.io/rendicontazione-usoint/comune/v2/gestionale.js` dopo Firebase; senza libreria l'app funziona come prima). Funzioni nuove accanto a `FO_REV`:
   `foReg(azione, oggetto, campi, nota)` (scrive nella collection `registro` con `GSI.registro.scrivi`, destinazione «esterni»), `foRegPuo` (il lavoratore scrive SOLO

@@ -27,7 +27,7 @@ async function chiudi(b, url, seedId, opz) {
   opz = opz || {};
   const t = await H.apri(b, H.seme(seedId, [ADM, W1, WD, ED, VW], docs), { url, oggi: '2026-12-01T10:00:00', cfg: opz.cfg, viewport: opz.viewport });
   const p = t.page;
-  if (opz.senzaLib) { await t.ctx.route('**/gestionale-v2.js', r => r.abort()); await p.reload(); } await H.entra(t, WD.auth.email); await p.waitForSelector('#chiusura-velo', { timeout: 10000 });
+  if (opz.senzaLib) { await t.ctx.route('**/gestionale-v*.js', r => r.abort()); await p.reload(); } await H.entra(t, WD.auth.email); await p.waitForSelector('#chiusura-velo', { timeout: 10000 });
   await p.check('#chiu-box input[value=si]'); await p.check('#chiu-chk'); await p.click('#chiu-ok'); await p.waitForTimeout(2000);
   return t;
 }
@@ -44,7 +44,7 @@ async function chiudi(b, url, seedId, opz) {
     c('R02', 'chiusura riuscita (meseChiuso su tutti e due i servizi) e UNA riga «chiusura del mese»', '1 riga', rr.length + ' righe · chiusi=' + ['0', '1'].map(i => (dbx['timesheets/WRK00002__2026_11_' + i] || {}).meseChiuso).join(','), rr.length === 1 && !!r && ['0', '1'].every(i => (dbx['timesheets/WRK00002__2026_11_' + i] || {}).meseChiuso === true));
     c('R03', 'la riga è quella che le regole accettano dal lavoratore: app «Fogli ore», azione «chiusura del mese», oggetto.uid = uid = suo account, solo i campi ammessi', 'valida', r ? JSON.stringify({ uid: r.uid, o: r.oggetto, chi: r.chi, k: Object.keys(r) }) : '-', !!(r && valida(r) && r.uid === 'WRK00002' && r.oggetto.uid === 'WRK00002' && r.chi === WD.auth.email && r.quando && r.quando.__ts));
     c('R04', 'la riga dice persona, mese, i due servizi con i totali e la risposta sul completamento', 'Novembre 2026, 2 servizi, «Sì, assegnatemi…»', r ? r.oggetto.nome + ' · ' + r.oggetto.mese + ' · ' + r.campi.map(x => x.c + ': ' + x.p + '→' + x.d).join(' | ') : '-',
-      !!r && r.oggetto.nome === 'BIANCHI ANNA' && r.oggetto.mese === 'Novembre 2026' && r.campi.filter(x => /servizio/.test(x.c) && x.p === 'aperto' && /^chiuso · Dirette 8,00 · Indirette 1,00 · Totale 9,00 · Assenze 1 gg$/.test(x.d)).length === 1 && r.campi.filter(x => /servizio/.test(x.c) && /Totale 1,50 · Assenze 1 gg/.test(x.d)).length === 1 && (campo(r, 'completamento') || {}).d === 'Sì, assegnatemi ferie/permessi a completamento' && r.rev === 'rev 49');
+      !!r && r.oggetto.nome === 'BIANCHI ANNA' && r.oggetto.mese === 'Novembre 2026' && r.campi.filter(x => /servizio/.test(x.c) && x.p === 'aperto' && /^chiuso · Dirette 8,00 · Indirette 1,00 · Totale 9,00 · Assenze 1 gg$/.test(x.d)).length === 1 && r.campi.filter(x => /servizio/.test(x.c) && /Totale 1,50 · Assenze 1 gg/.test(x.d)).length === 1 && (campo(r, 'completamento') || {}).d === 'Sì, assegnatemi ferie/permessi a completamento' && r.rev === H.REV.split(' ·')[0]);
     err = err.concat(await H.fine(t));
     // registro rifiutato: la chiusura riesce lo stesso, la riga resta in attesa e parte al prossimo accesso
     const t2 = await chiudi(b, H.URL, 'r49-b', { cfg: { deny: [{ coll: 'registro', op: 'write' }] } }); const p2 = t2.page;
