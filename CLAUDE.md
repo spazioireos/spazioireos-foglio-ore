@@ -1592,6 +1592,44 @@ caricata da jsDelivr **solo quando si preme il pulsante** (`xa4Carica`), con il 
 Autore nei metadati sempre «Christian»; nomi dei file come al §10.5. Primo report fatto così: Fogli ore rev 37
 («Report ore light», «Filtri ore light»). Gli altri Excel delle app vanno adeguati uno per uno (decisione di Christian: «tutto»).
 
+### 10.10 VERIFICA D'IMPATTO SULL'ECOSISTEMA E TRACCIABILITÀ DEI FLUSSI (Christian, 27/12/2026: «Sì, anche nei CLAUDE.md»)
+
+Vale per **ogni** modifica, anche piccola, e anche quando non si richiama la Skill `collauda-gestionale-integrato` (sezione 16 della
+versione 2, 27/12/2026). Principio: **non correggere un problema locale rischiando di crearne tre altrove.**
+
+**A. Prima di modificare** una funzione, una collection, un documento, un campo, una chiave del `localStorage`, un'API, una regola
+Firestore, la libreria comune o una procedura, Claude ricostruisce e scrive (nel messaggio del commit o nella documentazione della prova)
+una **scheda d'impatto**:
+1. **chi usa l'elemento**: ricerca testuale in **tutti e sette** i repository (Fogli ore, Collaboratori, Dipendenti, Rendicontazione
+   progetti e pagina integrata, Anagrafiche, Titolari P.IVA) del nome del campo, della chiave, della collection, della funzione, anche
+   dentro nomi composti (`'timesheets/'+uid+…`, prefissi `spazioireos_opoc…`, `usoint…`);
+2. **chi ne dipende anche indirettamente**: catene come Fogli ore → Dipendenti → Rendicontazione (ore → `cedOre` → ore lavorate),
+   Anagrafiche → Dipendenti/Collaboratori/USOINT (dati, legami, codici), Dipendenti → `residui` → Fogli ore, tutte le app → `registro`
+   e `spazioireos_errori` → pagina integrata;
+3. **quali processi possono cambiare**: chiusura del mese, residui, ore a cedolino, report paghe, backup e ripristino, registro;
+4. **quali verifiche ripetere**: le prove dell'app modificata **e** quelle delle app che leggono o scrivono l'elemento (anche se il loro
+   codice non cambia), le prove dei collegamenti (`rendicontazione-usoint/collaudo/interconnessioni/ic-*`) e, se cambiano le regole, le prove
+   sull'emulatore (`regole-firestore/`);
+5. **compatibilità**: con i dati già salvati, con i backup vecchi, con le versioni delle altre app oggi su `main`, con chi ha ancora aperta la
+   versione precedente, con la sessione Firebase condivisa e il `localStorage` comune a tutte le app (stessa origine `spazioireos.github.io`).
+   Esito: **compatibile**, **compatibile con condizioni** (es. «va su `main` insieme a …», «prima le regole, poi il codice») oppure
+   **non compatibile** → fermarsi e chiedere a Christian.
+
+Impatto **trasversale** (elemento letto o scritto da più app, archivio comune, regola, libreria, identificativo come nome, codice operatore,
+`foUid`, `anaId`, legami): serve sempre il nulla osta, anche se la modifica di codice è piccola. Regole fisse: campi nuovi facoltativi; non
+rinominare, togliere o cambiare significato a un campo letto da altre app senza fase di transizione; una versione pubblicata della libreria
+comune non si modifica (si fa `comune/vN+1`); prima chi legge il formato nuovo, poi chi lo scrive; dichiarare quando più versioni devono
+andare online insieme.
+
+**B. Tracciabilità dei flussi.** Per i flussi fra app Claude deve saper ricostruire un'operazione dall'origine alla destinazione e dire
+**dove si è interrotta**: scritto (archivio di origine, registro delle modifiche) → trasmesso (salvataggio nel cloud, coda
+`spazioireos_registro_attesa`, registro degli errori `spazioireos_errori` / `fo_errlog`) → ricevuto (lettura riuscita, copia non scaduta) →
+abbinato (nome, codice, `foUid`, `anaId`, elenchi dei non abbinati) → elaborato (una volta sola?) → salvato → mostrato (filtri, periodo,
+versione in cache). Alla domanda «perché un dato inserito in un'app non compare nell'altra?» si risponde con: primo punto in cui
+l'atteso diverge, evidenza, causa, rimedio, prova che lo dimostra; ciò che non si può osservare si dichiara NON VERIFICATO.
+Le doppie elaborazioni (doppio clic, riprova automatica, coda rimandata, import ripetuto) si controllano sempre.
+Se in un flusso critico manca un punto osservabile, Claude lo segnala e lo propone come miglioramento, senza realizzarlo senza nulla osta.
+
 ## 11. SALVARE SPESSO E TENERE LE PROVE NEL REPOSITORY (Christian, 19/11/2026: «Nu\* 1 e 2», «3: ok repository privato» → poi Google Drive)
 
 Il contenitore in cui lavora Claude è temporaneo e può essere ricreato in qualunque momento (è successo fra il
