@@ -30,7 +30,7 @@ c'è solo una scorciatoia per aprirla.
   giornaliero né assenze. Per loro il confronto con altre app non è possibile.
 - **Numero di revisione**: targhetta `.revtag` fissa in **basso a destra** (l'alto a destra è
   occupato dai pulsanti Esci/Home), `pointer-events:none` così non blocca nulla.
-  **Attuale: rev 50 · 27dic26 — sul ramo di lavoro, da portare su `main` col «main»/«Nu\*» di Christian** (su `main` la rev 49).
+  **Attuale: rev 50 · 27dic26 — portata su `main` il 27/12/2026 («Nu\*»)** (prima su `main` la rev 49).
   🛡️ **rev 50 (27/12/2026; Christian: «Nu\*» al passaggio delle altre app alla libreria comune v3, una alla volta, cominciando da Fogli ore)**: unica modifica, si carica
   la **libreria comune v3** (`…/comune/v3/gestionale.js`) al posto della v2: la riprova delle righe del registro rimaste in attesa nel browser non le manda più due volte
   (collaudo del 27/12, B14-C7: con la v2 due riprova insieme, per esempio due schede che rientrano nello stesso momento, scrivevano 4 righe invece di 2). Le righe in attesa
