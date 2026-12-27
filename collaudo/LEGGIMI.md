@@ -217,3 +217,11 @@ Batteria sulla rev 47 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a0
 - Emulatore: `regole-firestore/test-registro.mjs` **22/0** (R10b/R10c nuovi).
 - Batteria sulla rev 49 a zero falliti: `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev19` 41 · `rev25` 27 · `rev34` 17 · `rev35` 25 · `rev37` 25 · `rev45` 38 · `rev46` 19 · `rev47` 21 · `rev48` 23 · `vfa-e2e` 13 · `fo-audit-a-admin` 26 · `fo-audit-b-telefono` 22.
   ⚠️ Attesa aggiornata, non aggirata: `fo-rev48` P13 (revisione nel nome del file: 48 o successiva).
+
+## Rev 50 (27/12/2026, sul ramo di lavoro): libreria comune v3
+- `fo-rev50.cjs` **13/0** (banco comune 8340, confronto con la rev 49 in `/fo49/`; copia della rev 49: `python3 localizza.py <rev49> .banco/fo49/index.html`): con la v2 due riprova insieme
+  scrivono 4 righe invece di 2; con la v3 tre cicli da 2 righe, chiusura del mese con rev 50, registro rifiutato → in attesa → al rientro una riga sola, riga lasciata dalla v2 mandata una volta,
+  senza libreria come prima, testo e larghezza identici alla rev 49 a 1280 e 390px, 0 errori.
+- Batteria sulla rev 50 a zero falliti: `fo-rev49` 28 · `fo-a01` 27 · `a02` 33 · `a03` 38 · `a04` 50 · `a05` 22 · `a06` 10 · `a07` 8 · `fo-rev19` 41 · `rev25` 27 · `rev34` 17 · `rev35` 25 ·
+  `rev37` 25 · `rev45` 38 · `rev46` 19 · `rev47` 21 · `rev48` 23 · `vfa-e2e` 13 · `fo-audit-a-admin` 26 · `fo-audit-b-telefono` 22.
+  ⚠️ Attese aggiornate, non aggirate: `fo-rev49` R04 (revisione letta dal file) e R07 (blocca `gestionale-v*.js`); `fo-rev47` P13 (revisione nel nome del file: 47 o successiva, prima solo 40-49).
